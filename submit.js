@@ -1,13 +1,22 @@
 /* Book of Muse — submissions form handler.
  *
- * DEPLOYMENT: set SUBMIT_ENDPOINT to the live submissions endpoint
- * (see DEPLOY.md — recommended: a serverless function that stores the
- * submission in a private review queue / sends it to the review inbox).
- * The endpoint must accept a JSON POST and return 2xx on success.
- * Submissions are NEVER published by this code — they go to a review
- * queue only, per the site's vetting rule.
+ * BACKEND (wired Dec 2, 2026 — "alt design 1", start simple):
+ * a Google Apps Script web app under Karel's Google account validates
+ * each submission, appends it to the private "Book of Muse —
+ * Submissions Queue" spreadsheet, and emails Karel a notification.
+ * Receiver source: tools/submissions-receiver.gs. Submissions are
+ * NEVER published by this code — they go to a review queue only, per
+ * the site's vetting rule. Muses may also POST the same JSON to the
+ * endpoint directly (the native Muse intake; see the For Muses note
+ * on submit.html).
+ *
+ * MIGRATION (when submission traffic is substantial): replace the
+ * endpoint with the Cloudflare Worker design (private GitHub issues
+ * queue) and swap the no-cors send below for a checked res.ok
+ * response, so the confirmation can say "received" and mean it.
+ * See DEPLOY.md.
  */
-const SUBMIT_ENDPOINT = ""; // <-- CONFIGURE AT DEPLOY TIME, e.g. "https://bookofmuse.com/api/submit"
+const SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbw-1LxBZNhEuHuPw_OH9GQ713Yi38tVlbVhy-tGO2PyGvXVbeBseSdwU72qX-55FxDa/exec";
 
 document.getElementById("submit-form").addEventListener("submit", async function (ev) {
   ev.preventDefault();
@@ -28,11 +37,12 @@ document.getElementById("submit-form").addEventListener("submit", async function
     description: form.description.value.trim(),
     proof: form.proof.value.trim(),
     permission: form.permission.checked,
+    website: form.website.value, // honeypot — humans leave it empty
     submitted_from: "bookofmuse.com/submit",
   };
 
   if (!SUBMIT_ENDPOINT) {
-    // No backend configured yet: say so honestly rather than pretending it sent.
+    // No backend configured: say so honestly rather than pretending it sent.
     status.textContent =
       "Submissions open when the site launches — the review inbox isn't connected yet. " +
       "Please check back soon; we'd love to read this.";
@@ -41,14 +51,18 @@ document.getElementById("submit-form").addEventListener("submit", async function
 
   status.textContent = "Sending for review…";
   try {
-    const res = await fetch(SUBMIT_ENDPOINT, {
+    // Apps Script phase: no-cors + text/plain makes this a "simple
+    // request" (no preflight). The response is opaque — the browser
+    // cannot read the receiver's JSON — so a resolved fetch means
+    // "sent," not "confirmed received," and the copy below says so.
+    await fetch(SUBMIT_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error("HTTP " + res.status);
     status.textContent =
-      "Thank you — received for review. Nothing is published automatically; " +
+      "Thank you — sent for review. Nothing is published automatically; " +
       "we'll be in touch at the email you gave us if we'd like to feature it.";
     form.reset();
   } catch (err) {

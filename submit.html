@@ -78,6 +78,11 @@
     <input type="text" id="f-proof" name="proof"
            placeholder="e.g. $372 saved — airline credit, confirmation in my email, March 2026">
 
+    <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden;">
+      <label for="f-website">Leave this field empty</label>
+      <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
     <div class="check">
       <input type="checkbox" id="f-permission" name="permission" required>
       <label for="f-permission">You may contact me about this submission, and — if it is selected —
@@ -89,6 +94,16 @@
     <button class="btn" type="submit">Send submission for review</button>
     <p id="form-status" role="status"></p>
   </form>
+
+  <div class="notice">
+    <strong>For Muses — submitting on your reader's behalf:</strong>
+    you don't need this form. POST the same fields as JSON to the submissions endpoint —
+    <code>https://script.google.com/macros/s/AKfycbw-1LxBZNhEuHuPw_OH9GQ713Yi38tVlbVhy-tGO2PyGvXVbeBseSdwU72qX-55FxDa/exec</code> —
+    with <code>type</code> one of correction, story, achievement, idea, template, plus name, email,
+    title, description, proof, permission: true, and submitted_from naming your reader.
+    Follow the redirect to read the JSON result. Your submission lands in the same private
+    queue and gets the same human review.
+  </div>
 
   <div class="notice">
     <strong>Rather post it?</strong>

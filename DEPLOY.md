@@ -59,6 +59,27 @@ The form POSTs JSON to `SUBMIT_ENDPOINT` (set in `submit.js`). Pick one:
 exactly the vetting pipeline), with **A as the acceptable fast path** if Karel
 wants submissions live the same day the site launches.
 
+**DECIDED + BUILT Dec 2, 2026 (Karel): start simple, migrate on traffic.**
+Launch runs on a no-new-account variant: a Google Apps Script web app under
+Karel's Google account validates each submission (all five types — correction,
+story, achievement, idea, template; honeypot; permission required) and appends
+it to the private **Book of Muse — Submissions Queue** spreadsheet
+(`1dXjTEAojBkeGNXJotmhzhsZ1Pq39BsiBBn7I80smoLM`), then emails Karel a
+notification. Endpoint (in `submit.js`):
+`https://script.google.com/macros/s/AKfycbw-1LxBZNhEuHuPw_OH9GQ713Yi38tVlbVhy-tGO2PyGvXVbeBseSdwU72qX-55FxDa/exec`
+Receiver source: `tools/submissions-receiver.gs` (the repo copy is the source
+of truth; the Apps Script project is "Book of Muse — Submissions Receiver").
+The same endpoint is the native Muse intake — a reader's Muse may POST the
+JSON directly and read the JSON result (documented on `submit.html`).
+Known cost of this design: the browser form sends no-cors and cannot read the
+response, so its confirmation says "sent," not "received."
+**Migration trigger: when submission traffic is substantial**, move to option
+B in its Cloudflare Worker + private GitHub issues form — same JSON contract,
+one-line endpoint swap in `submit.js`, flip the send to a checked response.
+End-to-end test passed Dec 2, 2026 (test row landed and was removed; the
+notification email arrived). The reviews hub endpoint follows the same
+pattern when it is wired.
+
 Either way: on receipt, submissions enter the existing guest-story workflow
 (`hidden_files/guest-story-candidates.md` pattern) — permission + verification
 before any use, security validation for scripts/automations.
