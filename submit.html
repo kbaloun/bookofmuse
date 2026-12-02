@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Submit yours — Book of Muse</title>
-<meta name="description" content="Submit an achievement, an idea, or a template/automation to the Use Muse community. Submissions are reviewed and validated before anything is published.">
+<meta name="description" content="Submit a correction to the book, your Muse story, an achievement, an idea, or a template/automation to the Muse It! community. Submissions are reviewed and validated before anything is published.">
 <link rel="canonical" href="https://bookofmuse.com/submit.html">
 <meta property="og:title" content="Submit yours — Book of Muse">
 <meta property="og:description" content="Submit an achievement, an idea, or a template/automation to the Use Muse community. Submissions are reviewed and validated before anything is published.">
@@ -31,8 +31,10 @@
 <main class="wrap">
   <h1>Submit yours</h1>
   <p>Did your Muse save you real money, recover something, finish the parked project — or did you invent a
-  use the book hasn't thought of? Tell us. The best submissions join the community showcase, the templates
-  library, and future editions of the book.</p>
+  use the book hasn't thought of? Tell us your story. And if you found something in the book itself that is
+  wrong, we want that most of all: verified corrections are posted openly on the
+  <a href="errata.html">Errata &amp; corrections</a> page, and the digital editions are fixed. The best stories
+  join the community showcase, the templates library, and future editions of the book.</p>
 
   <div class="notice">
     <strong>Before you submit — the review promise.</strong>
@@ -51,6 +53,8 @@
   <form id="submit-form" novalidate>
     <label for="f-type">What are you submitting?</label>
     <select id="f-type" name="type" required>
+      <option value="correction">Correction — something in the book is wrong</option>
+      <option value="story">Story — what my Muse and I did together</option>
       <option value="achievement">Achievement — something my Muse did for me</option>
       <option value="idea">Idea — a use or improvement to share</option>
       <option value="template">Template or Automation — a recipe/script to share (security-validated before posting)</option>
@@ -68,9 +72,9 @@
 
     <label for="f-desc">Description — what happened, or how it works</label>
     <textarea id="f-desc" name="description" required
-      placeholder="Tell it like it happened: what you asked, what your Muse did, what it took. For a template or automation, include the full text of the recipe or script here — it will be security-validated before anything is posted."></textarea>
+      placeholder="Tell it like it happened: what you asked, what your Muse did, what it took. For a correction: what the book says, what it should say, and how you know. For a template or automation, include the full text of the recipe or script here — it will be security-validated before anything is posted."></textarea>
 
-    <label for="f-proof">Numbers / proof (for achievements)</label>
+    <label for="f-proof">Numbers / proof — or, for a correction, where in the book (chapter or page)</label>
     <input type="text" id="f-proof" name="proof"
            placeholder="e.g. $372 saved — airline credit, confirmation in my email, March 2026">
 
@@ -85,6 +89,14 @@
     <button class="btn" type="submit">Send submission for review</button>
     <p id="form-status" role="status"></p>
   </form>
+
+  <div class="notice">
+    <strong>Rather post it?</strong>
+    Share your story — or a correction you spotted — on social media with the tag <strong>#MuseIt</strong>,
+    so other readers and their Muses can find it. It is the book's own name, short enough to own, and it is
+    the tag we gather under. Corrections posted there are read too; the verified ones join the
+    <a href="errata.html">Errata &amp; corrections</a> page.
+  </div>
 </main>
 
 <footer class="site">
