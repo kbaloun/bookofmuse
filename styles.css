@@ -37,6 +37,8 @@ nav a:hover{color:var(--amber)}
 .topcta a:hover{background:var(--blue);color:#fff}
 .hero .copy{flex:1 1 420px}
 .hero img.cover{width:270px;max-width:80vw;border-radius:10px;box-shadow:0 14px 34px rgba(28,36,48,.28);align-self:flex-start}
+.coverbox{align-self:flex-start;text-align:center}
+.launchline{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:1.15rem;color:var(--ink);margin:12px 0 0;letter-spacing:.02em}
 .tagline{font-size:1.35rem;font-style:italic}
 .byline{color:var(--muted)}
 .btn{
