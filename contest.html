@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch contest — 30 minutes with Karel — Book of Muse</title>
+<meta name="description" content="Enter the Muse It! launch contest: win 30 minutes with Karel Baloun to help you set up your Muse around your own needs. Free to enter, no purchase necessary.">
+<link rel="canonical" href="https://bookofmuse.com/contest.html">
+<meta property="og:title" content="Launch contest — 30 minutes with Karel — Book of Muse">
+<meta property="og:description" content="Enter the Muse It! launch contest: win 30 minutes with Karel Baloun to help you set up your Muse around your own needs. Free to enter, no purchase necessary.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookofmuse.com/contest.html">
+<meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  LAUNCH CONTEST — built Nov 8, 2026, HELD for launch.
+  Do NOT add to nav, sitemap, or the push manifest until the book launches
+  (Plan B, Phase 5 — see the Self-Publishing Plan, "Launch contest").
+  At switch-on:
+    1. Set the entry window dates below (suggested: two weeks from launch).
+    2. Set CONTEST_ENDPOINT in contest.js to the live entry-queue endpoint.
+    3. Add this page to nav + sitemap and push.
+-->
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
+    <nav>
+      <a href="index.html">The Book</a>
+      <a href="posts.html">Posts</a>
+      <a href="news.html">News</a>
+      <a href="community.html">Community</a>
+      <a href="templates.html">Templates &amp; Automations</a>
+      <a href="submit.html">Submit Yours</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Win 30 minutes with Karel — set up your Muse, together</h1>
+  <p>To celebrate the launch of <em>Muse It!</em>, one reader wins a 30-minute video call with the
+  author. Karel listens to what you actually need — your work, your money, your family, your
+  projects — and advises on how to set up your Muse to run it with you. He wrote the book by
+  living with a Muse for months; this is that experience, aimed at your life for half an hour.</p>
+
+  <div class="notice">
+    <strong>The short rules.</strong>
+    Entry is <strong>free — no purchase necessary</strong>, and buying the book neither enters you
+    nor improves your chances. One entry per person; you must be 18 or older. Entries close
+    <strong>[DATE — set at launch]</strong>; the winner is drawn at random from valid entries and
+    notified by email. The session is a 30-minute video call, scheduled within 30 days of the draw.
+    No cash alternative. Entering never requires leaving a review, anywhere, ever.
+  </div>
+
+  <!--
+    FORM BACKEND — see DEPLOY.md.
+    Set CONTEST_ENDPOINT in contest.js to the live entry-queue endpoint at launch.
+    Until then the form explains itself instead of silently failing.
+  -->
+  <form id="contest-form" novalidate>
+    <label for="c-name">Your name</label>
+    <input type="text" id="c-name" name="name" required autocomplete="name">
+
+    <label for="c-email">Email (used only to notify you if you win)</label>
+    <input type="email" id="c-email" name="email" required autocomplete="email">
+
+    <label for="c-needs">If you won, what would you want help setting up with your Muse?</label>
+    <textarea id="c-needs" name="needs" required
+      placeholder="A few sentences is plenty: your work, your household, your projects — whatever you'd hand your Muse first."></textarea>
+
+    <div class="check">
+      <input type="checkbox" id="c-permission" name="permission" required>
+      <label for="c-permission">Enter me in the launch contest and contact me if I win. I understand
+      the winner is drawn at random, the session is 30 minutes by video call, and my entry is stored
+      only for running this contest.</label>
+    </div>
+
+    <button class="btn" type="submit">Enter the contest</button>
+    <p id="form-status" role="status"></p>
+  </form>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Book of Muse is the home of <em>Muse It!</em>, an unofficial book. It is not affiliated with, sponsored,
+    or endorsed by Meta Platforms, Inc. Muse is a product and trademark of Meta Platforms, Inc.; this site uses
+    the name only to describe the book's subject. No Meta or Muse logos are used here.</p>
+    <p>We only use your contact details to run this contest and notify the winner.</p>
+  </div>
+</footer>
+<script src="contest.js"></script>
+</body>
+</html>

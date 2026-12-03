@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviews — Book of Muse</title>
+<meta name="description" content="Read Muse It! and have something to say? Leave an honest review — on Goodreads, or right here with no account and no purchase.">
+<link rel="canonical" href="https://bookofmuse.com/reviews.html">
+<meta property="og:title" content="Reviews — Book of Muse">
+<meta property="og:description" content="Read Muse It! and have something to say? Leave an honest review — on Goodreads, or right here with no account and no purchase.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookofmuse.com/reviews.html">
+<meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  REVIEW HUB — built Nov 8, 2026, HELD for launch.
+  Do NOT add to nav, sitemap, or the push manifest until the book launches
+  (Plan B, Phase 5 switch-on — see the Self-Publishing Plan, "Reviews and
+  social proof"). At switch-on:
+    1. Set the Goodreads button href to the live book listing URL.
+    2. Set REVIEW_ENDPOINT in reviews.js to the live review-queue endpoint.
+    3. Add Google Books / B&N / Bookshop buttons when those listings exist.
+    4. Add this page to nav + sitemap and push.
+-->
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
+    <nav>
+      <a href="index.html">The Book</a>
+      <a href="posts.html">Posts</a>
+      <a href="news.html">News</a>
+      <a href="community.html">Community</a>
+      <a href="templates.html">Templates &amp; Automations</a>
+      <a href="submit.html">Submit Yours</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Read it? Review it — honestly.</h1>
+  <p><em>Muse It!</em> is sold directly from this site, which means the usual bookstore review pages
+  don't exist for it. If the book helped you — or if it didn't — an honest review is the most useful
+  thing you can give the next reader. Pick whichever door is easiest for you; they all count the same
+  with us. No purchase proof, no account required here, and we never ask for a positive review —
+  just a true one.</p>
+
+  <div class="notice">
+    <strong>The doors.</strong>
+    <strong>Goodreads</strong> is where the book's standing review record lives — if you have an
+    account, that's the highest-value place to leave yours.
+    <strong>Right here</strong> takes thirty seconds: no sign-up, no purchase, and with your
+    permission your words may appear on this site so other readers can find them.
+    More doors (Google Books, Barnes &amp; Noble, Bookshop) join this page as those editions list.
+  </div>
+
+  <p><a class="btn" id="goodreads-door" href="#" aria-disabled="true">Review on Goodreads</a></p>
+
+  <!--
+    FORM BACKEND — see DEPLOY.md.
+    Set REVIEW_ENDPOINT in reviews.js to the live review-queue endpoint at launch.
+    Until then the form explains itself instead of silently failing.
+    Reviews are received into a queue and NEVER auto-published.
+  -->
+  <form id="review-form" novalidate>
+    <label for="r-name">Your name (or how you'd like to be credited)</label>
+    <input type="text" id="r-name" name="name" required autocomplete="name">
+
+    <label for="r-email">Contact email (only used if we need to reach you — never published)</label>
+    <input type="email" id="r-email" name="email" autocomplete="email">
+
+    <label for="r-rating">Your rating</label>
+    <select id="r-rating" name="rating" required>
+      <option value="5">5 — it changed how I live with my Muse</option>
+      <option value="4">4 — genuinely useful</option>
+      <option value="3">3 — mixed</option>
+      <option value="2">2 — disappointed</option>
+      <option value="1">1 — not for me</option>
+    </select>
+
+    <label for="r-text">Your review — what it did for you, what it didn't, who should read it</label>
+    <textarea id="r-text" name="review" required
+      placeholder="Say it like it happened. Specifics help the next reader more than stars do."></textarea>
+
+    <div class="check">
+      <input type="checkbox" id="r-permission" name="permission" required>
+      <label for="r-permission">You may quote this review on this site, credited to the name above.
+      I understand reviews are read by a person before anything is published, and that submitting
+      does not guarantee publication.</label>
+    </div>
+
+    <button class="btn" type="submit">Send review</button>
+    <p id="form-status" role="status"></p>
+  </form>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Book of Muse is the home of <em>Muse It!</em>, an unofficial book. It is not affiliated with, sponsored,
+    or endorsed by Meta Platforms, Inc. Muse is a product and trademark of Meta Platforms, Inc.; this site uses
+    the name only to describe the book's subject. No Meta or Muse logos are used here.</p>
+    <p>We only use your contact details to respond to your review.</p>
+  </div>
+</footer>
+<script src="reviews.js"></script>
+</body>
+</html>

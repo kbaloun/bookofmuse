@@ -1,6 +1,6 @@
 # bookofmuse.com — v1 site source
 
-The public site for **Use Muse** by Karel Baloun & Hikaru (goal
+The public site for **Muse It!** by Karel Baloun & Hikaru (goal
 goal_035ec8e4aaf7). Plain static HTML/CSS/JS — no build step, no frameworks,
 no external fonts, no trackers, no CDNs. Open `index.html` in a browser to
 preview; deploy to any static host (see DEPLOY.md).
