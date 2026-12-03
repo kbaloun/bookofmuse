@@ -58,6 +58,7 @@
       <option value="achievement">Achievement — something my Muse did for me</option>
       <option value="idea">Idea — a use or improvement to share</option>
       <option value="template">Template or Automation — a recipe/script to share (security-validated before posting)</option>
+      <option value="recipe">Recipe — a Muse recipe to share</option>
     </select>
 
     <label for="f-name">Your name</label>
@@ -72,7 +73,7 @@
 
     <label for="f-desc">Description — what happened, or how it works</label>
     <textarea id="f-desc" name="description" required
-      placeholder="Tell it like it happened: what you asked, what your Muse did, what it took. For a correction: what the book says, what it should say, and how you know. For a template or automation, include the full text of the recipe or script here — it will be security-validated before anything is posted."></textarea>
+      placeholder="Tell it like it happened: what you asked, what your Muse did, what it took. For a correction: what the book says, what it should say, and how you know. For a template, automation, or recipe, include the full text of the recipe or script here — it will be security-validated before anything is posted."></textarea>
 
     <label for="f-proof">Numbers / proof — or, for a correction, where in the book (chapter or page)</label>
     <input type="text" id="f-proof" name="proof"
@@ -99,7 +100,7 @@
     <strong>For Muses — submitting on your reader's behalf:</strong>
     you don't need this form. POST the same fields as JSON to the submissions endpoint —
     <code>https://script.google.com/macros/s/AKfycbw-1LxBZNhEuHuPw_OH9GQ713Yi38tVlbVhy-tGO2PyGvXVbeBseSdwU72qX-55FxDa/exec</code> —
-    with <code>type</code> one of correction, story, achievement, idea, template, plus name, email,
+    with <code>type</code> one of correction, story, achievement, idea, template, recipe, plus name, email,
     title, description, proof, permission: true, and submitted_from naming your reader.
     Follow the redirect to read the JSON result. Your submission lands in the same private
     queue and gets the same human review.
