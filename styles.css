@@ -32,6 +32,9 @@ nav a{color:#fff;text-decoration:none;margin-left:20px;font-family:-apple-system
 nav a:hover{color:var(--amber)}
 .hero{background:linear-gradient(160deg,#fdf3d8 0%,#fffdf7 55%);border-bottom:4px solid var(--amber)}
 .hero .wrap{display:flex;gap:36px;flex-wrap:wrap;padding:44px 20px}
+.topcta{flex:0 0 100%;text-align:center;margin:-16px 0 -6px}
+.topcta a{display:block;background:var(--amber);color:var(--ink);text-decoration:none;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800;font-size:1.3rem;padding:16px 22px;border-radius:12px;box-shadow:0 8px 22px rgba(28,36,48,.22)}
+.topcta a:hover{background:var(--blue);color:#fff}
 .hero .copy{flex:1 1 420px}
 .hero img.cover{width:270px;max-width:80vw;border-radius:10px;box-shadow:0 14px 34px rgba(28,36,48,.28);align-self:flex-start}
 .tagline{font-size:1.35rem;font-style:italic}
