@@ -50,18 +50,21 @@
     <strong>The doors.</strong>
     <strong>Goodreads</strong> is where the book's standing review record lives — if you have an
     account, that's the highest-value place to leave yours.
-    <strong>Right here</strong> takes thirty seconds: no sign-up, no purchase, and with your
-    permission your words may appear on this site so other readers can find them.
+    <strong>Right here</strong> takes thirty seconds: no sign-up, no purchase — and your review
+    appears on this page right away, exactly as you wrote it. We don't screen reviews before
+    they post; if one needs to come down, it comes down after, not before.
     More doors (Google Books, Barnes &amp; Noble, Bookshop) join this page as those editions list.
   </div>
 
   <p><a class="btn" id="goodreads-door" href="#" aria-disabled="true">Review on Goodreads</a></p>
 
   <!--
-    FORM BACKEND — see DEPLOY.md.
-    Set REVIEW_ENDPOINT in reviews.js to the live review-queue endpoint at launch.
-    Until then the form explains itself instead of silently failing.
-    Reviews are received into a queue and NEVER auto-published.
+    FORM BACKEND — wired Dec 3, 2026 (see reviews.js): reviews POST to the
+    shared Apps Script submissions queue as type "review", and the
+    receiver mirrors them to the public reviews sheet this page displays.
+    POLICY (Karel, Dec 3, 2026): reviews are NOT vetted — they post
+    immediately, exactly as given. (All other submission types remain
+    vetted; reviews are the exception.)
   -->
   <form id="review-form" novalidate>
     <label for="r-name">Your name (or how you'd like to be credited)</label>
@@ -85,14 +88,16 @@
 
     <div class="check">
       <input type="checkbox" id="r-permission" name="permission" required>
-      <label for="r-permission">You may quote this review on this site, credited to the name above.
-      I understand reviews are read by a person before anything is published, and that submitting
-      does not guarantee publication.</label>
+      <label for="r-permission">Post this review on this site right away, credited to the name above.
+      (You can ask us to take it down at any time.)</label>
     </div>
 
-    <button class="btn" type="submit">Send review</button>
+    <button class="btn" type="submit">Post review</button>
     <p id="form-status" role="status"></p>
   </form>
+
+  <h2>Reader reviews</h2>
+  <div id="reviews-list"><p>Loading reviews…</p></div>
 </main>
 
 <footer class="site">

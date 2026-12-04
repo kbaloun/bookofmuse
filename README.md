@@ -38,6 +38,9 @@ binary-capable route (e.g. a GitHub web upload) or they will 404.
   Submissions are receive-only and never auto-published; ideas are vetted for
   quality; scripts/templates/automations are security-validated (what they do,
   what they access, what they send, what credentials they touch) before posting.
+  **Exception (Karel, Dec 3, 2026): book reviews are not vetted** — reviews
+  submitted on reviews.html / thanks.html post to the Reviews page
+  immediately, exactly as given. The exception covers reviews only.
 - **Disclaimer on every page:** unofficial book, not affiliated with or
   endorsed by Meta; Muse is Meta's product/trademark. No Meta/Muse logos.
 - **Exact numbers only:** the savings figure ($6,517.83, 19 logged

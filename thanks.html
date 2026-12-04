@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank You — Book of Muse</title>
+<meta name="description" content="Thank you for getting Muse It! One short review, written once, can live both on this site and on Goodreads.">
+<link rel="canonical" href="https://bookofmuse.com/thanks.html">
+<meta property="og:title" content="Thank You — Book of Muse">
+<meta property="og:description" content="Thank you for getting Muse It! One short review, written once, can live both on this site and on Goodreads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookofmuse.com/thanks.html">
+<meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  THANK-YOU PAGE — built Dec 3, 2026 (Plan B step 15c).
+  This is the page a buyer / download-code reader lands on after getting
+  the book. Its second job is review collection: the reader writes ONE
+  review here; it goes to the private submissions queue (type "review")
+  for the on-site testimonials, and the page then hands the same text
+  back with a copy button and the Goodreads door, so the identical
+  review can be pasted onto the book's Goodreads page. One writing,
+  two homes. POLICY (Karel, Dec 3, 2026): reviews are NOT vetted —
+  they post to the Reviews page immediately, exactly as given. (All
+  other submission types remain vetted; reviews are the exception.)
+
+  AT LAUNCH WIRING: set GOODREADS_URL in thanks.js to the live
+  Goodreads book page URL. Until then the Goodreads button stays
+  hidden and the page says so honestly.
+-->
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
+    <nav>
+      <a href="index.html">The Book</a>
+      <a href="posts.html">Posts</a>
+      <a href="news.html">News</a>
+      <a href="community.html">Community</a>
+      <a href="templates.html">Templates &amp; Automations</a>
+      <a href="submit.html">Submit Yours</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Thank you — truly.</h1>
+  <p>Your copy of <em>Muse It!</em> is yours. However you got here — buying it the day it
+  launched, or redeeming a copy from a friend — thank you for being one of its first readers.
+  Early supporters are why a book like this gets to exist.</p>
+
+  <div class="notice">
+    <strong>One review, two homes.</strong>
+    <p>This book is sold directly from this site, so there is no Amazon page gathering
+    reviews for it. If it helped you, a positive review is the most useful thing you can
+    give it back. Write it once, right here: it posts to the Reviews page immediately,
+    exactly as you wrote it, and this page hands your exact words back to you with a
+    button to the book's Goodreads page — paste them there too, and the same review lives
+    in both places. Thirty seconds, written once.</p>
+  </div>
+
+  <form id="thanks-form" novalidate>
+    <label for="t-name">Your name (or how you'd like to be credited)</label>
+    <input type="text" id="t-name" name="name" required autocomplete="name">
+
+    <label for="t-email">Contact email (optional — only used if we need to reach you, never published)</label>
+    <input type="email" id="t-email" name="email" autocomplete="email">
+
+    <label for="t-rating">Your rating</label>
+    <select id="t-rating" name="rating" required>
+      <option value="5">5 — it changed how I live with my Muse</option>
+      <option value="4">4 — genuinely useful</option>
+      <option value="3">3 — mixed</option>
+      <option value="2">2 — disappointed</option>
+      <option value="1">1 — not for me</option>
+    </select>
+
+    <label for="t-review">Your review — what it did for you, who should read it</label>
+    <textarea id="t-review" name="review" required
+      placeholder="Say it like it happened. Specifics help the next reader more than stars do."></textarea>
+
+    <div class="check">
+      <input type="checkbox" id="t-permission" name="permission" required>
+      <label for="t-permission">Post this review on this site right away, credited to the name above.
+      (You can ask us to take it down at any time.)</label>
+    </div>
+
+    <input type="text" name="website" id="t-website" style="display:none" tabindex="-1" autocomplete="off">
+
+    <button class="btn" type="submit">Send review</button>
+    <p id="form-status" role="status"></p>
+  </form>
+
+  <div id="goodreads-step" class="notice" hidden>
+    <strong>Now give the same words a second home.</strong>
+    <p>Here is your review, exactly as you wrote it. Copy it, then post it on the book's
+    Goodreads page — the same review in both places is what helps the next reader most.</p>
+    <textarea id="gr-text" readonly rows="6"></textarea>
+    <p>
+      <button class="btn" id="gr-copy" type="button">Copy my review</button>
+      <a class="btn amber" id="gr-link" href="#" target="_blank" rel="noopener">Post it on Goodreads</a>
+    </p>
+    <p id="gr-status" role="status"></p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Book of Muse is the home of <em>Muse It!</em>, an unofficial book. It is not affiliated with, sponsored,
+    or endorsed by Meta Platforms, Inc. Muse is a product and trademark of Meta Platforms, Inc.; this site uses
+    the name only to describe the book's subject. No Meta or Muse logos are used here.</p>
+    <p>We only use your contact details to respond to your review.</p>
+  </div>
+</footer>
+<script src="thanks.js"></script>
+</body>
+</html>

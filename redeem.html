@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Your Copy — Book of Muse</title>
+<meta name="description" content="Redeem a one-time download code for your copy of Muse It!, the direct edition from bookofmuse.com.">
+<link rel="canonical" href="https://bookofmuse.com/redeem.html">
+<meta property="og:title" content="Get Your Copy — Book of Muse">
+<meta property="og:description" content="Redeem a one-time download code for your copy of Muse It!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookofmuse.com/redeem.html">
+<meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  REDEEM PAGE — built Dec 4, 2026 (Plan B steps 15 / 15a).
+  Free/review copies of Muse It! are fulfilled here, never as emailed
+  PDFs: the reader enters their one-time code, the Apps Script
+  receiver (tools/download-codes-receiver.gs) checks it against the
+  private codes sheet, burns it on first use, logs who picked up the
+  copy and when, and returns the file. A used or revoked code cannot
+  download again.
+
+  AT LAUNCH WIRING: deploy download-codes-receiver.gs and set
+  REDEEM_ENDPOINT in redeem.js to its /exec URL. Until then the page
+  says so honestly instead of pretending a code was checked.
+-->
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
+    <nav>
+      <a href="index.html">The Book</a>
+      <a href="posts.html">Posts</a>
+      <a href="news.html">News</a>
+      <a href="community.html">Community</a>
+      <a href="templates.html">Templates &amp; Automations</a>
+      <a href="submit.html">Submit Yours</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Your copy of <em>Muse It!</em></h1>
+  <p>Someone sent you a one-time download code — welcome, early reader. Enter it below
+  with your name and email, and your copy downloads right away.</p>
+  <p>Each code works <strong>once</strong>, for the person it was sent to. When you redeem it,
+  we record your name, email, and the time — that's the pickup log, and it's the only
+  record we keep of your download.</p>
+
+  <form id="redeem-form" novalidate>
+    <label for="r-code">Your one-time code</label>
+    <input type="text" id="r-code" name="code" required autocomplete="off"
+      placeholder="MUSEIT-XXXXXX-XXXXXX" style="text-transform:uppercase">
+
+    <label for="r-name">Your name</label>
+    <input type="text" id="r-name" name="name" required autocomplete="name">
+
+    <label for="r-email">Your email (the code was sent to this address)</label>
+    <input type="email" id="r-email" name="email" required autocomplete="email">
+
+    <input type="text" name="website" id="r-website" style="display:none" tabindex="-1" autocomplete="off">
+
+    <button class="btn" type="submit">Redeem and download</button>
+    <p id="form-status" role="status"></p>
+  </form>
+
+  <div class="notice">
+    <strong>Code already used, or a problem?</strong>
+    <p>Codes are single-use by design — if yours says it has already been redeemed and
+    that wasn't you, or anything else goes wrong, email the author and we'll sort it out
+    with a fresh code.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Book of Muse is the home of <em>Muse It!</em>, an unofficial book. It is not affiliated with, sponsored,
+    or endorsed by Meta Platforms, Inc. Muse is a product and trademark of Meta Platforms, Inc.; this site uses
+    the name only to describe the book's subject. No Meta or Muse logos are used here.</p>
+    <p>We only use your contact details to record this pickup and respond if you write to us.</p>
+  </div>
+</footer>
+<script src="redeem.js"></script>
+</body>
+</html>

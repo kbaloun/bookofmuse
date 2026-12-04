@@ -80,6 +80,21 @@ End-to-end test passed Dec 2, 2026 (test row landed and was removed; the
 notification email arrived). The reviews hub endpoint follows the same
 pattern when it is wired.
 
+## Download codes (built + tested Dec 4, 2026 — Plan B steps 15/15a)
+
+One-time codes for free/review copies, modeled on the submissions
+receiver. Private sheet **"Book of Muse — Download Codes"**
+(`1qFMu9sdIB7DYflm7gAnykcKodg6K72a87hlMeZkiqMc`) with `Codes` and
+`Redemptions` tabs; receiver source `tools/download-codes-receiver.gs`;
+page `redeem.html` + `redeem.js` (REDEEM_ENDPOINT set once the receiver
+is deployed). End-to-end test passed Dec 4, 2026 against the live sheet
+(redeem → logged; reuse, revoked, and unknown codes refused and logged;
+test codes left redeemed/revoked, none usable). Full record:
+`hidden_files/download-codes/README.md` in the goal workspace.
+Remaining: Karel's go for the GitHub push; deploy the receiver at
+script.google.com; after the Dec 7–8 freeze, point DOWNLOAD_FILE_ID at
+the locked direct-edition file; generate + send codes Tue Dec 8.
+
 Either way: on receipt, submissions enter the existing guest-story workflow
 (`hidden_files/guest-story-candidates.md` pattern) — permission + verification
 before any use, security validation for scripts/automations.
