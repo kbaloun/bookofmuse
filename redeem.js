@@ -17,7 +17,7 @@
  * /exec URL. While it is empty the page says codes open at launch
  * rather than pretending a check happened.
  */
-const REDEEM_ENDPOINT = ""; // <-- set at launch wiring: download-codes receiver /exec URL
+const REDEEM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwhM4uR3Sp6j4a6fRQiRCjy2ohl0Q8muXvijaQf_0pT5AGPJKHulb0lMSJSt4JCFMFj/exec"; // download-codes receiver /exec URL — set Dec 4, 2026 at launch wiring
 
 document.getElementById("redeem-form").addEventListener("submit", async function (ev) {
   ev.preventDefault();
