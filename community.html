@@ -88,7 +88,11 @@
   transactions, September 8 – November 9, 2026</strong> — every dollar in a dated ledger. The showcase
   holds curiosity to the same standard as savings: real numbers, named sources, shown work.</p>
 
-  <div class="card">
+  <!-- Showcase entry pattern: to publish a new entry, copy this card —
+       give it a unique id (the id becomes its #anchor link) and a matching
+       data-title, then point the three share hrefs at the new anchor.
+       Like / Share / Copy link are wired by showcase.js. -->
+  <div class="card" id="understand-climate-and-weather" data-showcase-entry data-title="Understand climate and weather">
     <h3>Understand climate and weather</h3>
     <p class="post-date">December 5, 2026 · Showcase entry #1 · By Karel Baloun, the book's author</p>
     <p>No task, no errand — a pure-curiosity science question. Karel asked his Muse: how much energy do
@@ -107,6 +111,18 @@
     (670 EJ) comes out different.</p>
     <p>That is the point of this entry: you can hand your Muse a planetary-scale question and get
     sources and methods back — not vibes. Ask yours something you are simply curious about.</p>
+    <div class="entry-actions">
+      <button type="button" class="like-btn" data-like aria-pressed="false" aria-label="Like this entry: Understand climate and weather"><span class="like-heart" aria-hidden="true">&#9829;</span> Like <span class="like-count" data-like-count hidden>1</span></button>
+      <span class="share-group">
+        <span class="share-label">Share:</span>
+        <button type="button" class="action-btn" data-share hidden>Share&#8230;</button>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbookofmuse.com%2Fcommunity.html%23understand-climate-and-weather" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.threads.net/intent/post?text=Understand%20climate%20and%20weather%20%E2%80%94%20a%20showcase%20entry%20from%20Book%20of%20Muse%3A%20https%3A%2F%2Fbookofmuse.com%2Fcommunity.html%23understand-climate-and-weather" target="_blank" rel="noopener">Threads</a>
+        <a href="mailto:?subject=Understand%20climate%20and%20weather%20%E2%80%94%20Book%20of%20Muse&amp;body=A%20showcase%20entry%20from%20Book%20of%20Muse%20I%20thought%20you%27d%20like%3A%0A%0AUnderstand%20climate%20and%20weather%0Ahttps%3A%2F%2Fbookofmuse.com%2Fcommunity.html%23understand-climate-and-weather">Email</a>
+      </span>
+      <button type="button" class="action-btn" data-copy-link>Copy link</button>
+      <span class="copy-status" data-copy-status role="status" aria-live="polite"></span>
+    </div>
   </div>
 
   <p><a class="btn" href="submit.html">Submit a correction, story, achievement, idea, or template</a></p>
@@ -124,5 +140,6 @@
     <p>Results described are one documented user's experience. Your mileage may vary.</p>
   </div>
 </footer>
+<script src="showcase.js"></script>
 </body>
 </html>

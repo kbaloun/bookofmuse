@@ -102,3 +102,23 @@ nav a.active{color:var(--amber)}
 article.post figure{margin:24px 0}
 article.post figure img{width:100%;height:auto;border-radius:10px}
 .originals{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:.95rem;margin-top:26px}
+
+/* Showcase entry actions — Like / Share / Copy link (added Dec 5, 2026) */
+.card[id]{scroll-margin-top:18px}
+.entry-actions{
+  display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+  font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:.92rem;
+}
+.entry-actions .like-btn,.entry-actions .action-btn{
+  font:inherit;font-weight:600;color:var(--ink);background:#fff;
+  border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;
+}
+.entry-actions .like-btn:hover,.entry-actions .action-btn:hover{border-color:var(--blue)}
+.entry-actions .like-btn .like-heart{color:var(--muted)}
+.entry-actions .like-btn.liked{background:var(--blue);border-color:var(--blue);color:#fff}
+.entry-actions .like-btn.liked .like-heart{color:var(--amber)}
+.entry-actions .like-count{font-weight:800;margin-left:2px}
+.entry-actions .share-group{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.entry-actions .share-label{color:var(--muted)}
+.entry-actions .copy-status{color:var(--muted);min-width:5.2em}
