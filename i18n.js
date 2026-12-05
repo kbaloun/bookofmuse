@@ -4,14 +4,14 @@
    English (United States) is the default and the source text. */
 (function () {
   var LOCALES = [
-    { code: 'en-US', flag: '🇺🇸', label: 'United States — English', file: null, lang: 'en' },
-    { code: 'ja-JP', flag: '🇯🇵', label: 'Japan — 日本語', file: 'ja', lang: 'ja' },
-    { code: 'es-MX', flag: '🇲🇽', label: 'Mexico — Español', file: 'es', lang: 'es-MX' },
-    { code: 'pt-BR', flag: '🇧🇷', label: 'Brazil — Português', file: 'pt', lang: 'pt-BR' },
-    { code: 'en-SG', flag: '🇸🇬', label: 'Singapore — Singlish lah', file: 'en-SG', lang: 'en-SG' },
-    { code: 'en-CA', flag: '🇨🇦', label: 'Canada — English, eh', file: 'en-CA', lang: 'en-CA' },
-    { code: 'en-AU', flag: '🇦🇺', label: 'Australia — English, mate', file: 'en-AU', lang: 'en-AU' },
-    { code: 'en-GB', flag: '🇬🇧', label: 'United Kingdom — Proper British', file: 'en-GB', lang: 'en-GB' }
+    { code: 'en-US', flag: '🇺🇸', label: 'English', file: null, lang: 'en' },
+    { code: 'ja-JP', flag: '🇯🇵', label: '日本語', file: 'ja', lang: 'ja' },
+    { code: 'es-MX', flag: '🇲🇽', label: 'Español', file: 'es', lang: 'es-MX' },
+    { code: 'pt-BR', flag: '🇧🇷', label: 'Português', file: 'pt', lang: 'pt-BR' },
+    { code: 'en-SG', flag: '🇸🇬', label: 'Singlish lah', file: 'en-SG', lang: 'en-SG' },
+    { code: 'en-CA', flag: '🇨🇦', label: 'English, eh', file: 'en-CA', lang: 'en-CA' },
+    { code: 'en-AU', flag: '🇦🇺', label: 'English, mate', file: 'en-AU', lang: 'en-AU' },
+    { code: 'en-GB', flag: '🇬🇧', label: 'Proper British', file: 'en-GB', lang: 'en-GB' }
   ];
   var KEY = 'bom_locale';
   var script = document.querySelector('script[src$="i18n.js"]');
