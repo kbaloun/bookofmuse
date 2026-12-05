@@ -130,3 +130,12 @@ article.post figure img{width:100%;height:auto;border-radius:10px}
 .entry-actions .share-icon svg{height:18px;width:auto;display:block}
 .entry-actions .copy-status{color:var(--muted);min-width:5.2em}
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Language picker — top right of the header, flags dropdown */
+.lang-picker{margin-left:auto}
+.lang-picker select{
+  font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:.95rem;
+  background:var(--ink);color:#fff;border:2px solid var(--amber);border-radius:999px;
+  padding:7px 12px;cursor:pointer;max-width:250px;
+}
+.lang-picker select:hover{background:#26303d}

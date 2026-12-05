@@ -1,0 +1,102 @@
+/* Book of Muse — multilingual site copy.
+   Site copy only: user-generated content (showcase entries, post cards,
+   reader reviews) is marked/skipped and always stays in its original language.
+   English (United States) is the default and the source text. */
+(function () {
+  var LOCALES = [
+    { code: 'en-US', flag: '🇺🇸', label: 'United States — English', file: null, lang: 'en' },
+    { code: 'en-SG', flag: '🇸🇬', label: 'Singapore — Singlish lah', file: 'en-SG', lang: 'en-SG' },
+    { code: 'ja-JP', flag: '🇯🇵', label: 'Japan — 日本語', file: 'ja', lang: 'ja' },
+    { code: 'es-MX', flag: '🇲🇽', label: 'Mexico — Español', file: 'es', lang: 'es-MX' },
+    { code: 'pt-BR', flag: '🇧🇷', label: 'Brazil — Português', file: 'pt', lang: 'pt-BR' },
+    { code: 'en-CA', flag: '🇨🇦', label: 'Canada — English, eh', file: 'en-CA', lang: 'en-CA' },
+    { code: 'en-AU', flag: '🇦🇺', label: 'Australia — English, mate', file: 'en-AU', lang: 'en-AU' },
+    { code: 'en-GB', flag: '🇬🇧', label: 'United Kingdom — British English', file: 'en-GB', lang: 'en-GB' }
+  ];
+  var KEY = 'bom_locale';
+  var script = document.querySelector('script[src$="i18n.js"]');
+  var base = script ? script.getAttribute('src').replace(/i18n\.js$/, '') : '';
+  var saved = 'en-US';
+  try { saved = localStorage.getItem(KEY) || 'en-US'; } catch (e) {}
+  var locale = LOCALES.filter(function (l) { return l.code === saved; })[0] || LOCALES[0];
+
+  function buildPicker() {
+    var header = document.querySelector('header.site .wrap');
+    if (!header || document.querySelector('.lang-picker')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'lang-picker';
+    var sel = document.createElement('select');
+    sel.id = 'lang-select';
+    sel.setAttribute('aria-label', 'Language / Country');
+    LOCALES.forEach(function (l) {
+      var o = document.createElement('option');
+      o.value = l.code;
+      o.textContent = l.flag + ' ' + l.label;
+      if (l.code === locale.code) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () {
+      try { localStorage.setItem(KEY, sel.value); } catch (e) {}
+      location.reload();
+    });
+    wrap.appendChild(sel);
+    header.appendChild(wrap);
+  }
+
+  var SKIP = 'script, style, [data-no-i18n], .post-card, [data-showcase-entry], #reviews-list, .lang-picker';
+  function skipped(node) {
+    var el = node.parentElement;
+    return !el || el.closest(SKIP);
+  }
+  function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+
+  var applying = false;
+  function apply(dict) {
+    if (!dict) return;
+    applying = true;
+    if (dict[norm(document.title)]) document.title = dict[norm(document.title)];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (skipped(n)) return NodeFilter.FILTER_REJECT;
+        return norm(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var k = norm(n.nodeValue);
+      if (dict[k] && dict[k] !== k) {
+        var lead = /^\s/.test(n.nodeValue) ? ' ' : '';
+        var trail = /\s$/.test(n.nodeValue) ? ' ' : '';
+        n.nodeValue = lead + dict[k] + trail;
+      }
+    });
+    document.querySelectorAll('[placeholder], [aria-label]').forEach(function (el) {
+      if (el.closest(SKIP)) return;
+      ['placeholder', 'aria-label'].forEach(function (attr) {
+        var v = el.getAttribute(attr);
+        if (v && dict[norm(v)] && dict[norm(v)] !== norm(v)) el.setAttribute(attr, dict[norm(v)]);
+      });
+    });
+    document.documentElement.lang = locale.lang;
+    applying = false;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    buildPicker();
+    if (!locale.file) return;
+    fetch(base + 'i18n/' + locale.file + '.json')
+      .then(function (r) { return r.json(); })
+      .then(function (dict) {
+        apply(dict);
+        var pending = null;
+        var obs = new MutationObserver(function () {
+          if (applying) return;
+          clearTimeout(pending);
+          pending = setTimeout(function () { apply(dict); }, 300);
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      })
+      .catch(function () { /* stay in English */ });
+  });
+})();
