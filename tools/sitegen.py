@@ -53,8 +53,23 @@ Usage:
   python3 tools/sitegen.py rebuild
 
 After running, commit/push the whole site folder (see DEPLOY.md and the
-snapshot-sync record next to the site folder). No trackers, no external
-assets — generated pages use only styles.css and local images.
+snapshot-sync record next to the site folder). Generated pages use only
+styles.css and local images, plus one exception added Dec 4, 2026 at
+Karel's direction for the programmatic-SEO pilot: the GA4 tag
+(G-J3Y9DEZGPC) in every page head, so the pilot's effect can be measured.
+The justmuse.it mirror deliberately does NOT get the tag — it is the
+control.
+
+Guides (added Dec 4, 2026, same pattern as Posts/News):
+  guides/guides.json  list of guide records, in display order
+  Guide record fields:
+    slug        "save-with-your-muse"   (page: guides/<slug>.html)
+    title       page title / headline
+    description meta description written for a real search query
+    body        list of paragraphs (plain text; a paragraph starting
+                with "## " renders as a subheading)
+    related     [{"href": "guides/<slug>.html" or "posts/<file>.html",
+                  "label": "..."}] — site-relative internal links
 """
 
 import argparse
@@ -67,10 +82,21 @@ import sys
 BASE = "https://bookofmuse.com"
 SITE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+GA_SNIPPET = """<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J3Y9DEZGPC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-J3Y9DEZGPC');
+</script>
+"""
+
 NAV = [
     ("index.html", "The Book"),
     ("posts.html", "Posts"),
     ("news.html", "News"),
+    ("guides.html", "Guides"),
     ("community.html", "Community"),
     ("templates.html", "Templates &amp; Automations"),
     ("submit.html", "Submit Yours"),
@@ -78,7 +104,7 @@ NAV = [
 
 FOOTER = """<footer class="site">
   <div class="wrap">
-    <p>Book of Muse is the home of <em>Use Muse</em>, an unofficial book. It is not affiliated with, sponsored,
+    <p>Book of Muse is the home of <em>Muse It!</em>, an unofficial book. It is not affiliated with, sponsored,
     or endorsed by Meta Platforms, Inc. Muse is a product and trademark of Meta Platforms, Inc.; this site uses
     the name only to describe the book's subject. No Meta or Muse logos are used here.</p>
     <p>Results described are one documented user's experience. Your mileage may vary.</p>
@@ -150,7 +176,7 @@ def head_block(title, description, canonical, prefix, og_image=None):
 <meta property="og:type" content="article">
 <meta property="og:url" content="{canonical}">{og}
 <link rel="stylesheet" href="{prefix}styles.css">
-</head>
+{GA_SNIPPET}</head>
 <body>
 """
 
@@ -252,6 +278,103 @@ def render_news(rec):
     return "\n".join(out) + "\n"
 
 
+def guide_page_name(rec):
+    return f"{rec['slug']}.html"
+
+
+def guide_cta(prefix):
+    """The waitlist block, copied from index.html's homepage pattern —
+    same form fields, same fine print, same waitlist.js mechanism."""
+    return f"""  <section class="guide-cta">
+    <h2>Join the waitlist</h2>
+    <p><em>Muse It!</em> is written — it is in final review and editing now, and almost done. Join the
+    waitlist and we will email you when there is news — the occasional update in these final weeks,
+    and word the moment it is available.</p>
+    <p><strong>This is a waitlist, not a pre-order.</strong> No payment is taken, no copy is promised or
+    reserved, and no publication date has been announced. Joining simply puts you on the list to hear
+    about the book first.</p>
+    <form id="waitlist-form" novalidate>
+      <label for="wl-email">Email address</label>
+      <input type="email" id="wl-email" name="email" autocomplete="email" required
+        placeholder="you@example.com">
+      <label for="wl-name">Name <span class="opt">(optional)</span></label>
+      <input type="text" id="wl-name" name="name" autocomplete="name" placeholder="What should we call you?">
+      <input type="checkbox" name="botcheck" id="wl-botcheck" style="display:none" tabindex="-1" autocomplete="off">
+      <p><button class="btn" type="submit">Join the waitlist</button></p>
+      <p id="waitlist-status" role="status"></p>
+    </form>
+    <p class="fineprint">Your email is used only for news about this book — never sold, never shared, and
+    every message includes an unsubscribe link. Signups go straight into a private list in the
+    author's own Google account — no third-party mailing service holds them.</p>
+  </section>
+<script src="{prefix}waitlist.js"></script>"""
+
+
+def render_guide(rec):
+    name = guide_page_name(rec)
+    canonical = f"{BASE}/guides/{name}"
+    out = [head_block(f"{rec['title']} · Book of Muse", rec["description"],
+                      canonical, "../")]
+    out.append(header("../", "guides.html"))
+    out.append('<main class="wrap">')
+    out.append('  <article class="post">')
+    out.append(f"    <h1>{esc(rec['title'])}</h1>")
+    for para in rec.get("body", []):
+        para = para.strip()
+        if not para:
+            continue
+        if para.startswith("## "):
+            out.append(f"    <h2>{esc(para[3:].strip())}</h2>")
+        else:
+            out.append(f"    <p>{esc(para)}</p>")
+    related = rec.get("related") or []
+    if related:
+        out.append('    <h2>Keep reading</h2>')
+        out.append("    <ul>")
+        for link in related:
+            out.append(f'      <li><a href="../{esc(link["href"])}">'
+                       f"{esc(link['label'])}</a></li>")
+        out.append("    </ul>")
+    out.append('    <p><a href="../guides.html">← All guides</a></p>')
+    out.append("  </article>")
+    out.append(guide_cta("../"))
+    out.append("</main>")
+    out.append(FOOTER)
+    return "\n".join(out) + "\n"
+
+
+def guide_card(rec, prefix):
+    name = guide_page_name(rec)
+    teaser = excerpt(rec.get("description") or "", 150)
+    return f"""    <div class="card post-card">
+      <h3><a href="{prefix}guides/{name}">{esc(rec['title'])}</a></h3>
+      <p>{esc(teaser)}</p>
+    </div>"""
+
+
+def render_guides_index(guides):
+    desc = ("Guides to living with a personal AI agent — the ten sections of "
+            "Muse It!, the jobs readers hand their Muse most, and plain "
+            "answers to the questions everyone asks first.")
+    out = [head_block("Guides to life with your Muse · Book of Muse", desc,
+                      f"{BASE}/guides.html", "")]
+    out.append(header("", "guides.html"))
+    out.append('<main class="wrap">')
+    out.append("  <h1>Guides</h1>")
+    out.append("  <p>Short, useful guides drawn from <em>Muse It!</em>, the "
+               "book on life with your Muse — the book's ten sections, the "
+               "jobs a Muse does best, and honest answers to the questions "
+               "everyone asks before they start. Every guide stands on its "
+               "own; each one ends at the same waitlist.</p>")
+    out.append('  <div class="grid post-grid">')
+    for rec in guides:
+        out.append(guide_card(rec, ""))
+    out.append("  </div>")
+    out.append("</main>")
+    out.append(FOOTER)
+    return "\n".join(out) + "\n"
+
+
 def post_card(rec, prefix):
     name = post_page_name(rec)
     img = ""
@@ -327,7 +450,7 @@ def render_latest(posts):
   <p><a href="posts.html">See all posts →</a> · <a href="news.html">Book news →</a></p>"""
 
 
-def render_sitemap(posts, news):
+def render_sitemap(posts, news, guides=()):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     newest = max([r["date"] for r in posts + news], default="2026-11-08")
@@ -343,6 +466,7 @@ def render_sitemap(posts, news):
     url(f"{BASE}/", newest, "weekly", "1.0")
     url(f"{BASE}/posts.html", newest, "daily", "0.9")
     url(f"{BASE}/news.html", newest, "weekly", "0.9")
+    url(f"{BASE}/guides.html", "2026-12-04", "weekly", "0.9")
     url(f"{BASE}/community.html", "2026-10-22", "monthly", "0.6")
     url(f"{BASE}/templates.html", "2026-10-22", "monthly", "0.6")
     url(f"{BASE}/submit.html", "2026-10-22", "monthly", "0.5")
@@ -350,6 +474,8 @@ def render_sitemap(posts, news):
         url(f"{BASE}/posts/{post_page_name(rec)}", rec["date"], "never", "0.7")
     for rec in news:
         url(f"{BASE}/news/{news_page_name(rec)}", rec["date"], "never", "0.7")
+    for rec in guides:
+        url(f"{BASE}/guides/{guide_page_name(rec)}", "2026-12-04", "monthly", "0.8")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
 
@@ -364,15 +490,20 @@ def write_file(site_dir, relpath, content):
 def rebuild(site_dir):
     posts = load_data(site_dir, "posts")
     news = load_data(site_dir, "news")
+    guides = load_data(site_dir, "guides")
     for rec in posts:
         write_file(site_dir, os.path.join("posts", post_page_name(rec)),
                    render_post(rec))
     for rec in news:
         write_file(site_dir, os.path.join("news", news_page_name(rec)),
                    render_news(rec))
+    for rec in guides:
+        write_file(site_dir, os.path.join("guides", guide_page_name(rec)),
+                   render_guide(rec))
     write_file(site_dir, "posts.html", render_posts_index(posts))
     write_file(site_dir, "news.html", render_news_index(news))
-    write_file(site_dir, "sitemap.xml", render_sitemap(posts, news))
+    write_file(site_dir, "guides.html", render_guides_index(guides))
+    write_file(site_dir, "sitemap.xml", render_sitemap(posts, news, guides))
     # Latest-posts strip inside index.html, between the markers.
     index_path = os.path.join(site_dir, "index.html")
     with open(index_path, encoding="utf-8") as fh:
@@ -386,7 +517,7 @@ def rebuild(site_dir):
                       + "\n  " + end_marker + after)
         with open(index_path, "w", encoding="utf-8") as fh:
             fh.write(index_html)
-    return len(posts), len(news)
+    return len(posts), len(news), len(guides)
 
 
 def cmd_post(args):
@@ -420,9 +551,10 @@ def cmd_post(args):
     posts.append(rec)
     posts.sort(key=lambda r: (r["date"], r["slug"]))
     save_data(site_dir, "posts", posts)
-    n_posts, n_news = rebuild(site_dir)
+    n_posts, n_news, n_guides = rebuild(site_dir)
     print(f"Added post {args.date}-{args.slug}; "
-          f"site now has {n_posts} posts, {n_news} news items.")
+          f"site now has {n_posts} posts, {n_news} news items, "
+          f"{n_guides} guides.")
     return 0
 
 
@@ -443,9 +575,10 @@ def cmd_news(args):
     news.append(rec)
     news.sort(key=lambda r: (r["date"], r["slug"]))
     save_data(site_dir, "news", news)
-    n_posts, n_news = rebuild(site_dir)
+    n_posts, n_news, n_guides = rebuild(site_dir)
     print(f"Added news {args.date}-{args.slug}; "
-          f"site now has {n_posts} posts, {n_news} news items.")
+          f"site now has {n_posts} posts, {n_news} news items, "
+          f"{n_guides} guides.")
     return 0
 
 
@@ -481,7 +614,8 @@ def main():
 
     p_rebuild = sub.add_parser("rebuild", help="regenerate all derived pages")
     p_rebuild.set_defaults(fn=lambda a: (print(
-        "Rebuilt: %d posts, %d news items." % rebuild(a.site_dir)), 0)[1])
+        "Rebuilt: %d posts, %d news items, %d guides."
+        % rebuild(a.site_dir)), 0)[1])
 
     args = parser.parse_args()
     return args.fn(args)
