@@ -43,7 +43,7 @@
     header.appendChild(wrap);
   }
 
-  var SKIP = 'script, style, [data-no-i18n], .post-card, [data-showcase-entry], #reviews-list, .lang-picker';
+  var SKIP = 'script, style, [data-no-i18n], .post-card, [data-showcase-entry], #reviews-list > *, .lang-picker';
   function skipped(node) {
     var el = node.parentElement;
     return !el || el.closest(SKIP);
