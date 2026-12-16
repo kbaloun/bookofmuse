@@ -11,7 +11,8 @@
     { code: 'en-SG', flag: '🇸🇬', label: 'Singlish lah', file: 'en-SG', lang: 'en-SG' },
     { code: 'en-CA', flag: '🇨🇦', label: 'English, eh', file: 'en-CA', lang: 'en-CA' },
     { code: 'en-AU', flag: '🇦🇺', label: 'English, mate', file: 'en-AU', lang: 'en-AU' },
-    { code: 'en-GB', flag: '🇬🇧', label: 'Proper British', file: 'en-GB', lang: 'en-GB' }
+    { code: 'en-GB', flag: '🇬🇧', label: 'Proper British', file: 'en-GB', lang: 'en-GB' },
+    { code: 'hi-IN', flag: '🇮🇳', label: 'Hinglish — coming soon, yaar', file: 'hi', lang: 'hi' }
   ];
   var KEY = 'bom_locale';
   var script = document.querySelector('script[src$="i18n.js"]');
