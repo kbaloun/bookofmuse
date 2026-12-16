@@ -8,6 +8,9 @@
     { code: 'ja-JP', flag: '🇯🇵', label: '日本語', file: 'ja', lang: 'ja' },
     { code: 'es-MX', flag: '🇲🇽', label: 'Español', file: 'es', lang: 'es-MX' },
     { code: 'pt-BR', flag: '🇧🇷', label: 'Português', file: 'pt', lang: 'pt-BR' },
+    { code: 'cs-CZ', flag: '🇨🇿', label: 'Čeština', file: 'cs', lang: 'cs' },
+    { code: 'fr-FR', flag: '🇫🇷', label: 'Français', file: 'fr', lang: 'fr' },
+    { code: 'de-DE', flag: '🇩🇪', label: 'Deutsch', file: 'de', lang: 'de' },
     { code: 'en-SG', flag: '🇸🇬', label: 'Singlish lah', file: 'en-SG', lang: 'en-SG' },
     { code: 'en-CA', flag: '🇨🇦', label: 'English, eh', file: 'en-CA', lang: 'en-CA' },
     { code: 'en-AU', flag: '🇦🇺', label: 'English, mate', file: 'en-AU', lang: 'en-AU' },
@@ -17,9 +20,34 @@
   var KEY = 'bom_locale';
   var script = document.querySelector('script[src$="i18n.js"]');
   var base = script ? script.getAttribute('src').replace(/i18n\.js$/, '') : '';
-  var saved = 'en-US';
-  try { saved = localStorage.getItem(KEY) || 'en-US'; } catch (e) {}
-  var locale = LOCALES.filter(function (l) { return l.code === saved; })[0] || LOCALES[0];
+  /* First visit: default to the visitor's region — browser language first,
+     then timezone (a static site has no server to read the IP, and we run no
+     trackers). A language the reader picks always wins and is remembered. */
+  function detectLocale() {
+    var nav = (navigator.language || '').toLowerCase();
+    if (nav) {
+      var byLang = LOCALES.filter(function (l) { return l.code.toLowerCase() === nav; })[0] ||
+        LOCALES.filter(function (l) { return l.lang === nav.split('-')[0]; })[0];
+      if (byLang && byLang.code !== 'en-US') return byLang.code;
+      if (byLang) return byLang.code;
+    }
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var TZ = {
+      'Asia/Tokyo': 'ja-JP', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
+      'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
+      'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
+      'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
+      'Europe/London': 'en-GB'
+    };
+    if (TZ[tz]) return TZ[tz];
+    if (/^Australia\//.test(tz)) return 'en-AU';
+    if (/^America\/(Toronto|Vancouver|Winnipeg|Halifax|St_Johns|Edmonton|Regina|Whitehorse|Yellowknife)$/.test(tz)) return 'en-CA';
+    return 'en-US';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var locale = LOCALES.filter(function (l) { return l.code === (saved || detectLocale()); })[0] || LOCALES[0];
 
   function buildPicker() {
     var header = document.querySelector('header.site .wrap');
