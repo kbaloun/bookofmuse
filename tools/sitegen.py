@@ -54,11 +54,9 @@ Usage:
 
 After running, commit/push the whole site folder (see DEPLOY.md and the
 snapshot-sync record next to the site folder). Generated pages use only
-styles.css and local images, plus one exception added Dec 4, 2026 at
-Karel's direction for the programmatic-SEO pilot: the GA4 tag
-(G-J3Y9DEZGPC) in every page head, so the pilot's effect can be measured.
-The justmuse.it mirror deliberately does NOT get the tag — it is the
-control.
+styles.css and local images — no third-party trackers. (A GA4 tag ran in
+every page head from Dec 4 to Dec 16, 2026 for a programmatic-SEO pilot;
+Karel had it removed on Dec 16, 2026.)
 
 Guides (added Dec 4, 2026, same pattern as Posts/News):
   guides/guides.json  list of guide records, in display order
@@ -81,16 +79,6 @@ import sys
 
 BASE = "https://bookofmuse.com"
 SITE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-GA_SNIPPET = """<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J3Y9DEZGPC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J3Y9DEZGPC');
-</script>
-"""
 
 NAV = [
     ("index.html", "The Book"),
@@ -176,7 +164,7 @@ def head_block(title, description, canonical, prefix, og_image=None):
 <meta property="og:type" content="article">
 <meta property="og:url" content="{canonical}">{og}
 <link rel="stylesheet" href="{prefix}styles.css">
-{GA_SNIPPET}</head>
+</head>
 <body>
 """
 
