@@ -33,6 +33,8 @@ window.BOM_BUY = {
     cs: 'České vydání (Czech edition)',
     fr: 'Édition française (French edition)',
     de: 'Deutsche Ausgabe (German edition)',
+    ko: '한국어판 (Korean edition)',
+    hi: 'हिन्दी संस्करण (Hindi edition)',
     muse: 'Muse edition — the copy your Muse reads'
   }
 };
