@@ -12,6 +12,12 @@
   host.setAttribute('style', 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;');
 
   var SHARE_URL = 'https://bookofmuse.com/buy5';
+  /* The shared address is locale-aware (Dec 21, 2026): each language's
+   * buy5 stub carries that language's cover and strings in its og:
+   * tags, so a buyer who shares in Japanese sends friends to /ja/buy5
+   * and the preview renders the Japanese cover. English (and any
+   * locale without an edition) keeps the canonical /buy5 above. The
+   * locale is picked in the TEXTS pass below, from the same sources. */
   /* The share sentence never enters the DOM — it goes into share
    * URLs, the native share payload, and the mailto body — so the
    * dictionary translator cannot reach it. It carries its own small
@@ -34,6 +40,9 @@
     try { saved = localStorage.getItem('bom_locale'); } catch (e) {}
     var short = String(saved || navigator.language || '').split('-')[0].toLowerCase();
     if (TEXTS[short]) TEXT = TEXTS[short];
+    if (short && short !== 'en' && TEXTS[short]) {
+      SHARE_URL = 'https://bookofmuse.com/' + short + '/buy5';
+    }
   })();
 
   var BASE =
