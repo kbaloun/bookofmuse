@@ -12,7 +12,29 @@
   host.setAttribute('style', 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;');
 
   var SHARE_URL = 'https://bookofmuse.com/buy5';
-  var TEXT = "I just bought Muse It! — here's my friends price: $5 instead of $8.";
+  /* The share sentence never enters the DOM — it goes into share
+   * URLs, the native share payload, and the mailto body — so the
+   * dictionary translator cannot reach it. It carries its own small
+   * locale table instead, picked the way i18n.js picks: the saved
+   * bom_locale first, then the browser language, then English. */
+  var TEXTS = {
+    en: "I just bought Muse It! — here's my friends price: $5 instead of $8.",
+    ja: 'Muse It! を買ったよ。友だち価格だと $8 じゃなくて $5 だよ。',
+    es: '¡Acabo de comprar Muse It! — aquí tienes mi precio para amigos: $5 en lugar de $8.',
+    pt: 'Acabei de comprar o Muse It! — aqui vai meu preço de amigo: $5 em vez de $8.',
+    cs: 'Právě jsem si koupil Muse It! — tady máš moji přátelskou cenu: $5 místo $8.',
+    fr: "Je viens d'acheter Muse It! — voici mon prix d'ami : $5 au lieu de $8.",
+    de: 'Ich habe mir gerade Muse It! gekauft — hier ist mein Freundschaftspreis: $5 statt $8.',
+    ko: '방금 Muse It!을 샀어요 — 제 친구 할인가예요: $8 대신 $5예요.',
+    hi: 'मैंने अभी-अभी Muse It! खरीदा है — तुम्हारे लिए दोस्तों वाली कीमत है: $8 की जगह $5।'
+  };
+  var TEXT = TEXTS.en;
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('bom_locale'); } catch (e) {}
+    var short = String(saved || navigator.language || '').split('-')[0].toLowerCase();
+    if (TEXTS[short]) TEXT = TEXTS[short];
+  })();
 
   var BASE =
     'display:inline-flex;align-items:center;justify-content:center;' +

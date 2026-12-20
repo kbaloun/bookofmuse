@@ -101,9 +101,9 @@
         n.nodeValue = lead + dict[k] + trail;
       }
     });
-    document.querySelectorAll('[placeholder], [aria-label]').forEach(function (el) {
+    document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(function (el) {
       if (el.closest(SKIP)) return;
-      ['placeholder', 'aria-label'].forEach(function (attr) {
+      ['placeholder', 'aria-label', 'title'].forEach(function (attr) {
         var v = el.getAttribute(attr);
         if (v && dict[norm(v)] && dict[norm(v)] !== norm(v)) el.setAttribute(attr, dict[norm(v)]);
       });

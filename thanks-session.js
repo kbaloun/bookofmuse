@@ -82,8 +82,18 @@
         // releaseHeldCodes() frees it.
         note.textContent =
           'Your purchase is confirmed — thank you. Your download code ' +
-          'arrives by email shortly.' +
-          (out.email ? ' It was sent to ' + out.email + '.' : '');
+          'arrives by email shortly.';
+        if (out.email) {
+          // The address gets its own element so the sentence around
+          // it stays in whole text nodes the dictionary can match —
+          // an address interpolated into one string never matches a
+          // key (i18n.js translates whole normalized text nodes).
+          note.appendChild(document.createTextNode(' It was sent to '));
+          var sentTo = document.createElement('span');
+          sentTo.textContent = out.email;
+          note.appendChild(sentTo);
+          note.appendChild(document.createTextNode('.'));
+        }
         return;
       }
       var files = out.files || {};
@@ -115,10 +125,17 @@
       if (out.email) {
         var mailNote = document.createElement('p');
         mailNote.className = 'session-note';
-        mailNote.textContent =
-          'Your backup download code was sent to ' + out.email + '. ' +
-          'If that address looks wrong, email karel@safertogether.us ' +
-          'and we will reissue your code.';
+        // Same node split as the held note above: sentence fragment,
+        // the address in its own element, then the rest — each part
+        // a whole text node the dictionary can translate.
+        mailNote.appendChild(document.createTextNode(
+          'Your backup download code was sent to '));
+        var addr = document.createElement('span');
+        addr.textContent = out.email;
+        mailNote.appendChild(addr);
+        mailNote.appendChild(document.createTextNode(
+          '. If that address looks wrong, email ' +
+          'karel@safertogether.us and we will reissue your code.'));
         box.appendChild(mailNote);
       }
     })
