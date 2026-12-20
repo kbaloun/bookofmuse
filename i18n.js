@@ -6,6 +6,7 @@
   var LOCALES = [
     { code: 'en-US', flag: '🇺🇸', label: 'English', file: null, lang: 'en' },
     { code: 'ja-JP', flag: '🇯🇵', label: '日本語', file: 'ja', lang: 'ja' },
+    { code: 'ko-KR', flag: '🇰🇷', label: '한국어', file: 'ko', lang: 'ko' },
     { code: 'es-MX', flag: '🇲🇽', label: 'Español', file: 'es', lang: 'es-MX' },
     { code: 'pt-BR', flag: '🇧🇷', label: 'Português', file: 'pt', lang: 'pt-BR' },
     { code: 'cs-CZ', flag: '🇨🇿', label: 'Čeština', file: 'cs', lang: 'cs' },
@@ -15,7 +16,7 @@
     { code: 'en-CA', flag: '🇨🇦', label: 'English, eh', file: 'en-CA', lang: 'en-CA' },
     { code: 'en-AU', flag: '🇦🇺', label: 'English, mate', file: 'en-AU', lang: 'en-AU' },
     { code: 'en-GB', flag: '🇬🇧', label: 'Proper British', file: 'en-GB', lang: 'en-GB' },
-    { code: 'hi-IN', flag: '🇮🇳', label: 'Hinglish — coming soon, yaar', file: 'hi', lang: 'hi' }
+    { code: 'hi-IN', flag: '🇮🇳', label: 'हिन्दी', file: 'hi', lang: 'hi' }
   ];
   var KEY = 'bom_locale';
   var script = document.querySelector('script[src$="i18n.js"]');
@@ -34,7 +35,7 @@
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     var TZ = {
-      'Asia/Tokyo': 'ja-JP', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
+      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
       'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
       'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
       'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
