@@ -12,6 +12,15 @@
 window.BOM_BUY = {
   STRIPE_PUBLIC_8: 'https://buy.stripe.com/test_3cIeVca7ic6G4qucK53Ru00',
   STRIPE_WAITLIST_5: 'https://buy.stripe.com/test_7sY7sKdjub2C5uy11n3Ru01',
+  /* Session door (Dec 20, 2026): the paid-fulfillment receiver's /exec
+     URL. A buyer landing on thanks.html with ?cs= (Stripe) or ?txn=
+     (Paddle) presents that proof to this endpoint; the receiver
+     verifies the payment with the processor and releases the
+     downloads right on the page (thanks-session.js). Empty until
+     Karel deploys paid-fulfillment-receiver.gs and the URL is pasted
+     here — while empty, the emailed download code is the only path
+     and the page behaves exactly as before. */
+  FULFILLMENT_ENDPOINT: '',
   /* localStorage key the buy stubs set so thanks.html knows which
      language edition was purchased. */
   EDITION_KEY: 'bom-edition',

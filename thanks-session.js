@@ -1,0 +1,108 @@
+/* Book of Muse — thank-you page session door (Dec 20, 2026).
+ *
+ * A direct buyer lands here from checkout carrying a proof in the
+ * URL: ?cs=<Stripe Checkout Session id> (the payment link's success
+ * URL carries {CHECKOUT_SESSION_ID}) or ?txn=<Paddle transaction id>
+ * (paddle-checkout.js appends it). This script presents the proof to
+ * the paid-fulfillment receiver (BOM_BUY.FULFILLMENT_ENDPOINT), which
+ * verifies the payment with the processor server-side — the ID alone
+ * proves nothing — and, on a verified answer, returns the buyer's
+ * edition files (base64, the same payload shape redeem.js handles).
+ * The direct-download buttons render ABOVE the download-code buttons
+ * that thanks-downloads.js put in the same block, in the same
+ * edition order: purchased language, then English, then Muse.
+ *
+ * The emailed download code stays the backup path and is never
+ * burned by this flow; gifts and KDP claims keep the code path.
+ *
+ * While FULFILLMENT_ENDPOINT is empty (receiver not deployed yet),
+ * or when the page carries no proof, this script does nothing at
+ * all. On any failure it leaves the existing buttons in place and
+ * shows one gentle line pointing at the emailed code. Direct
+ * buttons are rendered ONLY from a verified receiver response.
+ */
+(function () {
+  var cfg = window.BOM_BUY;
+  if (!cfg) return;
+
+  var params = new URLSearchParams(window.location.search);
+  var cs = params.get('cs');
+  var txn = params.get('txn');
+  var rail = cs ? 'stripe' : (txn ? 'paddle' : null);
+  var proof = cs || txn;
+  if (!rail || !proof) return;
+
+  var endpoint = cfg.FULFILLMENT_ENDPOINT;
+  if (!endpoint) return; // receiver not deployed; the emailed code is the path
+
+  var host = document.getElementById('downloads');
+  if (!host) return;
+
+  var box = document.createElement('div');
+  box.id = 'session-downloads';
+  host.insertBefore(box, host.firstChild);
+
+  var note = document.createElement('p');
+  note.className = 'session-note';
+  note.textContent = 'Confirming your payment…';
+  box.appendChild(note);
+
+  function fail() {
+    note.textContent =
+      'Payment confirmation could not be completed here — your download code ' +
+      'is on its way by email, and you can use it with the buttons below.';
+  }
+
+  // Same base64 -> Blob -> download hand-off as redeem.js.
+  function download(file) {
+    var bytes = Uint8Array.from(atob(file.base64), function (c) { return c.charCodeAt(0); });
+    var blob = new Blob([bytes], { type: file.mimeType || 'application/octet-stream' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.fileName || 'Muse-It';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // Same fetch shape as redeem.js: a simple text/plain POST (no
+  // preflight) whose JSON response this page MUST read.
+  fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'verifySession', rail: rail, proof: proof })
+  })
+    .then(function (res) { return res.json(); })
+    .then(function (out) {
+      if (!out || !out.ok) { fail(); return; }
+      if (out.held) {
+        // Pre-purchase before launch: the payment is confirmed, the
+        // code is held, and no file payloads come back until release.
+        note.textContent =
+          'Your purchase is confirmed — thank you. Downloads open on launch ' +
+          'day, December 26, and your download code arrives by email then.';
+        return;
+      }
+      var files = out.files || {};
+      var present = Object.keys(files);
+      if (!present.length) { fail(); return; }
+      // Edition order rule: purchased language, English, Muse.
+      var lang = null;
+      for (var i = 0; i < present.length; i++) {
+        if (present[i] !== 'en' && present[i] !== 'muse') { lang = present[i]; break; }
+      }
+      var ordered = (window.BuyDownloads
+        ? BuyDownloads.editionsFor(lang || 'en')
+        : present).filter(function (ed) { return files[ed]; });
+      note.textContent = 'Payment confirmed — your copies are ready:';
+      ordered.forEach(function (ed) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'buy-button download-button';
+        b.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
+        b.addEventListener('click', function () { download(files[ed]); });
+        box.appendChild(b);
+      });
+    })
+    .catch(fail);
+})();
