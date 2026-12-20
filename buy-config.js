@@ -20,7 +20,7 @@ window.BOM_BUY = {
      Karel deploys paid-fulfillment-receiver.gs and the URL is pasted
      here — while empty, the emailed download code is the only path
      and the page behaves exactly as before. */
-  FULFILLMENT_ENDPOINT: '',
+  FULFILLMENT_ENDPOINT: 'https://script.google.com/macros/s/AKfycbwWYGDAub7sWH24RmdBsLKO2X7SQ4q1wtrq6bf18lJf4UO8hFiqyIWsmNGEsJbJJ1qo1g/exec',
   /* localStorage key the buy stubs set so thanks.html knows which
      language edition was purchased. */
   EDITION_KEY: 'bom-edition',
