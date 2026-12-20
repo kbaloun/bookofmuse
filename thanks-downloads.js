@@ -28,6 +28,8 @@ var BuyDownloads = {
   BuyDownloads.editionsFor(code).forEach(function (ed) {
     var a = document.createElement('a');
     a.className = 'buy-button download-button';
+    a.style.display = 'block';
+    a.style.margin = '0.5em 0';
     a.href = 'redeem.html?edition=' + encodeURIComponent(ed);
     a.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
     host.appendChild(a);

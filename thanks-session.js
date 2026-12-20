@@ -99,6 +99,8 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'buy-button download-button';
+        b.style.display = 'block';
+        b.style.margin = '0.5em 0';
         b.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
         b.addEventListener('click', function () { download(files[ed]); });
         box.appendChild(b);
