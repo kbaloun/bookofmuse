@@ -82,7 +82,8 @@
         // releaseHeldCodes() frees it.
         note.textContent =
           'Your purchase is confirmed — thank you. Your download code ' +
-          'arrives by email shortly.';
+          'arrives by email shortly.' +
+          (out.email ? ' It was sent to ' + out.email + '.' : '');
         return;
       }
       var files = out.files || {};
@@ -107,6 +108,19 @@
         b.addEventListener('click', function () { download(files[ed]); });
         box.appendChild(b);
       });
+      // Show the buyer the address their backup code went to, while
+      // they are still standing here to spot a typo (Karel, Dec 20,
+      // 2026). The address comes from the verified receiver
+      // response, never from the page URL.
+      if (out.email) {
+        var mailNote = document.createElement('p');
+        mailNote.className = 'session-note';
+        mailNote.textContent =
+          'Your backup download code was sent to ' + out.email + '. ' +
+          'If that address looks wrong, email karel@safertogether.us ' +
+          'and we will reissue your code.';
+        box.appendChild(mailNote);
+      }
     })
     .catch(fail);
 })();
