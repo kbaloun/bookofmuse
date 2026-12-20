@@ -76,11 +76,13 @@
     .then(function (out) {
       if (!out || !out.ok) { fail(); return; }
       if (out.held) {
-        // Pre-purchase before launch: the payment is confirmed, the
-        // code is held, and no file payloads come back until release.
+        // Legacy branch: codes are no longer held (Karel, Dec 20,
+        // 2026 — downloads are available right at purchase). A code
+        // created before that ruling can still surface here until
+        // releaseHeldCodes() frees it.
         note.textContent =
-          'Your purchase is confirmed — thank you. Downloads open on launch ' +
-          'day, December 26, and your download code arrives by email then.';
+          'Your purchase is confirmed — thank you. Your download code ' +
+          'arrives by email shortly.';
         return;
       }
       var files = out.files || {};
