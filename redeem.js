@@ -74,3 +74,13 @@ document.getElementById("redeem-form").addEventListener("submit", async function
       "That didn't go through — please try again in a moment. Your code has not been used.";
   }
 });
+
+// Prefill from a link (the emailed backup link carries ?code= and
+// ?email=): one tap lands the buyer on a form already filled in.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var c = q.get("code"), e = q.get("email");
+  var ci = document.getElementById("r-code"), ei = document.getElementById("r-email");
+  if (c && ci) ci.value = c.trim().toUpperCase();
+  if (e && ei) ei.value = e.trim();
+})();
