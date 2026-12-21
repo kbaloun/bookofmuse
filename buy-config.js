@@ -12,6 +12,11 @@
 window.BOM_BUY = {
   STRIPE_PUBLIC_8: 'https://buy.stripe.com/00w6oG2DD1fVaR47pnaEE01',
   STRIPE_WAITLIST_5: 'https://buy.stripe.com/4gMbJ0ced8IncZcbFDaEE02',
+  /* Translated-edition add-on for existing customers (Karel, Dec 22, 2026):
+     $3, one add-on per purchase in v1.0 (multi-item cart is Edition 1.1
+     topic 26). PENDING: the live add-on payment link goes here the moment
+     it is created; the /<lang>/add stubs are staged, not yet pushed. */
+  STRIPE_ADDON_3: 'https://buy.stripe.com/28E8wO2DD2jZ5wK7pnaEE03',
   /* Session door (Dec 20, 2026): the paid-fulfillment receiver's /exec
      URL. A buyer landing on thanks.html with ?cs= (Stripe) or ?txn=
      (Paddle) presents that proof to this endpoint; the receiver
@@ -35,6 +40,6 @@ window.BOM_BUY = {
     de: 'Deutsche Ausgabe (German edition)',
     ko: '한국어판 (Korean edition)',
     hi: 'हिन्दी संस्करण (Hindi edition)',
-    muse: 'Muse edition — the copy your Muse reads'
+    muse: 'For your Muse — the Muse edition (a small text file)'
   }
 };

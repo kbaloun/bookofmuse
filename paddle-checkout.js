@@ -59,7 +59,9 @@
     } catch (e) { return 'public-8'; }
   }
   function priceIdFor(tier) {
-    return tier === 'waitlist-5' ? cfg.PRICE_ID_WAITLIST_5 : cfg.PRICE_ID_PUBLIC_8;
+    if (tier === 'waitlist-5') return cfg.PRICE_ID_WAITLIST_5;
+    if (tier === 'addon-3') return cfg.PRICE_ID_ADDON_3;
+    return cfg.PRICE_ID_PUBLIC_8;
   }
 
   var paddleLoading = null;
@@ -110,6 +112,7 @@
 
   function openCheckout(tier) {
     tier = tier || tierFromUrl();
+    if (!priceIdFor(tier)) return Promise.resolve(false); // tier not wired yet (e.g. add-on before its Paddle price exists)
     if (TOKEN_PENDING) {
       if (window.console) console.error('BomPaddle: client token not configured; checkout unavailable.');
       return Promise.resolve(false);

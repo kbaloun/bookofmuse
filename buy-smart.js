@@ -74,6 +74,6 @@
   var tier = null;
   try { tier = new URLSearchParams(window.location.search).get('tier'); } catch (e) {}
   if (!tier) tier = document.documentElement.getAttribute('data-tier');
-  var url = tier === 'waitlist-5' ? cfg.STRIPE_WAITLIST_5 : cfg.STRIPE_PUBLIC_8;
+  var url = tier === 'waitlist-5' ? cfg.STRIPE_WAITLIST_5 : tier === 'addon-3' ? cfg.STRIPE_ADDON_3 : cfg.STRIPE_PUBLIC_8;
   window.location.replace(url);
 })();
