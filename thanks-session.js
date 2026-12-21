@@ -70,7 +70,7 @@
   fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'verifySession', rail: rail, proof: proof })
+    body: JSON.stringify({ action: 'verifySession', rail: rail, proof: proof , edition: (params.get('edition') || (function () { try { return localStorage.getItem(cfg.EDITION_KEY) || ''; } catch (e) { return ''; } })()) })
   })
     .then(function (res) { return res.json(); })
     .then(function (out) {
@@ -117,6 +117,12 @@
         b.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
         b.addEventListener('click', function () { download(files[ed]); });
         box.appendChild(b);
+        if (ed === 'muse') {
+          var hint = document.createElement('p');
+          hint.className = 'muse-hint';
+          hint.textContent = 'Download, then attach this file in any Muse chat and say: \u201cHand this book to your Muse, and ask it where someone like you should start.\u201d';
+          box.appendChild(hint);
+        }
       });
       // Show the buyer the address their backup code went to, while
       // they are still standing here to spot a typo (Karel, Dec 20,

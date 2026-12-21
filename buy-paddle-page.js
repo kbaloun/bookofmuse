@@ -11,8 +11,8 @@
     if (el) el.style.display = 'block';
   }
   function go() {
-    var tier = (new URLSearchParams(window.location.search).get('tier') || document.documentElement.getAttribute('data-tier')) === 'waitlist-5'
-      ? 'waitlist-5' : 'public-8';
+    var t0 = (new URLSearchParams(window.location.search).get('tier') || document.documentElement.getAttribute('data-tier'));
+    var tier = t0 === 'waitlist-5' ? 'waitlist-5' : t0 === 'addon-3' ? 'addon-3' : 'public-8';
     if (!window.BomPaddle) { fallback(); return; }
     window.BomPaddle.openCheckout(tier).then(function (opened) {
       if (!opened) fallback();

@@ -33,5 +33,11 @@ var BuyDownloads = {
     a.href = 'redeem.html?edition=' + encodeURIComponent(ed);
     a.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
     host.appendChild(a);
+    if (ed === 'muse') {
+      var hint = document.createElement('p');
+      hint.className = 'muse-hint';
+      hint.textContent = 'Download, then attach this file in any Muse chat and say: \u201cHand this book to your Muse, and ask it where someone like you should start.\u201d';
+      host.appendChild(hint);
+    }
   });
 })();
