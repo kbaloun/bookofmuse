@@ -10,8 +10,8 @@
    homepage links swap). Paddle switch-on lives in
    paddle-config.js (ENABLED + client token). */
 window.BOM_BUY = {
-  STRIPE_PUBLIC_8: 'https://buy.stripe.com/test_3cIeVca7ic6G4qucK53Ru00',
-  STRIPE_WAITLIST_5: 'https://buy.stripe.com/test_7sY7sKdjub2C5uy11n3Ru01',
+  STRIPE_PUBLIC_8: 'https://buy.stripe.com/00w6oG2DD1fVaR47pnaEE01',
+  STRIPE_WAITLIST_5: 'https://buy.stripe.com/4gMbJ0ced8IncZcbFDaEE02',
   /* Session door (Dec 20, 2026): the paid-fulfillment receiver's /exec
      URL. A buyer landing on thanks.html with ?cs= (Stripe) or ?txn=
      (Paddle) presents that proof to this endpoint; the receiver
