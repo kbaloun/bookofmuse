@@ -139,3 +139,8 @@ article.post figure img{width:100%;height:auto;border-radius:10px}
   padding:7px 12px;cursor:pointer;max-width:250px;
 }
 .lang-picker select:hover{background:#26303d}
+
+.covers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:20px 0 8px}
+.cover-cell{margin:0;text-align:center}
+.cover-cell img{width:100%;height:auto;border-radius:8px;display:block;box-shadow:0 4px 14px rgba(28,36,48,.18)}
+.cover-cell figcaption{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:.9rem;color:var(--muted);margin-top:8px}
