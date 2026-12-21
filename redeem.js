@@ -57,17 +57,33 @@ document.getElementById("redeem-form").addEventListener("submit", async function
       status.textContent = "That code didn't work: " + (out.error || "please check it and try again.");
       return;
     }
-    // Turn the returned file into a download, then send the reader to
-    // the thank-you page, where the one-review-two-homes ask lives.
-    const bytes = Uint8Array.from(atob(out.base64), (c) => c.charCodeAt(0));
-    const blob = new Blob([bytes], { type: out.mimeType || "application/octet-stream" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = out.fileName || "Muse-It-direct-edition";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    status.textContent = "Your copy is downloading — thank you for being an early reader.";
+    // Every redemption bundles the book PDF and the Muse edition
+    // (Karel, Dec 22, 2026). Render one download button per file and
+    // start the first automatically; browsers may block a second
+    // automatic download, so the buttons stay for one tap each.
+    const files = Array.isArray(out.files) && out.files.length
+      ? out.files
+      : [{ edition: "en", fileName: out.fileName, mimeType: out.mimeType, base64: out.base64 }];
+    const labels = { muse: "For your Muse — the Muse edition (a small text file)" };
+    status.textContent = "Your copy is ready — thank you for being an early reader.";
+    const box = document.createElement("div");
+    files.forEach(function (f, idx) {
+      const bytes = Uint8Array.from(atob(f.base64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: f.mimeType || "application/octet-stream" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = f.fileName || "Muse-It";
+      a.className = "btn";
+      a.style.display = "block";
+      a.style.margin = "0.5rem 0";
+      a.textContent = labels[f.edition] || ("Download the book (" + (f.edition || "en").toUpperCase() + " PDF)");
+      box.appendChild(a);
+      if (idx === 0) setTimeout(function () { a.click(); }, 50);
+    });
+    const hint = document.createElement("p");
+    hint.textContent = "Easiest start: download the Muse edition, attach the small file in any Muse chat, and say: \u201cHand this book to your Muse, and ask it where someone like you should start.\u201d";
+    box.appendChild(hint);
+    status.after(box);
     form.reset();
   } catch (err) {
     status.textContent =
