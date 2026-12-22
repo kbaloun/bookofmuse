@@ -28,7 +28,7 @@
     if (nav) {
       if (nav === 'en-us') return 'en-US';
       var lang = nav.split('-')[0];
-      var byLang = { ja: 'ja-JP', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
+      var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
       if (byLang[lang]) return byLang[lang];
       if (lang !== 'en') return 'en-US'; /* unknown language: stay on the default rail */
       var region = nav.split('-')[1];
@@ -41,7 +41,7 @@
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     var TZ = {
-      'Asia/Tokyo': 'ja-JP', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
+      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
       'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
       'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
       'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
@@ -68,7 +68,37 @@
   }
 
   if (decideRail() === 'paddle') {
-    window.location.replace('/p' + window.location.pathname + window.location.search);
+    var path = window.location.pathname;
+    /* Bare /buy (no language prefix) follows the buyer's language:
+       saved locale, then navigator.language, then timezone — a buyer
+       in Japan lands on /p/ja/buy/, not the English stub. An explicit
+       /<lang>/buy path or ?lang= always wins. */
+    var bare = /^\/(buy|buy5|add)\/?$/.test(path);
+    if (bare) {
+      var want = null;
+      try { want = new URLSearchParams(window.location.search).get('lang'); } catch (e) {}
+      if (!want) {
+        var savedLoc = null;
+        try { savedLoc = localStorage.getItem('bom_locale'); } catch (e) {}
+        if (savedLoc) want = savedLoc.split('-')[0];
+      }
+      if (!want) {
+        var navLang = (navigator.language || '').toLowerCase().split('-')[0];
+        if (navLang && navLang !== 'en') want = navLang;
+      }
+      if (!want) {
+        /* English-language browser physically in a localized market
+           (e.g. en-US iPhone in Japan): timezone picks the edition. */
+        var tz2 = '';
+        try { tz2 = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        var TZLANG = { 'Asia/Tokyo':'ja','Asia/Seoul':'ko','Europe/Prague':'cs','Europe/Berlin':'de','Europe/Vienna':'de','Europe/Zurich':'de','Europe/Paris':'fr','Europe/Madrid':'es','America/Mexico_City':'es','America/Sao_Paulo':'pt','Asia/Kolkata':'hi','Asia/Calcutta':'hi' };
+        want = TZLANG[tz2] || effectiveLocale().split('-')[0];
+      }
+      if (['ja','ko','es','pt','cs','de','fr','hi'].indexOf(want) !== -1) {
+        path = '/' + want + path;
+      }
+    }
+    window.location.replace('/p' + path + window.location.search);
     return;
   }
   var tier = null;
