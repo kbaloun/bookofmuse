@@ -108,14 +108,25 @@
         ? BuyDownloads.editionsFor(lang || 'en')
         : present).filter(function (ed) { return files[ed]; });
       note.textContent = 'Payment confirmed — your copies are ready:';
-      ordered.forEach(function (ed) {
+      if (out.code) {
+        var codeNote = document.createElement('p');
+        codeNote.className = 'session-note';
+        codeNote.appendChild(document.createTextNode('Your download code is '));
+        var codeEl = document.createElement('strong');
+        codeEl.textContent = out.code;
+        codeNote.appendChild(codeEl);
+        codeNote.appendChild(document.createTextNode(
+          ' — it is also in your email, already filled in at the link there.'));
+        box.appendChild(codeNote);
+      }
+      ordered.forEach(function (ed, i) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'buy-button download-button';
         b.style.display = 'block';
         b.style.margin = '0.5em 0';
-        b.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
-        b.addEventListener('click', function () { download(files[ed]); });
+        b.textContent = (window.BuyDownloads ? BuyDownloads.stepLabel(ed, i) : 'Download — ' + (cfg.EDITIONS[ed] || ed));
+        b.addEventListener('click', function () { if (files[ed].driveUrl) { window.location.href = files[ed].driveUrl; } else { download(files[ed]); } });
         box.appendChild(b);
         if (ed === 'muse') {
           var hint = document.createElement('p');
@@ -128,6 +139,10 @@
       // they are still standing here to spot a typo (Karel, Dec 20,
       // 2026). The address comes from the verified receiver
       // response, never from the page URL.
+      if (out.redeemUrl) {
+        var links = host.querySelectorAll('a.download-button');
+        for (var li = 0; li < links.length; li++) links[li].href = out.redeemUrl;
+      }
       if (out.email) {
         var mailNote = document.createElement('p');
         mailNote.className = 'session-note';

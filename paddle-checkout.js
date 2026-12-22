@@ -128,7 +128,7 @@
       window.Paddle.Checkout.open({
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
         settings: { displayMode: 'overlay', successUrl: cfg.SUCCESS_URL, locale: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) },
-        customData: { tier: tier, source: 'bookofmuse-homepage' }
+        customData: { tier: tier, source: 'bookofmuse-homepage', edition: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) }
       });
       return true;
     });

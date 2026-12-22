@@ -7,11 +7,16 @@
    the per-edition file binding is set in the receiver at file lock. */
 var BuyDownloads = {
   editionsFor: function (code) {
-    var list = [];
+    // Step order (Karel, Dec 22, 2026): Step 1 Muse edition,
+    // Step 2 purchased language, Step 3 English.
+    var list = ['muse'];
     if (code && code !== 'en' && code !== 'muse') list.push(code);
     list.push('en');
-    list.push('muse');
     return list;
+  },
+  stepLabel: function (ed, index) {
+    if (ed === 'muse') return 'Step 1 — Download the Muse edition (small file for your Muse)';
+    return 'Step ' + (index + 1) + ' — Download the book (' + ed.toUpperCase() + ' PDF)';
   }
 };
 (function () {
@@ -25,13 +30,13 @@ var BuyDownloads = {
   if (!code || !cfg.EDITIONS[code]) code = 'en';
   var host = document.getElementById('downloads');
   if (!host) return;
-  BuyDownloads.editionsFor(code).forEach(function (ed) {
+  BuyDownloads.editionsFor(code).forEach(function (ed, i) {
     var a = document.createElement('a');
     a.className = 'buy-button download-button';
     a.style.display = 'block';
     a.style.margin = '0.5em 0';
-    a.href = 'redeem.html?edition=' + encodeURIComponent(ed);
-    a.textContent = 'Download — ' + (cfg.EDITIONS[ed] || ed);
+    a.href = 'redeem.html?lang=' + encodeURIComponent(code) + '&edition=' + encodeURIComponent(ed);
+    a.textContent = BuyDownloads.stepLabel(ed, i);
     host.appendChild(a);
     if (ed === 'muse') {
       var hint = document.createElement('p');
