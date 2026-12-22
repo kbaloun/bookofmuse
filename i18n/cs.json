@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "Dokáže ti AI agent pomoct napsat knihu, aniž by ji napsal za tebe? Muse It! je sama tím zdokumentovaným experimentem: napsal ji Karel Baloun se svou…",
  "Check one existing booking against its alternatives and keep whichever wins.": "Porovnej jednu stávající rezervaci s jejími alternativami a nech si tu, která vyhraje.",
  "Code already used, or a problem?": "Kód už byl použit, nebo je jiný problém?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Kódy jsou ze své podstaty na jedno použití — pokud ten tvůj hlásí, že už byl uplatněn, a nebyl jsi to ty, nebo se pokazí cokoli jiného, napiš autorovi e-mail a vyřešíme to novým kódem.",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Každý kód funguje až třikrát — pokud ten tvůj hlásí, že už byl použit třikrát, a nebyl jsi to ty, nebo se pokazí cokoli jiného, napiš autorovi e-mail a vyřešíme to novým kódem.",
  "Community": "Komunita",
  "Community — Book of Muse": "Komunita — Book of Muse",
  "Contact email": "Kontaktní e-mail",
@@ -327,7 +327,7 @@
  "Slay….": "Zaboduj….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "Zaboduj…. se svou Muse je oddíl knihy Muse It! o ambicích: řekni své Muse všechno, co jsi vždy chtěl dělat, najdi své ideální já a udělej…",
  "Slay…. with your Muse: everything you have always wanted to do": "Zaboduj…. se svou Muse: všechno, co jsi vždy chtěl dělat",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Někdo ti poslal jednorázový kód ke stažení — vítej, první čtenáři. Zadej ho níže se svým jménem a e-mailem a tvůj výtisk se hned stáhne.",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Někdo ti poslal kód ke stažení — vítej, první čtenáři. Zadej ho níže se svým jménem a e-mailem a tvůj výtisk se hned stáhne.",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "Něco, co pro tebe tvá Muse skutečně udělala — úspora, získání něčeho zpět, rezervace, dokončená povinnost, která měsíce stála odložená. Čísla a důkazy jsou vítány; to je domácí standard, nastavený vlastním záznamem knihy.",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "Začni mi vést záznam úspor. Odteď, kdykoli mi ušetříš peníze — nalezená sleva, vyhnutý poplatek, levnější rezervace — zaznamenej datum, částku a jednu větu o tom, jak. Ukaž mi průběžný součet, kdykoli se zeptám, a nikdy nic nepočítej dvakrát.",
  "Statistical Review of World Energy": "Statistical Review of World Energy",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Tvůj první týden s Muse: sedm dní, sedm výher",
  "Your name": "Tvé jméno",
  "Your name (or how you'd like to be credited)": "Tvé jméno (nebo jak chceš být uveden)",
- "Your one-time code": "Tvůj jednorázový kód",
+ "Your download code": "Tvůj kód ke stažení",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "Tvé projekty, oblasti, zdroje a archivy, udržované při životě pro tebe — žádný systém, který bys musel udržovat ručně.",
  "Your rating": "Tvé hodnocení",
  "Your review — what it did for you, what it didn't, who should read it": "Tvá recenze — co pro tebe udělala, co neudělala, kdo by si ji měl přečíst",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "vychází v prosinci 🚀",
  "library": "knihovnu",
  "logged transactions": "zaznamenaných transakcí",
- "once": "jednou",
+ "up to three times": "až třikrát",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "jedno z: oprava, příběh, úspěch, nápad, šablona, recept, plus jméno, e-mail, název, popis, důkaz, permission: true a submitted_from s uvedením tvého čtenáře. Následuj přesměrování a přečti si výsledek v JSON. Tvůj příspěvek přistane ve stejné soukromé frontě a projde stejnou lidskou kontrolou.",
  "ours, and vetted": "naše, a prověřené",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "stránku a digitální vydání se opraví. Nejlepší příběhy se připojí ke komunitní přehlídce, knihovně šablon a budoucím vydáním knihy.",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "Záložní kód ke stažení jsme poslali na adresu",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". Pokud ta adresa není správná, napiš na karel@safertogether.us a pošleme ti nový kód.",
  "It was sent to": "Poslali jsme ho na adresu",
- ".": "."
+ ".": ".",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Tvoje kniha je na cestě — je to velký soubor a na pomalém připojení to může trvat pár minut. Nech tuhle kartu otevřenou."
 }

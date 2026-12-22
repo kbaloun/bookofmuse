@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "Kann ein KI-Agent dir helfen, ein Buch zu schreiben, ohne es für dich zu schreiben? Muse It! ist selbst das dokumentierte Experiment: geschrieben von Karel Baloun mit seiner…",
  "Check one existing booking against its alternatives and keep whichever wins.": "Vergleiche eine bestehende Buchung mit ihren Alternativen und behalte die, die gewinnt.",
  "Code already used, or a problem?": "Code bereits verwendet, oder ein Problem?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Codes sind von vornherein nur einmal verwendbar — wenn deiner sagt, er sei bereits eingelöst worden und das warst nicht du, oder wenn sonst etwas schiefgeht, schreibe dem Autor eine E-Mail und wir klären das mit einem frischen Code.",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Jeder Code funktioniert bis zu dreimal — wenn deiner sagt, er sei bereits dreimal verwendet worden und das warst nicht du, oder wenn sonst etwas schiefgeht, schreibe dem Autor eine E-Mail und wir klären das mit einem frischen Code.",
  "Community": "Community",
  "Community — Book of Muse": "Community — Book of Muse",
  "Contact email": "Kontakt-E-Mail",
@@ -327,7 +327,7 @@
  "Slay….": "Groß rauskommen….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "Groß rauskommen…. mit deiner Muse ist der Ambitionsabschnitt von Muse It!: Erzähle deiner Muse alles, was du immer tun wolltest, finde dein ideales Selbst und mache einen…",
  "Slay…. with your Muse: everything you have always wanted to do": "Groß rauskommen…. mit deiner Muse: alles, was du immer tun wolltest",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Jemand hat dir einen einmaligen Download-Code geschickt — willkommen, frühe Leserin, früher Leser. Gib ihn unten mit deinem Namen und deiner E-Mail ein, und dein Exemplar lädt sofort herunter.",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Jemand hat dir einen Download-Code geschickt — willkommen, frühe Leserin, früher Leser. Gib ihn unten mit deinem Namen und deiner E-Mail ein, und dein Exemplar lädt sofort herunter.",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "Etwas, das deine Muse tatsächlich für dich getan hat — eine Ersparnis, eine Rückholung, eine Buchung, eine erledigte Aufgabe, die monatelang liegen geblieben war. Zahlen und Belege sind willkommen; das ist der Hausstandard, gesetzt durch das eigene Protokoll des Buches.",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "Starte ein Sparprotokoll für mich. Erfasse von jetzt an, wann immer du mir Geld sparst — ein gefundener Rabatt, eine vermiedene Gebühr, eine günstigere Buchung — das Datum, den Betrag und einen Satz dazu, wie. Zeige mir die laufende Summe, wann immer ich frage, und zähle niemals etwas doppelt.",
  "Statistical Review of World Energy": "Statistical Review of World Energy",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Deine erste Woche mit einer Muse: sieben Tage, sieben Gewinne",
  "Your name": "Dein Name",
  "Your name (or how you'd like to be credited)": "Dein Name (oder wie du genannt werden möchtest)",
- "Your one-time code": "Dein einmaliger Code",
+ "Your download code": "Dein Download-Code",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "Deine Projekte, Bereiche, Ressourcen und Archive, für dich am Leben gehalten — kein System, das du von Hand pflegen musst.",
  "Your rating": "Deine Bewertung",
  "Your review — what it did for you, what it didn't, who should read it": "Deine Rezension — was es für dich getan hat, was es nicht getan hat, wer es lesen sollte",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "Launch im Dezember 🚀",
  "library": "Bibliothek",
  "logged transactions": "erfasste Transaktionen",
- "once": "einmal",
+ "up to three times": "bis zu dreimal",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "eines von Korrektur, Geschichte, Leistung, Idee, Vorlage, Rezept, plus Name, E-Mail, Titel, Beschreibung, Beleg, permission: true, und submitted_from, das deine Leserin oder deinen Leser nennt. Folge der Weiterleitung, um das JSON-Ergebnis zu lesen. Deine Einreichung landet in derselben privaten Warteschlange und bekommt dieselbe menschliche Prüfung.",
  "ours, and vetted": "unsere, und geprüft",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "Seite, und die digitalen Ausgaben werden korrigiert. Die besten Geschichten kommen in den Community-Showcase, die Vorlagenbibliothek und zukünftige Ausgaben des Buches.",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "Dein Backup-Downloadcode ging an",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". Wenn diese Adresse falsch aussieht, schreib an karel@safertogether.us, und wir stellen dir einen neuen Code aus.",
  "It was sent to": "Die E-Mail ging an",
- ".": "."
+ ".": ".",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Dein Buch ist unterwegs — es ist eine große Datei und kann bei langsamer Verbindung ein paar Minuten dauern. Lass diesen Tab offen."
 }
