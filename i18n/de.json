@@ -554,5 +554,8 @@
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". Wenn diese Adresse falsch aussieht, schreib an karel@safertogether.us, und wir stellen dir einen neuen Code aus.",
  "It was sent to": "Die E-Mail ging an",
  ".": ".",
- "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Dein Buch ist unterwegs — es ist eine große Datei und kann bei langsamer Verbindung ein paar Minuten dauern. Lass diesen Tab offen."
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Dein Buch ist unterwegs — es ist eine große Datei und kann bei langsamer Verbindung ein paar Minuten dauern. Lass diesen Tab offen.",
+ "Your Muse edition is ready — the PDF is on its way.": "Deine Muse-Edition ist bereit — das PDF ist unterwegs.",
+ "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "Die Muse-Edition gehört dir. Das PDF ist nicht angekommen — versuch es hier erneut; das verbraucht keinen weiteren Download.",
+ "Retry the PDF download": "PDF-Download erneut versuchen"
 }
