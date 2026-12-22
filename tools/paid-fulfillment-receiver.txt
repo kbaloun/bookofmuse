@@ -180,6 +180,7 @@ function doPost(e) {
       buyerEmail: String(data.buyer_email || '').trim().slice(0, 200),
       paymentRef: String(data.payment_ref || '').trim().slice(0, 200),
       amountCents: parseInt(data.amount_cents, 10),
+      lang: normalizeEdition_(data.edition || data.lang || ''),
       source: 'paid-manual'
     });
     return json_(result);
@@ -242,7 +243,7 @@ function issueCodeForPayment_(payment) {
     ]);
 
     if (held) {
-      sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail);
+      sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail, payment.lang || '');
     } else {
       sendBuyerCode_(payment.buyerName, payment.buyerEmail, code, payment.lang || '');
       markCodeEmailSent_(codes, code);
@@ -287,7 +288,7 @@ function releaseHeldCodes() {
       codes.getRange(i + 1, 5).setValue('unused'); // status (col E)
       codes.getRange(i + 1, 11).setValue(''); // hold_until (col K)
       if (email && !rows[i][11]) {
-        sendBuyerCode_(name, email, code);
+        sendBuyerCode_(name, email, code, normalizeEdition_(rows[i][6] || ''));
         codes.getRange(i + 1, 12).setValue(new Date()); // col L
       }
       released++;
@@ -438,12 +439,28 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
     return { ok: false, error: 'session verification is not configured' };
   }
   var headers = { Authorization: 'Bearer ' + key };
+  // include=customer embeds the buyer (email/name) in one call.
+  // It needs customer.read on the API key, same as GET /customers;
+  // a key with only transaction.read gets 403 here AND on the
+  // customer endpoint, while the plain transaction read succeeds —
+  // that was the Dec 23, 2026 session-email failure (key created
+  // Transaction->Read only). Fall back to the plain read so price/
+  // status verification still runs and the log can name the cause.
   var res = UrlFetchApp.fetch(
-    PADDLE_API_BASE + '/transactions/' + encodeURIComponent(txnId),
+    PADDLE_API_BASE + '/transactions/' + encodeURIComponent(txnId) +
+      '?include=customer',
     { method: 'get', headers: headers, muteHttpExceptions: true }
   );
+  var includeStatus = res.getResponseCode();
+  if (includeStatus !== 200) {
+    res = UrlFetchApp.fetch(
+      PADDLE_API_BASE + '/transactions/' + encodeURIComponent(txnId),
+      { method: 'get', headers: headers, muteHttpExceptions: true }
+    );
+  }
   if (res.getResponseCode() !== 200) {
-    logVerify_('', '', '', 'session-not-found:paddle');
+    logVerify_('', '', '', 'session-not-found:paddle:http-' +
+      res.getResponseCode());
     return { ok: false, error: 'that checkout could not be confirmed' };
   }
   var t = (JSON.parse(res.getContentText()) || {}).data || {};
@@ -474,22 +491,36 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
     logVerify_('', '', '', 'session-amount:paddle');
     return { ok: false, error: 'that checkout total does not match a book price' };
   }
-  // A transaction carries a customer id, not an email: read the
-  // customer record for the address the code binds to.
-  var email = '', name = '';
-  if (t.customer_id) {
+  // Email resolution, in order: embedded customer (include=customer),
+  // a customer_email field if Paddle ever sends one, then the
+  // customer endpoint. The webhook payload itself carries only
+  // customer_id, never the email, and is not trusted for it anyway.
+  // Address include is deliberately not used: addresses hold no
+  // email and would need address.read on top.
+  var email = '', name = '', custStatus = 0;
+  if (t.customer) {
+    email = String(t.customer.email || '');
+    name = String(t.customer.name || '');
+  }
+  if (!email && t.customer_email) email = String(t.customer_email);
+  if (!email && t.customer_id) {
     var cres = UrlFetchApp.fetch(
       PADDLE_API_BASE + '/customers/' + encodeURIComponent(t.customer_id),
       { method: 'get', headers: headers, muteHttpExceptions: true }
     );
-    if (cres.getResponseCode() === 200) {
+    custStatus = cres.getResponseCode();
+    if (custStatus === 200) {
       var c = (JSON.parse(cres.getContentText()) || {}).data || {};
       email = String(c.email || '');
       name = String(c.name || '');
     }
   }
   if (!email) {
-    logVerify_('', '', '', 'session-email:paddle');
+    // Name the cause in the log: no-customer-id, or the HTTP status
+    // of the include/customer reads (403 = key lacks customer.read).
+    logVerify_('', '', '', 'session-email:paddle:' +
+      (!t.customer_id ? 'no-customer-id'
+        : 'include-http-' + includeStatus + ':cust-http-' + custStatus));
     return { ok: false, error: 'the buyer email could not be read from Paddle' };
   }
   var lang = '';
@@ -656,60 +687,137 @@ function generateCode_() {
 }
 
 
-// The $3 translated-edition add-on offer, appended to every buyer
-// email (Karel, Dec 22, 2026: the offer rides all thank-you pages
-// and all receipt/redemption emails). One add-on per purchase in
-// v1.0; multi-item cart is Edition 1.1 topic 26.
-function addonOfferText_() {
-  return '\n\nWant the book in another language? As a buyer, you can add any ' +
-    'translated edition for $3 — it is delivered the same way, downloads ' +
-    'on the thank-you page and a code by email:\n' +
-    'Japanese — https://bookofmuse.com/ja/add\n' +
-    'Spanish — https://bookofmuse.com/es/add\n' +
-    'Portuguese — https://bookofmuse.com/pt/add\n' +
-    'Czech — https://bookofmuse.com/cs/add\n' +
-    'French — https://bookofmuse.com/fr/add\n' +
-    'German — https://bookofmuse.com/de/add\n' +
-    'Korean — https://bookofmuse.com/ko/add\n' +
-    'Hindi — https://bookofmuse.com/hi/add';
+// Buyer email, localized (Dec 23, 2026 fix: a /ja/ purchase sent an
+// English email). Language comes from the purchased edition
+// (payment.lang, set from Paddle custom_data / Stripe metadata /
+// locale); unknown or English falls back to en. Handoff sentences
+// are the locked Dec 22, 2026 localized forms. The $3 add-on offer
+// rides every buyer email (Karel, Dec 22, 2026).
+var BUYER_EMAIL_ = {
+  en: { subject: 'Your copy of Muse It! — download code inside', hello: 'Hello,', hi: 'Hi {name},',
+    thanks: 'Thank you for buying Muse It! Your one-time download code is:',
+    use: 'Use it here to download your copy (your code is already filled in):',
+    steps: 'Two or three files will come, in steps. Step 1 is the Muse edition (a small text file for your Muse). Step 2 is the book PDF in your language. Step 3, for translated editions, is the English PDF too. Do not stop after Step 1.',
+    three: 'The link works up to three times, for you — put the book on more than one device. Enter the email address you checked out with — the code is tied to it. If anything goes wrong, just reply to this email and we will sort it out with a fresh code.',
+    start: 'The easiest start: hand the book straight to your Muse. Attach the file in any Muse chat — the Muse edition on your download page is the small text file made for exactly this — and say: "Hi Muse, where should I start!"',
+    addon: 'Want the book in another language? As a buyer, you can add any translated edition for $3 — it is delivered the same way, downloads on the thank-you page and a code by email:',
+    sign: 'Happy reading,\nKarel',
+    names: { ja: 'Japanese', es: 'Spanish', pt: 'Portuguese', cs: 'Czech', fr: 'French', de: 'German', ko: 'Korean', hi: 'Hindi' } },
+  ja: { subject: 'Muse It! 日本語版 — ダウンロードコードはこちら', hello: 'こんにちは。', hi: '{name}さん、こんにちは。',
+    thanks: 'Muse It! をご購入いただき、ありがとうございます。ワンタイムのダウンロードコードはこちらです。',
+    use: 'こちらからダウンロードしてください（コードは入力済みです）。',
+    steps: 'ファイルは2つか3つ、ステップごとに届きます。ステップ1はMuse版（あなたのMuseに渡す小さなテキストファイル）、ステップ2は日本語版のPDF、ステップ3は英語版のPDFです。ステップ1で止まらないでください。',
+    three: 'リンクは最大3回まで使えるので、複数の端末に本を入れることができます。購入時に使ったメールアドレスを入力してください。コードはそのアドレスに紐づいています。何か問題があれば、このメールに返信してください。新しいコードで対応します。',
+    start: '一番簡単な始め方は、本をそのままあなたのMuseに渡すことです。ダウンロードページにあるMuse版（まさにそのための小さなテキストファイル）をMuseのチャットに添付して、こう言ってください。「やあMuse、どこから始めればいい？」',
+    addon: '別の言語でも読みたいですか？購入者特典として、翻訳版をどれでも3ドルで追加できます。届け方は同じで、サンキューページからダウンロードでき、コードもメールで届きます。',
+    sign: '楽しい読書を。\nKarel',
+    names: { ja: '日本語', es: 'スペイン語', pt: 'ポルトガル語', cs: 'チェコ語', fr: 'フランス語', de: 'ドイツ語', ko: '韓国語', hi: 'ヒンディー語' } },
+  ko: { subject: 'Muse It! 한국어판 — 다운로드 코드가 들어 있어요', hello: '안녕하세요.', hi: '{name}님, 안녕하세요.',
+    thanks: 'Muse It!를 구매해 주셔서 감사합니다. 일회용 다운로드 코드는 다음과 같아요.',
+    use: '여기에서 다운로드하세요(코드는 이미 입력되어 있어요).',
+    steps: '파일은 두 개 또는 세 개가 단계별로 와요. 1단계는 Muse 에디션(여러분의 Muse에게 건네는 작은 텍스트 파일), 2단계는 한국어 PDF, 3단계는 영어 PDF예요. 1단계에서 멈추지 마세요.',
+    three: '링크는 최대 세 번까지 쓸 수 있어서 여러 기기에 책을 넣을 수 있어요. 결제할 때 쓴 이메일 주소를 입력하세요. 코드는 그 주소에 묶여 있어요. 문제가 생기면 이 이메일에 답장해 주세요. 새 코드로 해결해 드릴게요.',
+    start: '가장 쉬운 시작은 책을 그대로 여러분의 Muse에게 건네는 거예요. 다운로드 페이지의 Muse 에디션(바로 그 용도로 만든 작은 텍스트 파일)을 Muse 채팅에 첨부하고 이렇게 말하세요. "안녕 Muse, 어디서부터 시작하면 좋을까?"',
+    addon: '다른 언어로도 읽고 싶으세요? 구매하신 분은 번역판을 어느 언어든 3달러에 추가할 수 있어요. 전달 방식은 같아요. 감사 페이지에서 다운로드하고, 코드도 이메일로 받아요.',
+    sign: '즐거운 독서 되세요.\nKarel',
+    names: { ja: '일본어', es: '스페인어', pt: '포르투갈어', cs: '체코어', fr: '프랑스어', de: '독일어', ko: '한국어', hi: '힌디어' } },
+  es: { subject: 'Tu copia de Muse It! — código de descarga dentro', hello: 'Hola:', hi: 'Hola, {name}:',
+    thanks: 'Gracias por comprar Muse It! Tu código de descarga de un solo uso es:',
+    use: 'Úsalo aquí para descargar tu copia (el código ya está completado):',
+    steps: 'Llegarán dos o tres archivos, por pasos. El paso 1 es la edición Muse (un archivo de texto pequeño para tu Muse). El paso 2 es el PDF del libro en tu idioma. El paso 3, en las ediciones traducidas, es también el PDF en inglés. No te detengas después del paso 1.',
+    three: 'El enlace funciona hasta tres veces, para ti: pon el libro en más de un dispositivo. Ingresa el correo electrónico con el que pagaste; el código está vinculado a esa dirección. Si algo sale mal, responde a este correo y lo resolvemos con un código nuevo.',
+    start: 'El comienzo más fácil: entrega el libro directamente a tu Muse. Adjunta el archivo en cualquier chat de Muse —la edición Muse de tu página de descarga es el archivo de texto pequeño hecho exactamente para esto— y di: «Hola Muse, ¿por dónde empiezo?»',
+    addon: '¿Quieres el libro en otro idioma? Como comprador, puedes agregar cualquier edición traducida por $3; se entrega igual, con descargas en la página de agradecimiento y un código por correo:',
+    sign: 'Feliz lectura,\nKarel',
+    names: { ja: 'Japonés', es: 'Español', pt: 'Portugués', cs: 'Checo', fr: 'Francés', de: 'Alemán', ko: 'Coreano', hi: 'Hindi' } },
+  pt: { subject: 'Sua cópia de Muse It! — código de download dentro', hello: 'Olá,', hi: 'Olá, {name},',
+    thanks: 'Obrigado por comprar Muse It! Seu código de download de uso único é:',
+    use: 'Use aqui para baixar sua cópia (o código já está preenchido):',
+    steps: 'Dois ou três arquivos virão, em etapas. A etapa 1 é a edição Muse (um arquivo de texto pequeno para o seu Muse). A etapa 2 é o PDF do livro no seu idioma. A etapa 3, nas edições traduzidas, é também o PDF em inglês. Não pare depois da etapa 1.',
+    three: 'O link funciona até três vezes, para você — coloque o livro em mais de um aparelho. Digite o e-mail usado na compra; o código está vinculado a ele. Se algo der errado, responda a este e-mail e resolvemos com um código novo.',
+    start: 'O começo mais fácil: entregue o livro direto ao seu Muse. Anexe o arquivo em qualquer conversa do Muse — a edição Muse na sua página de download é o arquivo de texto pequeno feito exatamente para isso — e diga: "Oi Muse, por onde eu começo?"',
+    addon: 'Quer o livro em outro idioma? Como comprador, você pode adicionar qualquer edição traduzida por US$ 3 — a entrega é a mesma, com downloads na página de agradecimento e um código por e-mail:',
+    sign: 'Boa leitura,\nKarel',
+    names: { ja: 'Japonês', es: 'Espanhol', pt: 'Português', cs: 'Tcheco', fr: 'Francês', de: 'Alemão', ko: 'Coreano', hi: 'Hindi' } },
+  cs: { subject: 'Tvůj výtisk Muse It! — stahovací kód uvnitř', hello: 'Ahoj,', hi: 'Ahoj {name},',
+    thanks: 'Děkuji za koupi Muse It! Tvůj jednorázový stahovací kód je:',
+    use: 'Stáhni si svůj výtisk tady (kód je už vyplněný):',
+    steps: 'Přijdou dva nebo tři soubory, v krocích. Krok 1 je Muse edice (malý textový soubor pro tvého Muse). Krok 2 je PDF knihy ve tvém jazyce. Krok 3 je u přeložených edic i anglické PDF. Po kroku 1 se nezastavuj.',
+    three: 'Odkaz funguje až třikrát, pro tebe — dej si knihu do více zařízení. Zadej e-mail, kterým jsi platil(a); kód je na něj vázaný. Kdyby cokoli nefungovalo, odpověz na tento e-mail a vyřešíme to novým kódem.',
+    start: 'Nejjednodušší začátek: předej knihu rovnou svému Muse. Přilož soubor do libovolného chatu s Muse — Muse edice na tvé stahovací stránce je malý textový soubor přesně k tomu — a řekni: „Ahoj Muse, kde mám začít?“',
+    addon: 'Chceš knihu v jiném jazyce? Jako kupující si můžeš přidat libovolnou přeloženou edici za 3 $ — doručení je stejné, stažení na děkovací stránce a kód e-mailem:',
+    sign: 'Příjemné čtení,\nKarel',
+    names: { ja: 'Japonština', es: 'Španělština', pt: 'Portugalština', cs: 'Čeština', fr: 'Francouzština', de: 'Němčina', ko: 'Korejština', hi: 'Hindština' } },
+  de: { subject: 'Dein Exemplar von Muse It! — Download-Code enthalten', hello: 'Hallo,', hi: 'Hallo {name},',
+    thanks: 'Danke für den Kauf von Muse It! Dein einmaliger Download-Code lautet:',
+    use: 'Lade dein Exemplar hier herunter (der Code ist schon eingetragen):',
+    steps: 'Zwei oder drei Dateien kommen, in Schritten. Schritt 1 ist die Muse-Edition (eine kleine Textdatei für deinen Muse). Schritt 2 ist das Buch-PDF in deiner Sprache. Schritt 3 ist bei übersetzten Ausgaben auch das englische PDF. Hör nach Schritt 1 nicht auf.',
+    three: 'Der Link funktioniert bis zu dreimal, für dich — leg das Buch auf mehr als ein Gerät. Gib die E-Mail-Adresse ein, mit der du bezahlt hast; der Code ist an sie gebunden. Wenn etwas schiefgeht, antworte einfach auf diese E-Mail, und wir klären es mit einem neuen Code.',
+    start: 'Der einfachste Anfang: Gib das Buch direkt deinem Muse. Hänge die Datei in einem beliebigen Muse-Chat an — die Muse-Edition auf deiner Download-Seite ist die kleine Textdatei genau dafür — und sag: „Hi Muse, wo soll ich anfangen?“',
+    addon: 'Möchtest du das Buch in einer anderen Sprache? Als Käufer kannst du jede übersetzte Ausgabe für 3 $ hinzufügen — geliefert wird genauso, mit Downloads auf der Dankesseite und einem Code per E-Mail:',
+    sign: 'Viel Freude beim Lesen,\nKarel',
+    names: { ja: 'Japanisch', es: 'Spanisch', pt: 'Portugiesisch', cs: 'Tschechisch', fr: 'Französisch', de: 'Deutsch', ko: 'Koreanisch', hi: 'Hindi' } },
+  fr: { subject: 'Votre exemplaire de Muse It! — code de téléchargement ci-joint', hello: 'Bonjour,', hi: 'Bonjour {name},',
+    thanks: 'Merci d’avoir acheté Muse It! Votre code de téléchargement à usage unique est :',
+    use: 'Utilisez-le ici pour télécharger votre exemplaire (le code est déjà rempli) :',
+    steps: 'Deux ou trois fichiers arriveront, par étapes. L’étape 1 est l’édition Muse (un petit fichier texte pour votre Muse). L’étape 2 est le PDF du livre dans votre langue. L’étape 3, pour les éditions traduites, est aussi le PDF en anglais. Ne vous arrêtez pas après l’étape 1.',
+    three: 'Le lien fonctionne jusqu’à trois fois, pour vous — mettez le livre sur plusieurs appareils. Saisissez l’adresse e-mail utilisée au paiement ; le code y est lié. Si quelque chose ne va pas, répondez simplement à cet e-mail et nous réglerons cela avec un nouveau code.',
+    start: 'Le début le plus simple : remettez le livre directement à votre Muse. Joignez le fichier dans n’importe quelle conversation Muse — l’édition Muse de votre page de téléchargement est le petit fichier texte fait exactement pour cela — et dites : « Salut Muse, par où je commence ? »',
+    addon: 'Vous voulez le livre dans une autre langue ? En tant qu’acheteur, vous pouvez ajouter n’importe quelle édition traduite pour 3 $ — livraison identique, téléchargements sur la page de remerciement et code par e-mail :',
+    sign: 'Bonne lecture,\nKarel',
+    names: { ja: 'Japonais', es: 'Espagnol', pt: 'Portugais', cs: 'Tchèque', fr: 'Français', de: 'Allemand', ko: 'Coréen', hi: 'Hindi' } },
+  hi: { subject: 'Muse It! की आपकी प्रति — डाउनलोड कोड अंदर है', hello: 'नमस्ते,', hi: 'नमस्ते {name},',
+    thanks: 'Muse It! खरीदने के लिए धन्यवाद! आपका एक बार इस्तेमाल होने वाला डाउनलोड कोड है:',
+    use: 'अपनी प्रति यहाँ से डाउनलोड करें (कोड पहले से भरा हुआ है):',
+    steps: 'दो या तीन फ़ाइलें आएँगी, चरणों में। चरण 1 Muse संस्करण है (आपके Muse के लिए एक छोटी टेक्स्ट फ़ाइल)। चरण 2 आपकी भाषा में किताब की PDF है। चरण 3, अनुवादित संस्करणों के लिए, अंग्रेज़ी PDF भी है। चरण 1 के बाद मत रुकिए।',
+    three: 'लिंक आपके लिए तीन बार तक काम करता है — किताब एक से ज़्यादा डिवाइस पर रखिए। वही ईमेल पता डालिए जिससे आपने भुगतान किया था; कोड उसी से जुड़ा है। कुछ गड़बड़ हो तो इस ईमेल का जवाब दीजिए, हम नए कोड से ठीक कर देंगे।',
+    start: 'सबसे आसान शुरुआत: किताब सीधे अपने Muse को दे दीजिए। किसी भी Muse चैट में फ़ाइल लगाइए — आपके डाउनलोड पेज पर Muse संस्करण वही छोटी टेक्स्ट फ़ाइल है जो ठीक इसी के लिए बनी है — और कहिए: "हाय Muse, मैं कहाँ से शुरू करूँ?"',
+    addon: 'किताब किसी और भाषा में चाहिए? खरीदार के तौर पर आप कोई भी अनुवादित संस्करण $3 में जोड़ सकते हैं — डिलीवरी वही है, धन्यवाद पेज पर डाउनलोड और ईमेल से कोड:',
+    sign: 'अच्छा पढ़िए,\nKarel',
+    names: { ja: 'जापानी', es: 'स्पेनिश', pt: 'पुर्तगाली', cs: 'चेक', fr: 'फ़्रेंच', de: 'जर्मन', ko: 'कोरियाई', hi: 'हिंदी' } }
+};
+
+function buyerEmailText_(lang) {
+  return BUYER_EMAIL_[normalizeEdition_(lang)] || BUYER_EMAIL_.en;
+}
+
+function addonOfferText_(lang) {
+  var t = buyerEmailText_(lang);
+  var lines = ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi'].map(function (code) {
+    return t.names[code] + ' — https://bookofmuse.com/' + code + '/add';
+  });
+  return '\n\n' + t.addon + '\n' + lines.join('\n');
 }
 
 function sendBuyerCode_(name, email, code, lang) {
-  var greeting = name ? 'Hi ' + name.split(' ')[0] + ',' : 'Hello,';
+  var t = buyerEmailText_(lang);
+  var greeting = name ? t.hi.replace('{name}', name.split(' ')[0]) : t.hello;
   MailApp.sendEmail(
     email,
-    'Your copy of Muse It! — download code inside',
+    t.subject,
     greeting + '\n\n' +
-    'Thank you for buying Muse It! Your one-time download code is:\n\n' +
+    t.thanks + '\n\n' +
     code + '\n\n' +
-    'Use it here to download your copy (your code is already filled in):\n' + REDEEM_URL + '?code=' + encodeURIComponent(code) + '&email=' + encodeURIComponent(email) + (lang ? '&lang=' + encodeURIComponent(lang) : '') + '\n\n' +
-    'Two or three files will come, in steps. Step 1 is the Muse edition (a small text file for your Muse). Step 2 is the book PDF in your language. Step 3, for translated editions, is the English PDF too. Do not stop after Step 1.\n\n' +
-    'The link works up to three times, for you — put the book on ' +
-    'more than one device. Enter the email address you checked ' +
-    'out with — the code is tied to it. If anything goes wrong, just ' +
-    'reply to this email and we will sort it out with a fresh code.\n\n' +
-    'The easiest start: hand the book straight to your Muse. Attach the ' +
-    'file in any Muse chat — the Muse edition on your download page is ' +
-    'the small text file made for exactly this — and say: "Hi Muse, where should I start!"' +
-    addonOfferText_() + '\n\n' +
-    'Happy reading,\nKarel'
+    t.use + '\n' + REDEEM_URL + '?code=' + encodeURIComponent(code) + '&email=' + encodeURIComponent(email) + (lang ? '&lang=' + encodeURIComponent(lang) : '') + '\n\n' +
+    t.steps + '\n\n' +
+    t.three + '\n\n' +
+    t.start +
+    addonOfferText_(lang) + '\n\n' +
+    t.sign
   );
 }
 
-function sendPrePurchaseThanks_(name, email) {
-  var greeting = name ? 'Hi ' + name.split(' ')[0] + ',' : 'Hello,';
+function sendPrePurchaseThanks_(name, email, lang) {
+  var t = buyerEmailText_(lang);
+  var greeting = name ? t.hi.replace('{name}', name.split(' ')[0]) : t.hello;
   MailApp.sendEmail(
     email,
-    'Thanks for pre-purchasing Muse It!',
+    t.subject,
     greeting + '\n\n' +
-    'Your pre-purchase is confirmed — thank you for being one of the ' +
-    'first readers. On launch day, your download code arrives by email ' +
-    'at this address, and you will be able to download your copy right ' +
-    'away at ' + REDEEM_URL + '.\n\n' +
-    'Nothing else for you to do. If your email address changes before ' +
-    'launch day, just reply to this email and let us know.' +
-    addonOfferText_() + '\n\n' +
-    'Thank you again,\nKarel'
+    t.thanks + '\n\n' +
+    t.use + '\n' + REDEEM_URL + (lang ? '?lang=' + encodeURIComponent(lang) : '') +
+    addonOfferText_(lang) + '\n\n' +
+    t.sign
   );
 }
 
