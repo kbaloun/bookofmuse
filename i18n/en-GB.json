@@ -557,5 +557,10 @@
  "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.",
  "Your Muse edition is ready — the PDF is on its way.": "Your Muse edition is ready — the PDF is on its way.",
  "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.",
- "Retry the PDF download": "Retry the PDF download"
+ "Retry the PDF download": "Retry the PDF download",
+ "Two files are coming": "Two files are coming",
+ "First, the Muse edition — a small text file made for your Muse. It saves in seconds. Then the book PDF, for you to read. The PDF is large, so on a slow connection it can take a few minutes; keep this tab open and its download button will appear here.": "First, the Muse edition — a small text file made for your Muse. It saves in seconds. Then the book PDF, for you to read. The PDF is large, so on a slow connection it can take a few minutes; keep this tab open and its download button will appear here.",
+ "Your code works up to three times, so you can put the book on more than one device.": "Your code works up to three times, so you can put the book on more than one device.",
+ "Start with your Muse — right now": "Start with your Muse — right now",
+ "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hand this book to your Muse, and ask it where someone like you should start.” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.": "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hand this book to your Muse, and ask it where someone like you should start.” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download."
 }
