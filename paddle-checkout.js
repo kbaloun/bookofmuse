@@ -70,7 +70,7 @@
     if (paddleLoading) return paddleLoading;
     paddleLoading = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = 'https://cdn.paddle.com/paddle/paddle.js';
+      s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
       s.async = true;
       s.onload = function () { resolve(); };
       s.onerror = function () { reject(new Error('Paddle.js failed to load')); };
