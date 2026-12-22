@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "AIエージェントは、代わりに書くのではなく、あなたが本を書くのを助けられるのでしょうか? Muse It!自体が、その記録された実験です。Karel Balounが彼の…とともに書きました",
  "Check one existing booking against its alternatives and keep whichever wins.": "既存の予約1件を代替案と照らし合わせ、より良い方を残しましょう。",
  "Code already used, or a problem?": "コードはすでに使用済みですか、それとも何か問題がありますか?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "コードは設計上、1回限り有効です。あなたのコードがすでに引き換え済みと表示され、それがあなたでない場合、または他に何か問題が生じた場合は、著者にメールしてください。新しいコードで解決します。",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "各コードは最大3回まで使えます。あなたのコードがすでに3回使用済みと表示され、それがあなたでない場合、または他に何か問題が生じた場合は、著者にメールしてください。新しいコードで解決します。",
  "Community": "コミュニティ",
  "Community — Book of Muse": "コミュニティ ― Book of Muse",
  "Contact email": "連絡先メールアドレス",
@@ -327,7 +327,7 @@
  "Slay….": "Slay….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "Slay…. with your Museは、Muse It!の野望のセクションだよ。ずっとやりたかったことを全部Museに話して、理想の自分を見つけて、最初の一歩を踏み出そう、…",
  "Slay…. with your Muse: everything you have always wanted to do": "Slay…. with your Muse: ずっとやりたかったこと全部",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "誰かがワンタイムのダウンロードコードを送ってくれたんだね。ようこそ、初期の読者さん。以下にコードと名前とメールアドレスを入力すれば、あなたの1冊がすぐにダウンロードできるよ。",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "誰かがダウンロードコードを送ってくれたんだね。ようこそ、初期の読者さん。以下にコードと名前とメールアドレスを入力すれば、あなたの1冊がすぐにダウンロードできるよ。最大3回まで使えるから、複数の端末でも大丈夫。",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "あなたのMuseが実際にやってくれたこと ― 節約、回収、予約、何か月も放置されていた用事の完了。数字や証拠は大歓迎。それがこの家の基準で、本書自身の台帳が定めたものなんだ。",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "節約ログを始めて。いまから、ぼくのお金を節約してくれたら ― 見つけた割引、避けられた手数料、安くなった予約 ― 日付と金額と、どうやって節約したかを一文で記録してね。ぼくが尋ねたらいつでも合計を見せて。そして、二重に数えることは絶対にしないで。",
  "Statistical Review of World Energy": "Statistical Review of World Energy",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Museとの最初の一週間: 7日間、7つの勝利",
  "Your name": "あなたの名前",
  "Your name (or how you'd like to be credited)": "あなたの名前(またはクレジットしてほしい表記)",
- "Your one-time code": "あなたのワンタイムコード",
+ "Your download code": "あなたのダウンロードコード",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "あなたのプロジェクト、エリア、リソース、アーカイブを、あなたのために生き続けさせてくれる ― 手で維持するシステムは要らないよ。",
  "Your rating": "あなたの評価",
  "Your review — what it did for you, what it didn't, who should read it": "あなたのレビュー ― それがあなたに何をしてくれたか、何をしてくれなかったか、誰が読むべきか",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "12月に発売 🚀",
  "library": "ライブラリ",
  "logged transactions": "記録された取引",
- "once": "一度だけ",
+ "up to three times": "最大3回まで",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "correction、story、achievement、idea、template、recipeのいずれかと、name、email、title、description、proof、permission: true、そして読者の名前を示すsubmitted_fromを加えてね。リダイレクトをたどればJSONの結果が読めるよ。あなたの投稿は同じ非公開キューに入り、同じ人間による審査を受けるんだ。",
  "ours, and vetted": "私たちのもので、審査済みだよ",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "ページ、そしてデジタル版は修正される。いちばん良いストーリーは、コミュニティのショーケース、テンプレートライブラリ、そして本書の将来の版に加わるよ。",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "バックアップのダウンロードコードは",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": "に送りました。そのアドレスが違うようでしたら、karel@safertogether.us までメールしてください。新しいコードを再発行します。",
  "It was sent to": "送信先のアドレスは",
- ".": "です。"
+ ".": "です。",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "本を送っています。大きなファイルなので、回線が遅いと数分かかることがあります。このタブを開いたままにしてください。"
 }

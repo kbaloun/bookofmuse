@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "Um agente de IA pode ajudar você a escrever um livro sem escrevê-lo por você? Muse It! é, ele mesmo, o experimento documentado: escrito por Karel Baloun com sua…",
  "Check one existing booking against its alternatives and keep whichever wins.": "Confira uma reserva existente em comparação com suas alternativas e fique com a que vencer.",
  "Code already used, or a problem?": "Código já usado, ou algum problema?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Os códigos são de uso único por natureza — se o seu disser que já foi resgatado e não foi por você, ou se qualquer outra coisa der errado, envie um e-mail ao autor e a gente resolve com um código novo.",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Cada código funciona até três vezes — se o seu disser que já foi usado três vezes e não foi por você, ou se qualquer outra coisa der errado, envie um e-mail ao autor e a gente resolve com um código novo.",
  "Community": "Comunidade",
  "Community — Book of Muse": "Comunidade — Book of Muse",
  "Contact email": "E-mail de contato",
@@ -327,7 +327,7 @@
  "Slay….": "Arrasar….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "Arrasar…. com sua Muse é a seção de ambições de Muse It!: conte à sua Muse tudo o que você sempre quis fazer, encontre seu eu ideal e dê um…",
  "Slay…. with your Muse: everything you have always wanted to do": "Arrasar…. com sua Muse: tudo o que você sempre quis fazer",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Alguém enviou a você um código de download único — bem-vindo, leitor inicial. Digite-o abaixo, com seu nome e e-mail, e seu exemplar é baixado na hora.",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Alguém enviou a você um código de download — bem-vindo, leitor inicial. Digite-o abaixo, com seu nome e e-mail, e seu exemplar é baixado na hora.",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "Algo que sua Muse realmente fez por você — uma economia, uma recuperação, uma reserva, uma tarefa concluída que ficou parada por meses. Números e provas são bem-vindos; esse é o padrão da casa, definido pelo registro do próprio livro.",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "Comece um registro de economias para mim. De agora em diante, sempre que você me economizar dinheiro — um desconto encontrado, uma taxa evitada, uma reserva mais barata — registre a data, o valor e uma frase sobre como foi. Mostre-me o total acumulado sempre que eu pedir, e nunca conte nada duas vezes.",
  "Statistical Review of World Energy": "Statistical Review of World Energy",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Sua primeira semana com uma Muse: sete dias, sete vitórias",
  "Your name": "Seu nome",
  "Your name (or how you'd like to be credited)": "Seu nome (ou como você quer receber os créditos)",
- "Your one-time code": "Seu código de uso único",
+ "Your download code": "Seu código de download",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "Seus projetos, áreas, recursos e arquivos, mantidos vivos pra você — sem nenhum sistema pra você cuidar na mão.",
  "Your rating": "Sua nota",
  "Your review — what it did for you, what it didn't, who should read it": "Sua avaliação — o que o livro fez por você, o que não fez, quem deveria ler",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "lançamento em dezembro 🚀",
  "library": "biblioteca",
  "logged transactions": "transações registradas",
- "once": "uma vez",
+ "up to three times": "até três vezes",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "um entre correção, história, conquista, ideia, modelo, receita, mais nome, e-mail, título, descrição, prova, permissão: true, e submitted_from indicando o seu leitor. Siga o redirecionamento pra ler o resultado em JSON. Seu envio cai na mesma fila privada e passa pela mesma revisão humana.",
  "ours, and vetted": "nosso, e avaliado",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "página, e as edições digitais são corrigidas. As melhores histórias entram pra vitrine da comunidade, pra biblioteca de modelos e pras próximas edições do livro.",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "Seu código de download de backup foi enviado para",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". Se esse endereço estiver errado, envie um e-mail para karel@safertogether.us e emitiremos um código novo para você.",
  "It was sent to": "Foi enviado para",
- ".": "."
+ ".": ".",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Seu livro está a caminho — é um arquivo grande e pode levar alguns minutos numa conexão lenta. Mantenha esta aba aberta."
 }
