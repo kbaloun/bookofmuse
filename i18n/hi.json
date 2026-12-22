@@ -554,5 +554,8 @@
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". अगर यह पता ग़लत लगे, तो karel@safertogether.us पर ईमेल करो, हम तुम्हें नया कोड जारी कर देंगे।",
  "It was sent to": "यह कोड इस पते पर भेजा गया है:",
  ".": ".",
- "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "तुम्हारी किताब आ रही है — यह एक बड़ी फ़ाइल है और धीमे कनेक्शन पर कुछ मिनट लग सकते हैं। यह टैब खुला रखो।"
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "तुम्हारी किताब आ रही है — यह एक बड़ी फ़ाइल है और धीमे कनेक्शन पर कुछ मिनट लग सकते हैं। यह टैब खुला रखो।",
+ "Your Muse edition is ready — the PDF is on its way.": "तुम्हारा Muse संस्करण तैयार है — PDF आ रहा है।",
+ "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "Muse संस्करण तुम्हारा है। PDF नहीं पहुँचा — यहाँ फिर कोशिश करो; इससे एक और डाउनलोड नहीं घटेगा।",
+ "Retry the PDF download": "PDF डाउनलोड फिर कोशिश करो"
 }
