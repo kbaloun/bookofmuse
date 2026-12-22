@@ -150,16 +150,11 @@
       // response, never from the page URL.
       var loading = document.getElementById('downloads-loading');
       if (loading) loading.remove();
-      if (out.redeemUrl) {
-        var links = host.querySelectorAll('a[data-static-download]');
-        for (var li = 0; li < links.length; li++) {
-          links[li].href = out.redeemUrl;
-          links[li].removeAttribute('aria-disabled');
-          links[li].removeAttribute('tabindex');
-          links[li].style.opacity = '';
-          links[li].style.pointerEvents = '';
-        }
-      }
+      // Verified direct buttons are rendered above; remove the
+      // static placeholder buttons + their hint so buyers never see
+      // duplicate Step buttons (Karel, Dec 23, 2026).
+      var statics = host.querySelectorAll('a[data-static-download], :scope > .muse-hint');
+      for (var li = 0; li < statics.length; li++) statics[li].remove();
       if (out.email) {
         var mailNote = document.createElement('p');
         mailNote.className = 'session-note';
