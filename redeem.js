@@ -12,9 +12,11 @@
  *
  * Split payload (Karel, Dec 22, 2026): part 'first' returns only the
  * small Muse edition, which saves in seconds even on a weak
- * connection; part 'rest' then fetches the PDFs automatically and
- * counts no extra code use. If the PDF fetch fails, a retry button
- * re-POSTs part 'rest'.
+ * connection; part 'edition' then fetches each PDF separately —
+ * purchased language first, then English — counting no extra code
+ * use. One PDF per response: ja+en together were ~65 MB of base64
+ * JSON, which iOS killed outright. If a PDF fetch fails, its own
+ * retry button re-POSTs that edition only.
  *
  * Unlike submit.js, this page MUST read the receiver's response (the
  * file rides in it), so the fetch follows the Apps Script redirect
@@ -67,7 +69,14 @@ async function postRedeem(data) {
 }
 
 function renderFiles(box, files, autoClickFirst, tag) {
-  const labels = { muse: "For your Muse — the Muse edition (a small text file)" };
+  const labels = {
+    muse: "For your Muse — the Muse edition (a small text file)",
+    en: "Download the book (EN PDF)", ja: "Download the book (JA PDF)",
+    es: "Download the book (ES PDF)", pt: "Download the book (PT PDF)",
+    cs: "Download the book (CS PDF)", fr: "Download the book (FR PDF)",
+    de: "Download the book (DE PDF)", ko: "Download the book (KO PDF)",
+    hi: "Download the book (HI PDF)",
+  };
   files.forEach(function (f, idx) {
     const blob = base64ToBlob(f.base64, f.mimeType);
     f.base64 = null; // release the ~44 MB string as soon as decoded
@@ -78,7 +87,7 @@ function renderFiles(box, files, autoClickFirst, tag) {
     a.style.display = "block";
     a.style.margin = "0.5rem 0";
     if (tag) a.setAttribute("data-" + tag, "1");
-    if (tag === "rest-file" || (IS_IOS_SAFARI && f.edition !== "muse")) {
+    if (tag === "pdf-file" || tag === "rest-file" || (IS_IOS_SAFARI && f.edition !== "muse")) {
       // The tap IS the download mechanism for the PDF leg — make it
       // unmissable, on every platform.
       a.style.fontSize = "1.15rem";
@@ -115,7 +124,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     return;
   }
 
-  // Capture now: part 'rest' needs the same values after the form hides.
+  // Capture now: the PDF legs need the same values after the form hides.
   const data = {
     code: form.code.value.trim().toUpperCase(),
     name: form.name.value.trim(),
@@ -137,7 +146,18 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   }
   if (!out.ok) {
     if (reassurance) reassurance.hidden = true;
-    status.textContent = "That code didn't work: " + (out.error || "please check it and try again.");
+    // Prefix and reason as separate exact-key text nodes, so the
+    // i18n dictionary translates each (a composite string matches
+    // no key and stayed English on localized pages). Receiver
+    // error reasons are dictionary keys verbatim.
+    status.textContent = "";
+    const errHead = document.createElement("span");
+    errHead.textContent = "That code didn't work:";
+    const errReason = document.createElement("span");
+    errReason.textContent = out.error || "please check it and try again.";
+    status.appendChild(errHead);
+    status.appendChild(document.createTextNode(" "));
+    status.appendChild(errReason);
     return;
   }
 
@@ -191,45 +211,84 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   }
 
   status.textContent = "Your Muse edition is ready — the PDF is on its way.";
-  async function fetchRest() {
+  // One PDF per response, sequentially: purchased language first,
+  // then English (receiver's pdfEditions order). Each anchor renders
+  // as its file arrives; a failed edition gets its own retry and
+  // does not block the next edition.
+  let pdfEditions = Array.isArray(out.pdfEditions) && out.pdfEditions.length
+    ? out.pdfEditions.slice()
+    : (function () {
+        const lang = String(out.edition || "en").split("-")[0].toLowerCase();
+        const list = lang && lang !== "muse" ? [lang] : [];
+        if (list.indexOf("en") === -1) list.push("en");
+        return list;
+      })();
+  const pdfState = {}; // edition -> "ready" | "failed"
+  function updatePdfStatus() {
+    const states = pdfEditions.map(function (ed) { return pdfState[ed]; });
+    if (states.every(function (st) { return st === "ready"; })) {
+      if (reassurance) reassurance.hidden = true;
+      status.textContent = pdfEditions.length > 1
+        ? "All your PDFs are ready — tap each button to save it."
+        : "Your PDF is ready — tap the button to save it.";
+    } else if (states.indexOf("failed") !== -1 &&
+               states.every(function (st) { return st === "ready" || st === "failed"; })) {
+      if (reassurance) reassurance.hidden = true;
+      status.textContent = "One PDF didn't arrive — retry it below; it won't use another download.";
+    }
+  }
+  async function fetchEdition(ed, slot) {
     if (reassurance) reassurance.hidden = false;
-    const retryBtn = document.getElementById("redeem-retry");
-    if (retryBtn) retryBtn.disabled = true;
     try {
-      const rest = await postRedeem(Object.assign({}, data, { part: "rest" }));
-      if (!rest.ok) throw new Error(rest.error || "rest failed");
-      const restFiles = Array.isArray(rest.files) ? rest.files : [];
-      // Clear any partial render from a failed attempt, then render
-      // real visible anchors the reader taps directly. NO programmatic
+      const res = await postRedeem(Object.assign({}, data, { part: "edition", edition: ed }));
+      if (!res.ok) throw new Error(res.error || "edition failed");
+      const files = Array.isArray(res.files) ? res.files : [];
+      if (!files.length) throw new Error("edition failed");
+      slot.querySelectorAll("[data-pdf-retry]").forEach(function (el) { el.remove(); });
+      // Real visible anchor the reader taps directly. NO programmatic
       // .click() on this leg, on any platform: it fires after an async
       // fetch, outside the gesture chain, and iOS Safari drops it
       // silently (Karel's live test: retries, no prompt, nothing).
-      restSlot.querySelectorAll("[data-rest-file]").forEach(function (el) { el.remove(); });
-      renderFiles(restSlot, restFiles, false, "rest-file");
-      if (reassurance) reassurance.hidden = true;
-      status.textContent = "Your PDF is ready — tap the button to save it.";
-      if (retryBtn) retryBtn.remove();
-      const firstPdf = restSlot.querySelector("[data-rest-file]");
-      if (firstPdf) firstPdf.scrollIntoView({ block: "center" });
+      renderFiles(slot, files, false, "pdf-file");
+      pdfState[ed] = "ready";
+      const anchor = slot.querySelector("[data-pdf-file]");
+      if (anchor) anchor.scrollIntoView({ block: "center" });
     } catch (err) {
-      if (reassurance) reassurance.hidden = true;
-      status.textContent = "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.";
-      if (retryBtn) {
-        retryBtn.disabled = false;
-      } else {
+      pdfState[ed] = "failed";
+      if (!slot.querySelector("[data-pdf-retry]")) {
         const retry = document.createElement("button");
-        retry.id = "redeem-retry";
         retry.type = "button";
         retry.className = "btn";
         retry.style.display = "block";
         retry.style.margin = "0.5rem 0";
-        retry.textContent = "Retry the PDF download";
-        retry.addEventListener("click", fetchRest);
-        restSlot.appendChild(retry);
+        retry.setAttribute("data-pdf-retry", ed);
+        const retryLabel = document.createElement("span");
+        retryLabel.textContent = "Retry the PDF download";
+        retry.appendChild(retryLabel);
+        retry.appendChild(document.createTextNode(" (" + ed.toUpperCase() + ")"));
+        retry.addEventListener("click", async function () {
+          retry.disabled = true;
+          await fetchEdition(ed, slot);
+          retry.disabled = false;
+          updatePdfStatus();
+        });
+        slot.appendChild(retry);
       }
     }
+    updatePdfStatus();
   }
-  fetchRest();
+  (async function fetchPdfs() {
+    for (const ed of pdfEditions) {
+      const slot = document.createElement("div");
+      restSlot.appendChild(slot);
+      await fetchEdition(ed, slot);
+      if (pdfEditions.length > 1 && pdfState[ed] === "ready" &&
+          pdfEditions.some(function (e) { return !pdfState[e]; })) {
+        status.textContent = "Fetching the next PDF…";
+      }
+    }
+    updatePdfStatus();
+  })();
 });
 
 // Prefill from a link (the emailed backup link carries ?code= and
