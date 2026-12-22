@@ -14,8 +14,10 @@
  * small Muse edition, which saves in seconds even on a weak
  * connection; part 'edition' then fetches each PDF separately —
  * purchased language first, then English — counting no extra code
- * use. One PDF per response: ja+en together were ~65 MB of base64
- * JSON, which iOS killed outright. If a PDF fetch fails, its own
+ * use. The edition response carries a direct Drive download URL,
+ * not base64: Apps Script ContentService truncates large JSON
+ * (even one 17.9 MB ja PDF read incomplete). The reader taps a
+ * prominent anchor to that URL. If the URL fetch fails, its own
  * retry button re-POSTs that edition only.
  *
  * Unlike submit.js, this page MUST read the receiver's response (the
@@ -78,11 +80,19 @@ function renderFiles(box, files, autoClickFirst, tag) {
     hi: "Download the book (HI PDF)",
   };
   files.forEach(function (f, idx) {
-    const blob = base64ToBlob(f.base64, f.mimeType);
-    f.base64 = null; // release the ~44 MB string as soon as decoded
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = f.fileName || "Muse-It";
+    if (f.downloadUrl) {
+      // PDF leg: direct Drive URL, tapped by the reader. No base64.
+      a.href = f.downloadUrl;
+      a.target = "_self";
+      a.rel = "noopener";
+    } else {
+      // Muse edition only (small text file): base64 blob as before.
+      const blob = base64ToBlob(f.base64, f.mimeType);
+      f.base64 = null;
+      a.href = URL.createObjectURL(blob);
+      a.download = f.fileName || "Muse-It";
+    }
     a.className = "btn";
     a.style.display = "block";
     a.style.margin = "0.5rem 0";
@@ -242,14 +252,14 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     try {
       const res = await postRedeem(Object.assign({}, data, { part: "edition", edition: ed }));
       if (!res.ok) throw new Error(res.error || "edition failed");
-      const files = Array.isArray(res.files) ? res.files : [];
-      if (!files.length) throw new Error("edition failed");
+      if (!res.downloadUrl) throw new Error("edition failed");
       slot.querySelectorAll("[data-pdf-retry]").forEach(function (el) { el.remove(); });
-      // Real visible anchor the reader taps directly. NO programmatic
-      // .click() on this leg, on any platform: it fires after an async
-      // fetch, outside the gesture chain, and iOS Safari drops it
-      // silently (Karel's live test: retries, no prompt, nothing).
-      renderFiles(slot, files, false, "pdf-file");
+      slot.querySelectorAll("[data-pdf-file]").forEach(function (el) { el.remove(); });
+      // Real visible anchor to the Drive download URL, tapped by the
+      // reader directly. NO programmatic .click() on this leg, on any
+      // platform: it fires after an async fetch, outside the gesture
+      // chain, and iOS Safari drops it silently.
+      renderFiles(slot, [{ edition: res.edition || ed, fileName: res.fileName, downloadUrl: res.downloadUrl }], false, "pdf-file");
       pdfState[ed] = "ready";
       const anchor = slot.querySelector("[data-pdf-file]");
       if (anchor) anchor.scrollIntoView({ block: "center" });
