@@ -48,7 +48,16 @@
   }
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  var locale = LOCALES.filter(function (l) { return l.code === (saved || detectLocale()); })[0] || LOCALES[0];
+  /* A ?lang= link (e.g. the emailed download link for a Japanese
+     edition) wins over browser detection and any saved choice, so a
+     buyer lands in their edition's language even on an English
+     browser. */
+  var urlLang = null;
+  try { urlLang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var urlLocale = urlLang && LOCALES.filter(function (l) {
+    return l.file === urlLang || l.lang === urlLang || l.code.toLowerCase() === String(urlLang).toLowerCase();
+  })[0];
+  var locale = urlLocale || LOCALES.filter(function (l) { return l.code === (saved || detectLocale()); })[0] || LOCALES[0];
 
   function buildPicker() {
     var header = document.querySelector('header.site .wrap');
@@ -111,6 +120,9 @@
     document.documentElement.lang = locale.lang;
     applying = false;
   }
+  function applySafe(dict) {
+    try { apply(dict); } catch (e) { applying = false; }
+  }
 
   document.addEventListener('DOMContentLoaded', function () {
     buildPicker();
@@ -118,12 +130,18 @@
     fetch(base + 'i18n/' + locale.file + '.json')
       .then(function (r) { return r.json(); })
       .then(function (dict) {
-        apply(dict);
+        applySafe(dict);
         var pending = null;
+        var firstPending = 0;
         var obs = new MutationObserver(function () {
           if (applying) return;
+          var now = Date.now();
+          if (!firstPending) firstPending = now;
           clearTimeout(pending);
-          pending = setTimeout(function () { apply(dict); }, 300);
+          /* Debounce 300ms, but never starve past 1s under continuous
+             mutations (download status churn). */
+          var wait = Math.min(300, Math.max(0, 1000 - (now - firstPending)));
+          pending = setTimeout(function () { firstPending = 0; applySafe(dict); }, wait);
         });
         obs.observe(document.body, { childList: true, subtree: true, characterData: true });
       })

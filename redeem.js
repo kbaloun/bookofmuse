@@ -22,6 +22,41 @@
  */
 const REDEEM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwhM4uR3Sp6j4a6fRQiRCjy2ohl0Q8muXvijaQf_0pT5AGPJKHulb0lMSJSt4JCFMFj/exec"; // download-codes receiver /exec URL — set Dec 4, 2026 at launch wiring
 
+// iOS Safari (Karel's ja test, Dec 22, 2026): a programmatic
+// a.click() on a blob download, fired after an async fetch outside
+// the tap gesture, is blocked or silently dropped — and decoding a
+// ~44 MB base64 PDF in one atob() + Uint8Array.from() pass spikes
+// memory hard enough to fail the leg entirely (retry state shown).
+// On iOS we therefore never auto-click: the reader taps a prominent
+// button, which is a real gesture Safari honors. iPadOS in desktop
+// mode reports as MacIntel, hence the touch check.
+const IS_IOS_SAFARI = (function () {
+  const ua = navigator.userAgent || "";
+  const ios = /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const safari = /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  return ios && safari;
+})();
+
+// Chunked base64 decode straight into Blob parts: atob() on the
+// whole ~44 MB string builds a second giant binary string, and
+// Uint8Array.from(..., callback) walks it char by char through a
+// closure — on iOS Safari that memory spike can kill the leg (and
+// retry then fails the same way every time). Decoding in slices,
+// one small Uint8Array per Blob part, never materializes the whole
+// binary string or a second full-size copy.
+function base64ToBlob(b64, mimeType) {
+  const parts = [];
+  const CHUNK = 131072; // chars; multiple of 4, so no padding mid-stream
+  for (let i = 0; i < b64.length; i += CHUNK) {
+    const bin = atob(b64.slice(i, Math.min(i + CHUNK, b64.length)));
+    const bytes = new Uint8Array(bin.length);
+    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+    parts.push(bytes);
+  }
+  return new Blob(parts, { type: mimeType || "application/octet-stream" });
+}
+
 async function postRedeem(data) {
   const res = await fetch(REDEEM_ENDPOINT, {
     method: "POST",
@@ -31,20 +66,33 @@ async function postRedeem(data) {
   return res.json();
 }
 
-function renderFiles(box, files, autoClickFirst) {
+function renderFiles(box, files, autoClickFirst, tag) {
   const labels = { muse: "For your Muse — the Muse edition (a small text file)" };
   files.forEach(function (f, idx) {
-    const bytes = Uint8Array.from(atob(f.base64), (c) => c.charCodeAt(0));
-    const blob = new Blob([bytes], { type: f.mimeType || "application/octet-stream" });
+    const blob = base64ToBlob(f.base64, f.mimeType);
+    f.base64 = null; // release the ~44 MB string as soon as decoded
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = f.fileName || "Muse-It";
     a.className = "btn";
     a.style.display = "block";
     a.style.margin = "0.5rem 0";
+    if (tag) a.setAttribute("data-" + tag, "1");
+    if (tag === "rest-file" || (IS_IOS_SAFARI && f.edition !== "muse")) {
+      // The tap IS the download mechanism for the PDF leg — make it
+      // unmissable, on every platform.
+      a.style.fontSize = "1.15rem";
+      a.style.fontWeight = "700";
+      a.style.padding = "0.9rem 1rem";
+      a.style.textAlign = "center";
+    }
     a.textContent = labels[f.edition] || ("Download the book (" + (f.edition || "en").toUpperCase() + " PDF)");
     box.appendChild(a);
-    if (autoClickFirst && idx === 0) setTimeout(function () { a.click(); }, 50);
+    // Desktop keeps the convenience auto-start; iOS Safari blocks
+    // gesture-less blob downloads, so there the button waits for a tap.
+    if (autoClickFirst && idx === 0 && !IS_IOS_SAFARI) {
+      setTimeout(function () { a.click(); }, 50);
+    }
   });
 }
 
@@ -67,7 +115,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     return;
   }
 
-  // Capture before any form.reset(): part 'rest' needs the same values.
+  // Capture now: part 'rest' needs the same values after the form hides.
   const data = {
     code: form.code.value.trim().toUpperCase(),
     name: form.name.value.trim(),
@@ -98,8 +146,28 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     ? out.files
     : [{ edition: "en", fileName: out.fileName, mimeType: out.mimeType, base64: out.base64 }];
   const box = document.createElement("div");
-  status.after(box);
+  // Done state (Karel, Dec 22, 2026): the old form.reset() left
+  // empty fields and no sign anything had happened. Move the status
+  // line and reassurance out of the form, hide the form itself, and
+  // lead with an explicit redeemed panel. Retry buttons live in the
+  // box, so they stay visible whatever the PDF leg does.
+  form.after(box);
+  box.before(status);
+  if (reassurance) status.after(reassurance);
+  const done = document.createElement("div");
+  done.className = "notice";
+  const doneHead = document.createElement("strong");
+  doneHead.textContent = "✓ Code redeemed";
+  const doneBody = document.createElement("p");
+  doneBody.textContent = "The Muse edition is below. The PDF status is shown above its button.";
+  done.appendChild(doneHead);
+  done.appendChild(doneBody);
+  box.appendChild(done);
   renderFiles(box, firstFiles, true);
+  // The PDF anchor/retry land here, right under the Muse button —
+  // not below the next-step panel where a phone reader never sees it.
+  const restSlot = document.createElement("div");
+  box.appendChild(restSlot);
   // Next-step panel (Karel, Dec 22, 2026): what to do with the Muse
   // file while the PDF downloads.
   const panel = document.createElement("div");
@@ -111,31 +179,44 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   panel.appendChild(panelHead);
   panel.appendChild(panelBody);
   box.appendChild(panel);
-  form.reset();
+  form.hidden = true;
 
   if (out.part !== "first") {
     // Legacy full bundle: everything already arrived.
     if (reassurance) reassurance.hidden = true;
-    status.textContent = "Your copy is ready — thank you for being an early reader.";
+    status.textContent = IS_IOS_SAFARI
+      ? "Your PDF is ready — tap the button to save it."
+      : "Your copy is ready — thank you for being an early reader.";
     return;
   }
 
   status.textContent = "Your Muse edition is ready — the PDF is on its way.";
   async function fetchRest() {
     if (reassurance) reassurance.hidden = false;
+    const retryBtn = document.getElementById("redeem-retry");
+    if (retryBtn) retryBtn.disabled = true;
     try {
       const rest = await postRedeem(Object.assign({}, data, { part: "rest" }));
       if (!rest.ok) throw new Error(rest.error || "rest failed");
       const restFiles = Array.isArray(rest.files) ? rest.files : [];
-      renderFiles(box, restFiles, true);
+      // Clear any partial render from a failed attempt, then render
+      // real visible anchors the reader taps directly. NO programmatic
+      // .click() on this leg, on any platform: it fires after an async
+      // fetch, outside the gesture chain, and iOS Safari drops it
+      // silently (Karel's live test: retries, no prompt, nothing).
+      restSlot.querySelectorAll("[data-rest-file]").forEach(function (el) { el.remove(); });
+      renderFiles(restSlot, restFiles, false, "rest-file");
       if (reassurance) reassurance.hidden = true;
-      status.textContent = "Your copy is ready — thank you for being an early reader.";
-      const retry = document.getElementById("redeem-retry");
-      if (retry) retry.remove();
+      status.textContent = "Your PDF is ready — tap the button to save it.";
+      if (retryBtn) retryBtn.remove();
+      const firstPdf = restSlot.querySelector("[data-rest-file]");
+      if (firstPdf) firstPdf.scrollIntoView({ block: "center" });
     } catch (err) {
       if (reassurance) reassurance.hidden = true;
       status.textContent = "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.";
-      if (!document.getElementById("redeem-retry")) {
+      if (retryBtn) {
+        retryBtn.disabled = false;
+      } else {
         const retry = document.createElement("button");
         retry.id = "redeem-retry";
         retry.type = "button";
@@ -144,7 +225,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
         retry.style.margin = "0.5rem 0";
         retry.textContent = "Retry the PDF download";
         retry.addEventListener("click", fetchRest);
-        box.appendChild(retry);
+        restSlot.appendChild(retry);
       }
     }
   }
