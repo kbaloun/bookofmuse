@@ -101,8 +101,10 @@
          the redirect just stays the plain success URL and the buyer's
          emailed code remains the path. */
       var txnId = data.data && data.data.transaction_id;
+      var ed = document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0];
+      url += (url.indexOf('?') === -1 ? '?' : '&') + 'edition=' + encodeURIComponent(ed);
       if (txnId) {
-        url += (url.indexOf('?') === -1 ? '?' : '&') + 'txn=' + encodeURIComponent(txnId);
+        url += '&txn=' + encodeURIComponent(txnId);
       }
       window.location.assign(url);
     }
@@ -127,7 +129,7 @@
       }
       window.Paddle.Checkout.open({
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
-        settings: { displayMode: 'overlay', successUrl: cfg.SUCCESS_URL, locale: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) },
+        settings: { displayMode: 'overlay', /* no successUrl: it raced the checkout.completed redirect below and landed buyers on thanks.html with no ?txn= (Dec 23, 2026) */ locale: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) },
         customData: { tier: tier, source: 'bookofmuse-homepage', edition: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) }
       });
       return true;

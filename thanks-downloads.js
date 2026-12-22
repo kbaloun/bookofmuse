@@ -30,12 +30,27 @@ var BuyDownloads = {
   if (!code || !cfg.EDITIONS[code]) code = 'en';
   var host = document.getElementById('downloads');
   if (!host) return;
+  // Static buttons start DISABLED (Dec 23, 2026 race fix): they carry
+  // no code, so a click before thanks-session.js verifies the payment
+  // landed buyers on an empty redeem form. thanks-session.js enables
+  // them with the prefilled redeem URL once verification returns, or
+  // swaps this note for the check-your-email fallback.
+  var loading = document.createElement('p');
+  loading.id = 'downloads-loading';
+  loading.className = 'session-note';
+  loading.textContent = 'Confirming your payment\u2026';
+  host.appendChild(loading);
   BuyDownloads.editionsFor(code).forEach(function (ed, i) {
     var a = document.createElement('a');
     a.className = 'buy-button download-button';
     a.style.display = 'block';
     a.style.margin = '0.5em 0';
     a.href = 'redeem.html?lang=' + encodeURIComponent(code) + '&edition=' + encodeURIComponent(ed);
+    a.setAttribute('aria-disabled', 'true');
+    a.setAttribute('tabindex', '-1');
+    a.dataset.staticDownload = '1';
+    a.style.opacity = '0.45';
+    a.style.pointerEvents = 'none';
     a.textContent = BuyDownloads.stepLabel(ed, i);
     host.appendChild(a);
     if (ed === 'muse') {

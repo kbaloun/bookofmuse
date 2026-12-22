@@ -30,13 +30,23 @@
   var txn = params.get('txn');
   var rail = cs ? 'stripe' : (txn ? 'paddle' : null);
   var proof = cs || txn;
-  if (!rail || !proof) return;
-
-  var endpoint = cfg.FULFILLMENT_ENDPOINT;
-  if (!endpoint) return; // receiver not deployed; the emailed code is the path
 
   var host = document.getElementById('downloads');
   if (!host) return;
+
+  // No proof (e.g. Paddle's plain successUrl won the redirect race
+  // before Dec 23, 2026): static buttons stay disabled and the
+  // buyer is pointed at the emailed prefilled link instead of an
+  // empty redeem form.
+  var FALLBACK = 'Your download code and prefilled download link are on their way by email — please check your inbox (and spam folder) and use the link there.';
+  function fallback() {
+    var loading = document.getElementById('downloads-loading');
+    if (loading) loading.textContent = FALLBACK;
+  }
+  if (!rail || !proof) { fallback(); return; }
+
+  var endpoint = cfg.FULFILLMENT_ENDPOINT;
+  if (!endpoint) { fallback(); return; }
 
   var box = document.createElement('div');
   box.id = 'session-downloads';
@@ -48,9 +58,8 @@
   box.appendChild(note);
 
   function fail() {
-    note.textContent =
-      'Payment confirmation could not be completed here — your download code ' +
-      'is on its way by email, and you can use it with the buttons below.';
+    note.textContent = FALLBACK;
+    fallback();
   }
 
   // Same base64 -> Blob -> download hand-off as redeem.js.
@@ -139,9 +148,17 @@
       // they are still standing here to spot a typo (Karel, Dec 20,
       // 2026). The address comes from the verified receiver
       // response, never from the page URL.
+      var loading = document.getElementById('downloads-loading');
+      if (loading) loading.remove();
       if (out.redeemUrl) {
-        var links = host.querySelectorAll('a.download-button');
-        for (var li = 0; li < links.length; li++) links[li].href = out.redeemUrl;
+        var links = host.querySelectorAll('a[data-static-download]');
+        for (var li = 0; li < links.length; li++) {
+          links[li].href = out.redeemUrl;
+          links[li].removeAttribute('aria-disabled');
+          links[li].removeAttribute('tabindex');
+          links[li].style.opacity = '';
+          links[li].style.pointerEvents = '';
+        }
       }
       if (out.email) {
         var mailNote = document.createElement('p');
