@@ -26,7 +26,7 @@
     if (nav) {
       if (nav === 'en-us') return 'en-US';
       var lang = nav.split('-')[0];
-      var byLang = { ja: 'ja-JP', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
+      var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
       if (byLang[lang]) return byLang[lang];
       if (lang !== 'en') return 'en-US'; /* unknown language: stay on the default rail */
       var region = nav.split('-')[1];
@@ -39,7 +39,7 @@
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     var TZ = {
-      'Asia/Tokyo': 'ja-JP', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
+      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
       'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
       'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
       'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
@@ -127,7 +127,7 @@
       }
       window.Paddle.Checkout.open({
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
-        settings: { displayMode: 'overlay', successUrl: cfg.SUCCESS_URL },
+        settings: { displayMode: 'overlay', successUrl: cfg.SUCCESS_URL, locale: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) },
         customData: { tier: tier, source: 'bookofmuse-homepage' }
       });
       return true;
