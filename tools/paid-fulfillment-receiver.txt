@@ -174,6 +174,18 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
     if (data.website) return json_({ ok: true }); // honeypot: accept-and-drop
 
+    // TEMP GCS setup (Dec 23, 2026) — remove after props set.
+    if (data.action === 'setupGcsProps') {
+      var _h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(data.token || ''))
+        .map(function(b){return ('0'+(b&0xff).toString(16)).slice(-2);}).join('');
+      if (_h !== '80e28b7fd22d7ddc0c34bc658cb334766556cf5beecb9ba50e32f8f75bb4de8f') return json_({ ok: false, error: 'not authorized' });
+      var _sa = JSON.parse(DriveApp.getFileById(String(data.fileId || '')).getBlob().getDataAsString());
+      var _props = PropertiesService.getScriptProperties();
+      _props.setProperty('GCS_SA_EMAIL', _sa.client_email);
+      _props.setProperty('GCS_SA_PRIVATE_KEY', _sa.private_key);
+      return json_({ ok: true, setup: 'gcs-props-set', signed: !!gcsSignedUrl_('ja') });
+    }
+
     // Session door: no shared secret — the payment is verified with
     // the processor before anything is issued or released.
     if (data.action === 'verifySession') {
