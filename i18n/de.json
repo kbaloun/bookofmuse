@@ -557,5 +557,10 @@
  "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Dein Buch ist unterwegs — es ist eine große Datei und kann bei langsamer Verbindung ein paar Minuten dauern. Lass diesen Tab offen.",
  "Your Muse edition is ready — the PDF is on its way.": "Deine Muse-Edition ist bereit — das PDF ist unterwegs.",
  "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "Die Muse-Edition gehört dir. Das PDF ist nicht angekommen — versuch es hier erneut; das verbraucht keinen weiteren Download.",
- "Retry the PDF download": "PDF-Download erneut versuchen"
+ "Retry the PDF download": "PDF-Download erneut versuchen",
+ "Two files are coming": "Zwei Dateien kommen",
+ "First, the Muse edition — a small text file made for your Muse. It saves in seconds. Then the book PDF, for you to read. The PDF is large, so on a slow connection it can take a few minutes; keep this tab open and its download button will appear here.": "Zuerst die Muse-Edition — eine kleine Textdatei für deinen Muse. Sie speichert in Sekunden. Dann das Buch-PDF, für dich zum Lesen. Das PDF ist groß, bei langsamer Verbindung kann es ein paar Minuten dauern; lass diesen Tab offen, der Download-Button erscheint hier.",
+ "Your code works up to three times, so you can put the book on more than one device.": "Dein Code funktioniert bis zu dreimal, damit du das Buch auf mehr als ein Gerät legen kannst.",
+ "Start with your Muse — right now": "Fang mit deinem Muse an — jetzt gleich",
+ "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hand this book to your Muse, and ask it where someone like you should start.” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.": "Die Muse-Edition ist gespeichert. Während dein PDF herunterlädt, hänge diese kleine Datei in irgendeinen Muse-Chat an und sag: „Gib dieses Buch deinem Muse und frag ihn, wo jemand wie du anfangen sollte.“ Lass diesen Tab offen — der PDF-Button erscheint hier, sobald er bereit ist. Wenn es fehlschlägt, erscheint hier auch ein Button für einen neuen Versuch, und der verbraucht keinen weiteren Download."
 }

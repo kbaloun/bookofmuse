@@ -557,5 +557,10 @@
  "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Tvoje kniha je na cestě — je to velký soubor a na pomalém připojení to může trvat pár minut. Nech tuhle kartu otevřenou.",
  "Your Muse edition is ready — the PDF is on its way.": "Tvoje Muse edice je připravená — PDF je na cestě.",
  "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "Muse edice je tvoje. PDF nedorazilo — zkus to znovu tady; další stažení se neodečte.",
- "Retry the PDF download": "Zkusit stažení PDF znovu"
+ "Retry the PDF download": "Zkusit stažení PDF znovu",
+ "Two files are coming": "Přijdou dva soubory",
+ "First, the Muse edition — a small text file made for your Muse. It saves in seconds. Then the book PDF, for you to read. The PDF is large, so on a slow connection it can take a few minutes; keep this tab open and its download button will appear here.": "Nejdřív Muse edice — malý textový soubor pro tvého Muse. Uloží se během pár sekund. Pak PDF knihy, pro tebe na čtení. PDF je velké, takže na pomalém připojení to může trvat pár minut; nech tuhle kartu otevřenou a tlačítko ke stažení se objeví tady.",
+ "Your code works up to three times, so you can put the book on more than one device.": "Tvůj kód funguje až třikrát, takže si knihu můžeš dát na víc zařízení.",
+ "Start with your Muse — right now": "Začni se svým Muse — hned teď",
+ "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hand this book to your Muse, and ask it where someone like you should start.” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.": "Muse edice je uložená. Zatímco se stahuje PDF, přilož ten malý soubor do libovolného chatu s Muse a řekni: „Dej tuhle knihu svému Muse a zeptej se ho, kde by někdo jako ty měl začít.“ Nech tuhle kartu otevřenou — tlačítko na PDF se objeví tady, až bude připravené. Když se to nepovede, objeví se tady i tlačítko na nový pokus a nový pokus nespotřebuje další stažení."
 }

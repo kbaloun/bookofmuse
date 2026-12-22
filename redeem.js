@@ -100,9 +100,17 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   const box = document.createElement("div");
   status.after(box);
   renderFiles(box, firstFiles, true);
-  const hint = document.createElement("p");
-  hint.textContent = "Easiest start: download the Muse edition, attach the small file in any Muse chat, and say: \u201cHand this book to your Muse, and ask it where someone like you should start.\u201d";
-  box.appendChild(hint);
+  // Next-step panel (Karel, Dec 22, 2026): what to do with the Muse
+  // file while the PDF downloads.
+  const panel = document.createElement("div");
+  panel.className = "notice";
+  const panelHead = document.createElement("strong");
+  panelHead.textContent = "Start with your Muse — right now";
+  const panelBody = document.createElement("p");
+  panelBody.textContent = "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hand this book to your Muse, and ask it where someone like you should start.” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
+  panel.appendChild(panelHead);
+  panel.appendChild(panelBody);
+  box.appendChild(panel);
   form.reset();
 
   if (out.part !== "first") {
