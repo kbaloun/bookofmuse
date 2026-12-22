@@ -554,5 +554,8 @@
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": "に送りました。そのアドレスが違うようでしたら、karel@safertogether.us までメールしてください。新しいコードを再発行します。",
  "It was sent to": "送信先のアドレスは",
  ".": "です。",
- "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "本を送っています。大きなファイルなので、回線が遅いと数分かかることがあります。このタブを開いたままにしてください。"
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "本を送っています。大きなファイルなので、回線が遅いと数分かかることがあります。このタブを開いたままにしてください。",
+ "Your Muse edition is ready — the PDF is on its way.": "Museエディションの準備ができました — PDFもまもなく届きます。",
+ "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "Museエディションはお手元にあります。PDFが届きませんでした — ここで再試行してください。ダウンロード回数は減りません。",
+ "Retry the PDF download": "PDFのダウンロードを再試行"
 }

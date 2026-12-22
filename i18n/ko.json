@@ -554,5 +554,8 @@
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". 주소가 잘못된 것 같으면 karel@safertogether.us로 메일을 보내 주세요. 새 코드를 다시 발급해 드릴게요.",
  "It was sent to": "이 코드는 다음 주소로 발송됐어요:",
  ".": ".",
- "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "책이 오고 있어요 — 큰 파일이라 연결이 느리면 몇 분 걸릴 수 있어요. 이 탭을 열어 두세요."
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "책이 오고 있어요 — 큰 파일이라 연결이 느리면 몇 분 걸릴 수 있어요. 이 탭을 열어 두세요.",
+ "Your Muse edition is ready — the PDF is on its way.": "Muse 에디션이 준비됐습니다 — PDF도 곧 도착합니다.",
+ "The Muse edition is yours. The PDF didn't arrive — retry it here; it won't use another download.": "Muse 에디션은 받으셨습니다. PDF가 도착하지 않았어요 — 여기서 다시 시도하세요. 다운로드 횟수는 줄지 않습니다.",
+ "Retry the PDF download": "PDF 다운로드 다시 시도"
 }
