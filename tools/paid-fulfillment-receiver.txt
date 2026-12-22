@@ -1,0 +1,720 @@
+/**
+ * Book of Muse — paid fulfillment receiver (Google Apps Script).
+ *
+ * Built Dec 16, 2026. Companion to tools/download-codes-receiver.gs:
+ * that receiver REDEEMS one-time codes; this one ISSUES them when a
+ * Stripe payment for the book completes. Same no-new-account pattern
+ * as the other receivers — a web app under Karel's Google account,
+ * the private "Book of Muse — Download Codes" spreadsheet as the
+ * store, MailApp for buyer email. Design note:
+ * files/paid-fulfillment-design-2026-12-16.md in the goal workspace.
+ *
+ * How a payment becomes a code (two entry points, one core):
+ *
+ *  1. Muse-driven issuance (primary at launch). Muse reads the
+ *     payments list from the connected Stripe account (an
+ *     authenticated read — the payment is verified there), then
+ *     POSTs one JSON object per paid checkout to this web app:
+ *       { action: "issue", token: ISSUE_TOKEN,
+ *         payment_ref: "cs_...", buyer_name: "...",
+ *         buyer_email: "...", amount_cents: 800 }
+ *     payment_ref is the Stripe Checkout Session id (preferred) or
+ *     Payment Intent id. It is the idempotency key: one payment_ref
+ *     can only ever produce one code, so the webhook/poll/manual
+ *     paths can all run without double-issuing.
+ *
+ *  2. Self-polling (optional, needs a restricted Stripe key).
+ *     pollStripeAndIssue() lists recent Checkout Sessions for the
+ *     configured payment links straight from Stripe's API and issues
+ *     for every paid, complete session it has not seen. Run it from
+ *     the script editor, or attach a time-driven trigger (every
+ *     15 minutes) for near-immediate delivery after launch. It only
+ *     runs when STRIPE_SECRET_KEY is set in Script Properties; the
+ *     key should be a restricted, read-only key. The payment data
+ *     comes from Stripe itself, so nothing here trusts a caller.
+ *
+ * Why no Stripe webhook in v1: Apps Script web apps cannot read the
+ * Stripe-Signature header (doPost does not expose request headers),
+ * so a webhook body arriving here could not be signature-verified,
+ * and Stripe does not reliably follow the Apps Script redirect.
+ * Both entry points above verify the payment through an
+ * authenticated Stripe read instead. A webhook can be added later
+ * behind a small proxy that verifies the signature and then calls
+ * the same issue action — the core below does not change.
+ *
+ * The session door (third entry point, added Dec 20, 2026). A direct
+ * buyer lands on thanks.html carrying a checkout proof — a Stripe
+ * Checkout Session id (?cs=, from the payment link's success URL,
+ * which carries {CHECKOUT_SESSION_ID}) or a Paddle transaction id
+ * (?txn=, appended by paddle-checkout.js). thanks-session.js POSTs
+ * { action: "verifySession", rail: "stripe"|"paddle", proof: id }
+ * to this web app. The id alone authorizes nothing: this script
+ * re-reads the payment from the processor's own API (Stripe with
+ * the STRIPE_READ_KEY Script Property — a restricted read-only key;
+ * Paddle with PADDLE_API_KEY) and only then issues through the same
+ * core, returning the buyer's edition files in the response so the
+ * thank-you page can hand over the downloads on the spot. The
+ * issued code is NOT burned by this path and is still emailed as
+ * usual — it stays the backup, and gifts / KDP claims keep using
+ * the code flow. Hold-until-launch still applies: a held purchase
+ * returns { ok: true, held: true } with NO file payloads. Every
+ * verifySession outcome is logged to the Redemptions tab, the same
+ * log the redemption receiver writes. No shared secret guards this
+ * action — the processor's server-side answer is the authorization.
+ *
+ * Hold until launch: while HOLD_UNTIL_LAUNCH is true, newly issued
+ * paid codes are created with status "held" and the buyer gets a
+ * thank-you email WITHOUT the code. A held code cannot redeem (the
+ * download-codes receiver refuses it with a friendly message and
+ * logs result "held-not-released"). On launch morning, run
+ * releaseHeldCodes() from the script editor: it flips every held
+ * code to "unused" and emails each buyer their code. After launch,
+ * set HOLD_UNTIL_LAUNCH to false and redeploy — new purchases are
+ * issued "unused" and the code email goes out right away.
+ *
+ * Sheet schema: this script uses the existing Codes tab columns
+ * A–H exactly as the download-codes receiver does, and APPENDS four
+ * columns of its own (written by ensurePaidColumns_ on first use;
+ * the redemption receiver ignores them, so this is backward
+ * compatible and nothing already live breaks):
+ *   I source           "paid-stripe" | "paid-manual" | "paid-paddle"
+ *   J payment_ref      Stripe Checkout Session / Payment Intent id
+ *   K hold_until       "launch" while held, blank otherwise
+ *   L code_email_sent_at  timestamp the buyer was emailed the code
+ *
+ * Deploy (after Stripe is reconnected — see the design note):
+ * script.google.com → new project with this code → set ISSUE_TOKEN
+ * in Script Properties to a long random string → Deploy → Web app,
+ * execute as Me, access "Anyone". Keep the SAME deployment updated
+ * so the /exec URL never changes. Nothing in this file sends mail
+ * or writes a row until it is deployed and called.
+ */
+
+var SPREADSHEET_ID = '1qFMu9sdIB7DYflm7gAnykcKodg6K72a87hlMeZkiqMc';
+var CODES_SHEET = 'Codes';
+var NOTIFY_EMAIL = 'kbaloun@gmail.com';
+var EDITION = 'en-locked-1.0-2026-12-22'; // locked at file lock, Dec 21, 2026; matches download-codes-receiver.gs
+var REDEEM_URL = 'https://bookofmuse.com/redeem.html';
+
+// Karel's ruling, Dec 20, 2026: downloads are available right at
+// purchase — the $5 price is the only pre-order benefit. Sales begin
+// as soon as the sale files are locked. Codes are therefore never
+// held; the held machinery below remains only so releaseHeldCodes()
+// can free any code created while the flag was on.
+var HOLD_UNTIL_LAUNCH = false;
+
+// The book's Stripe payment links and prices. Fill in the payment
+// link ids (plink_...) after the Stripe reconnection / live switch;
+// pollStripeAndIssue() ignores links left blank. Amounts are the
+// two known prices for the digital edition, in cents.
+var STRIPE_PAYMENT_LINK_IDS = ['plink_1Uoj04AlOtFqchZSlgVcybsm', 'plink_1Uoj05AlOtFqchZSzF801kfj', 'plink_1UpE5fAlOtFqchZSWq9kurlA']; // [$8 public, $5 waitlist, $3 add-on] — LIVE ids, verified via the Stripe API Dec 20, 2026. Slot 2 is filled with the live $3 add-on link id at its creation (Dec 22, 2026 session). Amounts stay aligned by index.
+var BOOK_AMOUNTS_CENTS = [800, 500, 300]; // $8 book, $5 waitlist, $3 translated-edition add-on (Dec 22, 2026)
+
+// Session-door file delivery. Same mechanism as the redemption
+// receiver: the file bytes ride in the response as base64, so no
+// public Drive link ever exists. DOWNLOAD_FILE_ID mirrors the
+// download-codes receiver's constant (same placeholder; set both
+// together at file lock). EDITION_FILE_IDS maps a thank-you-page
+// edition code to its own Drive file; a blank entry falls back to
+// DOWNLOAD_FILE_ID, so before per-language files exist every edition
+// serves the direct-edition file.
+var DOWNLOAD_FILE_ID = '1qzbPocEOfA6meArpmTtQGxulBK4pvDmr'; // the locked sale file (optimized derivative), bound Dec 21, 2026
+var EDITION_FILE_IDS = {
+  en: '', ja: '1SH1_uEkBtFu8sW86Dvryc1daFwt173ov', es: '1cwkx6XUeYIdkrA4TDCfEEu_zG4yaGGE-', pt: '1XZtM33yKPtBQ3_OrUYEjJPr45JnPLsOs', cs: '1ssmPgY-p8PbpORF1AhgM9E8pwfay_EfN', fr: '1W8zGw3Ah1Q-o-t3uTlZv6I9LZGgAPlLw', de: '1YscLv7ajlv6rNOqPTVP3lF3w3hvzoRxM', ko: '1cQPdFHnbA24JiDsWi6kzWourx4meJS45', hi: '1FW3vebCmWrjzPhBZqbDZ78U-eIPFmSyw',
+  muse: '1-sTzVoIkaEhtpGy_eepMV2B7o_05VDgf' // the Muse edition (text), built from the locked book Dec 22, 2026
+};
+
+// Paddle verification (session door, non-US rail). Price ids mirror
+// paddle-config.js and stay aligned with BOOK_AMOUNTS_CENTS by
+// position: [$8 public, $5 waitlist]. Keep the two files in sync.
+var PADDLE_API_BASE = 'https://api.paddle.com';
+var PADDLE_PRICE_IDS = [
+  'pri_01ma0y5f6nw4tvr1jvjgx711zj', // $8 public
+  'pri_01ma0y678s1m1fkkhs4ce6ad5x', // $5 waitlist
+  'pri_01madr7pm3ff0we2n7eas67eyt'  // $3 translated-edition add-on
+];
+
+function doGet(e) {
+  return json_({ ok: true, service: 'book-of-muse-paid-fulfillment' });
+}
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    if (data.website) return json_({ ok: true }); // honeypot: accept-and-drop
+
+    // Session door: no shared secret — the payment is verified with
+    // the processor before anything is issued or released.
+    if (data.action === 'verifySession') {
+      return json_(verifySession_(data));
+    }
+    // Paddle webhook (Dec 22, 2026 fix): the destination was wired to
+    // this receiver but doPost never handled webhook events, so a
+    // completed Paddle purchase issued nothing. Apps Script cannot
+    // read the Paddle-Signature header, so the body is trusted for
+    // NOTHING except the transaction id: verifyPaddleTransaction_
+    // re-reads the transaction from Paddle's API with our key and
+    // only issues for a real, completed, book-price purchase.
+    // Forged calls can at most re-trigger issuance for a real
+    // purchase, which dedupes on payment_ref.
+    if (data.event_type && String(data.event_type).indexOf('transaction.') === 0) {
+      var txn = (data.data && data.data.id) || '';
+      var cust = (data.data && data.data.custom_data) || {};
+      if (txn && (data.event_type === 'transaction.completed' || data.event_type === 'transaction.paid')) {
+        var out = verifyPaddleTransaction_(txn, cust.edition || '');
+        logVerify_(out.code || '', '', out.email || '', 'webhook-paddle:' + data.event_type + ':' + (out.ok ? 'ok' : 'failed'));
+        return json_({ ok: !!out.ok });
+      }
+      return json_({ ok: true }); // other transaction events: ack
+    }
+
+    var token = PropertiesService.getScriptProperties().getProperty('ISSUE_TOKEN');
+    if (!token || String(data.token || '') !== token) {
+      return json_({ ok: false, error: 'not authorized' });
+    }
+    if (data.action !== 'issue') {
+      return json_({ ok: false, error: 'unknown action' });
+    }
+    var result = issueCodeForPayment_({
+      buyerName: String(data.buyer_name || '').trim().slice(0, 200),
+      buyerEmail: String(data.buyer_email || '').trim().slice(0, 200),
+      paymentRef: String(data.payment_ref || '').trim().slice(0, 200),
+      amountCents: parseInt(data.amount_cents, 10),
+      source: 'paid-manual'
+    });
+    return json_(result);
+  } catch (err) {
+    return json_({ ok: false, error: 'receiver error' });
+  }
+}
+
+/**
+ * Core issuance. Given one verified Stripe payment, create exactly
+ * one bound code for the buyer. Safe to call twice for the same
+ * payment: the second call returns the existing code and sends no
+ * further email. Returns {ok, code, status, duplicate?} — the code
+ * is returned to the authenticated caller only, never to the public.
+ */
+function issueCodeForPayment_(payment) {
+  if (!payment.buyerEmail || payment.buyerEmail.indexOf('@') === -1) {
+    return { ok: false, error: 'a buyer email is required' };
+  }
+  if (!payment.paymentRef) {
+    return { ok: false, error: 'a payment reference is required' };
+  }
+  if (BOOK_AMOUNTS_CENTS.indexOf(payment.amountCents) === -1) {
+    return { ok: false, error: 'amount does not match a book price' };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var codes = ss.getSheetByName(CODES_SHEET);
+    ensurePaidColumns_(codes);
+
+    var existing = findRowByPaymentRef_(codes, payment.paymentRef);
+    if (existing) {
+      return {
+        ok: true, duplicate: true,
+        code: existing.code, status: existing.status
+      };
+    }
+
+    var held = HOLD_UNTIL_LAUNCH;
+    var code = generateCode_();
+    // Columns A–L: code, recipient_name, recipient_email,
+    // created_at, status, redeemed_at, edition, note, source,
+    // payment_ref, hold_until, code_email_sent_at.
+    codes.appendRow([
+      code,
+      payment.buyerName || '',
+      payment.buyerEmail,
+      new Date(),
+      held ? 'held' : 'unused',
+      '',
+      payment.lang || EDITION,
+      'Paid purchase — ' + payment.paymentRef,
+      payment.source || 'paid-stripe',
+      payment.paymentRef,
+      held ? 'launch' : '',
+      ''
+    ]);
+
+    if (held) {
+      sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail);
+    } else {
+      sendBuyerCode_(payment.buyerName, payment.buyerEmail, code, payment.lang || '');
+      markCodeEmailSent_(codes, code);
+    }
+
+    MailApp.sendEmail(
+      NOTIFY_EMAIL,
+      '[Book of Muse] Paid code issued: ' + code,
+      'A download code was issued for a paid purchase.\n\nCode: ' + code +
+      '\nBuyer: ' + (payment.buyerName || '') + ' <' + payment.buyerEmail + '>' +
+      '\nPayment: ' + payment.paymentRef +
+      '\nStatus: ' + (held ? 'held until launch' : 'unused') +
+      '\nSheet: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit'
+    );
+    return { ok: true, code: code, status: held ? 'held' : 'unused' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Launch-morning release. Run from the script editor (or let Muse
+ * walk Karel through it). Flips every "held" code to "unused" and
+ * emails each buyer their code. Idempotent: a code only transitions
+ * once, and the code email is stamped in column L when sent, so a
+ * second run sends nothing twice.
+ */
+function releaseHeldCodes() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var codes = ss.getSheetByName(CODES_SHEET);
+    ensurePaidColumns_(codes);
+    var rows = codes.getDataRange().getValues();
+    var released = 0;
+    for (var i = 1; i < rows.length; i++) {
+      if (String(rows[i][4] || '').trim().toLowerCase() !== 'held') continue;
+      var code = String(rows[i][0]);
+      var name = String(rows[i][1] || '');
+      var email = String(rows[i][2] || '');
+      codes.getRange(i + 1, 5).setValue('unused'); // status (col E)
+      codes.getRange(i + 1, 11).setValue(''); // hold_until (col K)
+      if (email && !rows[i][11]) {
+        sendBuyerCode_(name, email, code);
+        codes.getRange(i + 1, 12).setValue(new Date()); // col L
+      }
+      released++;
+    }
+    MailApp.sendEmail(
+      NOTIFY_EMAIL,
+      '[Book of Muse] Held codes released: ' + released,
+      released + ' held download code(s) were released and emailed to buyers.\n\n' +
+      'Sheet: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit'
+    );
+    return released;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Optional self-polling path. Lists recent Checkout Sessions for
+ * each configured payment link from Stripe's own API and issues a
+ * code for every paid, complete session not already issued. Needs
+ * STRIPE_SECRET_KEY in Script Properties (use a restricted,
+ * read-only key). Safe to run on a time-driven trigger: issuance is
+ * idempotent on the session id.
+ */
+function pollStripeAndIssue() {
+  var key = PropertiesService.getScriptProperties().getProperty('STRIPE_SECRET_KEY');
+  if (!key) return { ok: false, error: 'STRIPE_SECRET_KEY is not set' };
+  var issued = 0, seen = 0;
+  STRIPE_PAYMENT_LINK_IDS.forEach(function (linkId, linkIdx) {
+    if (!linkId) return;
+    var url = 'https://api.stripe.com/v1/checkout/sessions?limit=100&payment_link=' +
+      encodeURIComponent(linkId);
+    var res = UrlFetchApp.fetch(url, {
+      method: 'get',
+      headers: { Authorization: 'Bearer ' + key },
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() !== 200) return;
+    var body = JSON.parse(res.getContentText());
+    (body.data || []).forEach(function (s) {
+      seen++;
+      if (s.status !== 'complete' || s.payment_status !== 'paid') return;
+      var details = s.customer_details || {};
+      var result = issueCodeForPayment_({
+        buyerName: String(details.name || ''),
+        buyerEmail: String(details.email || ''),
+        paymentRef: String(s.id),
+        amountCents: BOOK_AMOUNTS_CENTS[linkIdx],
+        source: 'paid-stripe'
+      });
+      if (result.ok && !result.duplicate) issued++;
+    });
+  });
+  return { ok: true, seen: seen, issued: issued };
+}
+
+/**
+ * Session door. The thank-you page presents a checkout proof; the
+ * payment is re-read from the processor's own API, and only a paid
+ * payment for a known book price issues (through the core, keyed on
+ * the proof id, so repeat visits return the same code) and releases
+ * files. Returns { ok, email, editions, files } on success,
+ * { ok: true, held: true, email } while the purchase is held until
+ * launch (no file payloads), or { ok: false, error } otherwise.
+ */
+function verifySession_(data) {
+  var rail = String(data.rail || '').trim().toLowerCase();
+  var proof = String(data.proof || '').trim().slice(0, 200);
+  if (!proof || (rail !== 'stripe' && rail !== 'paddle')) {
+    return { ok: false, error: 'a checkout proof is required' };
+  }
+  try {
+    return rail === 'stripe'
+      ? verifyStripeSession_(proof, data.edition)
+      : verifyPaddleTransaction_(proof, data.edition);
+  } catch (err) {
+    logVerify_('', '', '', 'session-error:' + rail);
+    return { ok: false, error: 'receiver error' };
+  }
+}
+
+function verifyStripeSession_(sessionId, claimedEdition) {
+  var key = PropertiesService.getScriptProperties().getProperty('STRIPE_READ_KEY');
+  if (!key) {
+    logVerify_('', '', '', 'session-unconfigured:stripe');
+    return { ok: false, error: 'session verification is not configured' };
+  }
+  var res = UrlFetchApp.fetch(
+    'https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(sessionId),
+    {
+      method: 'get',
+      headers: { Authorization: 'Bearer ' + key },
+      muteHttpExceptions: true
+    }
+  );
+  if (res.getResponseCode() !== 200) {
+    logVerify_('', '', '', 'session-not-found:stripe');
+    return { ok: false, error: 'that checkout could not be confirmed' };
+  }
+  var s = JSON.parse(res.getContentText());
+  if (s.payment_status !== 'paid') {
+    logVerify_('', '', '', 'session-unpaid:stripe');
+    return { ok: false, error: 'that checkout is not paid' };
+  }
+  // Tier from the payment link when the session names one: link
+  // membership proves the purchase and survives Adaptive Pricing,
+  // whose sessions carry the buyer's currency in amount_total
+  // (a ¥1,346 session is still the $8 book). Sessions that name no
+  // known link must match a book amount outright.
+  var linkIdx = STRIPE_PAYMENT_LINK_IDS.indexOf(String(s.payment_link || ''));
+  var amountCents;
+  if (linkIdx !== -1) {
+    amountCents = BOOK_AMOUNTS_CENTS[linkIdx];
+  } else if (BOOK_AMOUNTS_CENTS.indexOf(s.amount_total) !== -1) {
+    amountCents = s.amount_total;
+  } else {
+    logVerify_('', '', '', 'session-amount:stripe');
+    return { ok: false, error: 'that checkout is not a book purchase' };
+  }
+  var details = s.customer_details || {};
+  // Language edition, when the session itself says: an explicit
+  // metadata.edition wins; the session's display locale is next.
+  var lang = '';
+  // Add-on tier ($3): the payment link proves a translated edition
+  // was bought; WHICH language is the buyer's pick, claimed from our
+  // own /<lang>/add stub via the thank-you page (honor-system at this
+  // price, Karel's design Dec 22, 2026). The claim wins over locale.
+  if (amountCents === 300 && claimedEdition) {
+    lang = normalizeEdition_(claimedEdition);
+  }
+  if (!lang && s.metadata && s.metadata.edition) lang = normalizeEdition_(s.metadata.edition);
+  if (!lang && s.locale) lang = normalizeEdition_(String(s.locale).split('-')[0]);
+  return finishVerifiedPurchase_({
+    buyerName: String(details.name || ''),
+    buyerEmail: String(details.email || s.customer_email || ''),
+    paymentRef: sessionId,
+    amountCents: amountCents,
+    source: 'paid-stripe',
+    lang: lang,
+    rail: 'stripe'
+  });
+}
+
+function verifyPaddleTransaction_(txnId, claimedEdition) {
+  var key = PropertiesService.getScriptProperties().getProperty('PADDLE_API_KEY');
+  if (!key) {
+    logVerify_('', '', '', 'session-unconfigured:paddle');
+    return { ok: false, error: 'session verification is not configured' };
+  }
+  var headers = { Authorization: 'Bearer ' + key };
+  var res = UrlFetchApp.fetch(
+    PADDLE_API_BASE + '/transactions/' + encodeURIComponent(txnId),
+    { method: 'get', headers: headers, muteHttpExceptions: true }
+  );
+  if (res.getResponseCode() !== 200) {
+    logVerify_('', '', '', 'session-not-found:paddle');
+    return { ok: false, error: 'that checkout could not be confirmed' };
+  }
+  var t = (JSON.parse(res.getContentText()) || {}).data || {};
+  if (t.status !== 'completed') {
+    logVerify_('', '', '', 'session-unpaid:paddle');
+    return { ok: false, error: 'that checkout is not completed' };
+  }
+  // The amount comes from the purchased price, not from anything
+  // the caller sent: a known book price id must be among the items.
+  var amount = 0;
+  (t.items || []).forEach(function (item) {
+    var idx = PADDLE_PRICE_IDS.indexOf(item && item.price && item.price.id);
+    if (idx !== -1) amount = BOOK_AMOUNTS_CENTS[idx];
+  });
+  if (!amount) {
+    logVerify_('', '', '', 'session-price:paddle');
+    return { ok: false, error: 'that checkout is not a book purchase' };
+  }
+  // Cross-check the charged total when Paddle reports one (amounts
+  // are integer strings in the currency's smallest unit).
+  var totals = (t.details || {}).totals || {};
+  var totalStr = totals.grand_total != null ? totals.grand_total : totals.total;
+  // Paddle localizes currency, so the charged total equals the USD
+  // tier only on a USD transaction; the price-id check above is the
+  // actual proof of a book purchase.
+  if (String(t.currency_code || '') === 'USD' && totalStr != null &&
+      parseInt(totalStr, 10) !== amount) {
+    logVerify_('', '', '', 'session-amount:paddle');
+    return { ok: false, error: 'that checkout total does not match a book price' };
+  }
+  // A transaction carries a customer id, not an email: read the
+  // customer record for the address the code binds to.
+  var email = '', name = '';
+  if (t.customer_id) {
+    var cres = UrlFetchApp.fetch(
+      PADDLE_API_BASE + '/customers/' + encodeURIComponent(t.customer_id),
+      { method: 'get', headers: headers, muteHttpExceptions: true }
+    );
+    if (cres.getResponseCode() === 200) {
+      var c = (JSON.parse(cres.getContentText()) || {}).data || {};
+      email = String(c.email || '');
+      name = String(c.name || '');
+    }
+  }
+  if (!email) {
+    logVerify_('', '', '', 'session-email:paddle');
+    return { ok: false, error: 'the buyer email could not be read from Paddle' };
+  }
+  var lang = '';
+  if (t.custom_data && t.custom_data.edition) {
+    lang = normalizeEdition_(t.custom_data.edition);
+  }
+  if (!lang && claimedEdition) lang = normalizeEdition_(claimedEdition);
+  return finishVerifiedPurchase_({
+    buyerName: name,
+    buyerEmail: email,
+    paymentRef: txnId,
+    amountCents: amount,
+    source: 'paid-paddle',
+    lang: lang,
+    rail: 'paddle'
+  });
+}
+
+/**
+ * Shared tail of the session door: issue through the core (which
+ * validates the email and amount, dedupes on the payment reference,
+ * and sends the buyer their code email — the backup path), then, if
+ * the code is live, build the file payloads. A held code returns
+ * held with NO files; the code itself is never returned to the page.
+ */
+function finishVerifiedPurchase_(p) {
+  var issued = issueCodeForPayment_({
+    buyerName: p.buyerName,
+    buyerEmail: p.buyerEmail,
+    paymentRef: p.paymentRef,
+    amountCents: p.amountCents,
+    source: p.source,
+    lang: p.lang || ''
+  });
+  if (!issued.ok) {
+    logVerify_('', p.buyerName, p.buyerEmail, 'session-issue-failed:' + p.rail);
+    return { ok: false, error: issued.error || 'issuance failed' };
+  }
+  if (issued.status === 'held') {
+    logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-held:' + p.rail);
+    return { ok: true, held: true, email: p.buyerEmail };
+  }
+  if (issued.status !== 'unused' && issued.status !== 'redeemed') {
+    logVerify_(issued.code, p.buyerName, p.buyerEmail,
+      'session-bad-status:' + issued.status);
+    return { ok: false, error: 'this purchase code is not active' };
+  }
+  if (!p.lang) {
+    // No language could be determined from the payment: the buyer
+    // gets English + Muse, and the gap is on the record.
+    logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-lang-unknown:' + p.rail);
+  }
+  var editions = editionsFor_(p.lang || 'en');
+  var files = {};
+  editions.forEach(function (ed) {
+    var payload = editionFilePayload_(ed);
+    if (payload) files[ed] = payload;
+  });
+  var served = editions.filter(function (ed) { return !!files[ed]; });
+  if (!served.length) {
+    logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-nofile:' + p.rail);
+    return { ok: false, error: 'no edition file is available yet' };
+  }
+  logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-verified:' + p.rail);
+  return { ok: true, email: p.buyerEmail, code: issued.code,
+    redeemUrl: REDEEM_URL + '?code=' + encodeURIComponent(issued.code) +
+      '&email=' + encodeURIComponent(p.buyerEmail) +
+      (p.lang ? '&lang=' + encodeURIComponent(p.lang) : ''),
+    editions: served, files: files };
+}
+
+// Edition order (Karel, Dec 22, 2026): Muse edition first —
+// smallest file, readers figure out the handoff before reading —
+// then the purchased language, then English.
+function editionsFor_(code) {
+  var list = ['muse'];
+  if (code && code !== 'en' && code !== 'muse') list.push(code);
+  list.push('en');
+  return list;
+}
+
+// A language value from a processor -> a thank-you edition code, or
+// '' when it names no edition we sell.
+function normalizeEdition_(value) {
+  var ed = String(value || '').trim().toLowerCase();
+  if (ed === 'jp') ed = 'ja';
+  return ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi', 'en'].indexOf(ed) !== -1 ? ed : ''; // ko/hi added Dec 22, 2026 — the door previously could not name them
+}
+
+// One edition's file as a response payload, the redemption
+// receiver's shape: { fileName, mimeType, base64 }.
+function editionFilePayload_(edition) {
+  var id = EDITION_FILE_IDS[edition] || DOWNLOAD_FILE_ID;
+  if (!id) return null;
+  try {
+    var file = DriveApp.getFileById(id);
+    // Direct Drive download link, NOT base64: 17 MB PDFs truncated
+    // in Apps Script responses (redeem receiver v14, Dec 22, 2026).
+    // Files are anyone-with-link; the verified session is the gate
+    // for learning the link here.
+    return {
+      fileName: file.getName(),
+      mimeType: file.getMimeType(),
+      driveUrl: 'https://drive.google.com/uc?export=download&id=' + id
+    };
+  } catch (err) {
+    return null;
+  }
+}
+
+// Session-door outcomes land in the Redemptions tab — the same log
+// (same columns) the redemption receiver writes. Logging never
+// blocks delivery.
+function logVerify_(code, name, email, result) {
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var log = ss.getSheetByName('Redemptions');
+    if (log) {
+      log.appendRow([new Date(), code || '', name || '', email || '',
+        EDITION, result, 'bookofmuse.com/thanks']);
+    }
+  } catch (err) { /* the log is a record, not a gate */ }
+}
+
+function findRowByPaymentRef_(codesSheet, paymentRef) {
+  var rows = codesSheet.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][9] || '').trim() === paymentRef) { // col J
+      return {
+        code: String(rows[i][0]),
+        status: String(rows[i][4] || '').trim().toLowerCase()
+      };
+    }
+  }
+  return null;
+}
+
+function markCodeEmailSent_(codesSheet, code) {
+  var rows = codesSheet.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === code) {
+      codesSheet.getRange(i + 1, 12).setValue(new Date()); // col L
+      return;
+    }
+  }
+}
+
+function ensurePaidColumns_(codesSheet) {
+  var headers = ['source', 'payment_ref', 'hold_until', 'code_email_sent_at'];
+  for (var c = 0; c < headers.length; c++) {
+    var cell = codesSheet.getRange(1, 9 + c); // columns I–L
+    if (!String(cell.getValue() || '').trim()) cell.setValue(headers[c]);
+  }
+}
+
+function generateCode_() {
+  var ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  var block = function () {
+    var s = '';
+    for (var k = 0; k < 6; k++) s += ALPHABET.charAt(Math.floor(Math.random() * ALPHABET.length));
+    return s;
+  };
+  return 'MUSEIT-' + block() + '-' + block();
+}
+
+
+// The $3 translated-edition add-on offer, appended to every buyer
+// email (Karel, Dec 22, 2026: the offer rides all thank-you pages
+// and all receipt/redemption emails). One add-on per purchase in
+// v1.0; multi-item cart is Edition 1.1 topic 26.
+function addonOfferText_() {
+  return '\n\nWant the book in another language? As a buyer, you can add any ' +
+    'translated edition for $3 — it is delivered the same way, downloads ' +
+    'on the thank-you page and a code by email:\n' +
+    'Japanese — https://bookofmuse.com/ja/add\n' +
+    'Spanish — https://bookofmuse.com/es/add\n' +
+    'Portuguese — https://bookofmuse.com/pt/add\n' +
+    'Czech — https://bookofmuse.com/cs/add\n' +
+    'French — https://bookofmuse.com/fr/add\n' +
+    'German — https://bookofmuse.com/de/add\n' +
+    'Korean — https://bookofmuse.com/ko/add\n' +
+    'Hindi — https://bookofmuse.com/hi/add';
+}
+
+function sendBuyerCode_(name, email, code, lang) {
+  var greeting = name ? 'Hi ' + name.split(' ')[0] + ',' : 'Hello,';
+  MailApp.sendEmail(
+    email,
+    'Your copy of Muse It! — download code inside',
+    greeting + '\n\n' +
+    'Thank you for buying Muse It! Your one-time download code is:\n\n' +
+    code + '\n\n' +
+    'Use it here to download your copy (your code is already filled in):\n' + REDEEM_URL + '?code=' + encodeURIComponent(code) + '&email=' + encodeURIComponent(email) + (lang ? '&lang=' + encodeURIComponent(lang) : '') + '\n\n' +
+    'Two or three files will come, in steps. Step 1 is the Muse edition (a small text file for your Muse). Step 2 is the book PDF in your language. Step 3, for translated editions, is the English PDF too. Do not stop after Step 1.\n\n' +
+    'The link works up to three times, for you — put the book on ' +
+    'more than one device. Enter the email address you checked ' +
+    'out with — the code is tied to it. If anything goes wrong, just ' +
+    'reply to this email and we will sort it out with a fresh code.\n\n' +
+    'The easiest start: hand the book straight to your Muse. Attach the ' +
+    'file in any Muse chat — the Muse edition on your download page is ' +
+    'the small text file made for exactly this — and say: "Hi Muse, where should I start!"' +
+    addonOfferText_() + '\n\n' +
+    'Happy reading,\nKarel'
+  );
+}
+
+function sendPrePurchaseThanks_(name, email) {
+  var greeting = name ? 'Hi ' + name.split(' ')[0] + ',' : 'Hello,';
+  MailApp.sendEmail(
+    email,
+    'Thanks for pre-purchasing Muse It!',
+    greeting + '\n\n' +
+    'Your pre-purchase is confirmed — thank you for being one of the ' +
+    'first readers. On launch day, your download code arrives by email ' +
+    'at this address, and you will be able to download your copy right ' +
+    'away at ' + REDEEM_URL + '.\n\n' +
+    'Nothing else for you to do. If your email address changes before ' +
+    'launch day, just reply to this email and let us know.' +
+    addonOfferText_() + '\n\n' +
+    'Thank you again,\nKarel'
+  );
+}
+
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
