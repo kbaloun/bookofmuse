@@ -70,15 +70,16 @@ async function postRedeem(data) {
   return res.json();
 }
 
-function renderFiles(box, files, autoClickFirst, tag) {
+function renderFiles(box, files, autoClickFirst, tag, step) {
+  // Step-numbered buttons (Karel, Dec 22, 2026): readers stopped
+  // after the Muse file, not realizing PDFs followed. Every file
+  // is labeled with its step; exact strings are i18n dictionary keys.
   const labels = {
-    muse: "For your Muse — the Muse edition (a small text file)",
-    en: "Download the book (EN PDF)", ja: "Download the book (JA PDF)",
-    es: "Download the book (ES PDF)", pt: "Download the book (PT PDF)",
-    cs: "Download the book (CS PDF)", fr: "Download the book (FR PDF)",
-    de: "Download the book (DE PDF)", ko: "Download the book (KO PDF)",
-    hi: "Download the book (HI PDF)",
+    muse: "Step 1 — Download the Muse edition (small file for your Muse)",
   };
+  ["en","ja","es","pt","cs","fr","de","ko","hi"].forEach(function (ed) {
+    labels[ed] = "Step " + (step || 2) + " — Download the book (" + ed.toUpperCase() + " PDF)";
+  });
   files.forEach(function (f, idx) {
     const a = document.createElement("a");
     if (f.downloadUrl) {
@@ -189,11 +190,11 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   const doneHead = document.createElement("strong");
   doneHead.textContent = "✓ Code redeemed";
   const doneBody = document.createElement("p");
-  doneBody.textContent = "The Muse edition is below. The PDF status is shown above its button.";
+  doneBody.textContent = "Don't stop after Step 1 — Step 2 (and Step 3, for translated editions) appear below. Tap each button to save that file.";
   done.appendChild(doneHead);
   done.appendChild(doneBody);
   box.appendChild(done);
-  renderFiles(box, firstFiles, true);
+  renderFiles(box, firstFiles, true, null, 1);
   // The PDF anchor/retry land here, right under the Muse button —
   // not below the next-step panel where a phone reader never sees it.
   const restSlot = document.createElement("div");
@@ -247,24 +248,26 @@ document.getElementById("redeem-form").addEventListener("submit", async function
       status.textContent = "One PDF didn't arrive — retry it below; it won't use another download.";
     }
   }
-  async function fetchEdition(ed, slot) {
+  async function fetchEdition(ed, slot, step) {
     if (reassurance) reassurance.hidden = false;
     try {
       const res = await postRedeem(Object.assign({}, data, { part: "edition", edition: ed }));
       if (!res.ok) throw new Error(res.error || "edition failed");
       if (!res.downloadUrl) throw new Error("edition failed");
+      slot.querySelectorAll("[data-pdf-waiting]").forEach(function (el) { el.remove(); });
       slot.querySelectorAll("[data-pdf-retry]").forEach(function (el) { el.remove(); });
       slot.querySelectorAll("[data-pdf-file]").forEach(function (el) { el.remove(); });
       // Real visible anchor to the Drive download URL, tapped by the
       // reader directly. NO programmatic .click() on this leg, on any
       // platform: it fires after an async fetch, outside the gesture
       // chain, and iOS Safari drops it silently.
-      renderFiles(slot, [{ edition: res.edition || ed, fileName: res.fileName, downloadUrl: res.downloadUrl }], false, "pdf-file");
+      renderFiles(slot, [{ edition: res.edition || ed, fileName: res.fileName, downloadUrl: res.downloadUrl }], false, "pdf-file", step);
       pdfState[ed] = "ready";
       const anchor = slot.querySelector("[data-pdf-file]");
       if (anchor) anchor.scrollIntoView({ block: "center" });
     } catch (err) {
       pdfState[ed] = "failed";
+      slot.querySelectorAll("[data-pdf-waiting]").forEach(function (el) { el.remove(); });
       if (!slot.querySelector("[data-pdf-retry]")) {
         const retry = document.createElement("button");
         retry.type = "button";
@@ -278,7 +281,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
         retry.appendChild(document.createTextNode(" (" + ed.toUpperCase() + ")"));
         retry.addEventListener("click", async function () {
           retry.disabled = true;
-          await fetchEdition(ed, slot);
+          await fetchEdition(ed, slot, step);
           retry.disabled = false;
           updatePdfStatus();
         });
@@ -287,11 +290,26 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     }
     updatePdfStatus();
   }
+  // All step slots up front, with waiting placeholders: Step 2/3
+  // are visible from the first second, so nobody leaves after
+  // Step 1 thinking that was the whole book.
+  const pdfSlots = pdfEditions.map(function (ed, i) {
+    const slot = document.createElement("div");
+    const waiting = document.createElement("p");
+    waiting.className = "notice";
+    waiting.setAttribute("data-pdf-waiting", ed);
+    const wLabel = document.createElement("strong");
+    wLabel.textContent = "Step " + (i + 2) + " \u2014 preparing your PDF\u2026";
+    waiting.appendChild(wLabel);
+    waiting.appendChild(document.createTextNode(" (" + ed.toUpperCase() + ")"));
+    slot.appendChild(waiting);
+    restSlot.appendChild(slot);
+    return slot;
+  });
   (async function fetchPdfs() {
-    for (const ed of pdfEditions) {
-      const slot = document.createElement("div");
-      restSlot.appendChild(slot);
-      await fetchEdition(ed, slot);
+    for (let i = 0; i < pdfEditions.length; i++) {
+      const ed = pdfEditions[i];
+      await fetchEdition(ed, pdfSlots[i], i + 2);
       if (pdfEditions.length > 1 && pdfState[ed] === "ready" &&
           pdfEditions.some(function (e) { return !pdfState[e]; })) {
         status.textContent = "Fetching the next PDF…";
