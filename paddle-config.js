@@ -15,7 +15,7 @@ window.BOM_PADDLE_CONFIG = {
   /* Master switch. Keep false until Karel's Paddle identity verification
      and the bookofmuse.com domain approval have both cleared, and Karel
      has approved publishing. */
-  ENABLED: false,
+  ENABLED: true,
 
   /* PENDING — not yet copied from the Paddle dashboard.
      Developer tools -> Authentication -> Client-side tokens. */
@@ -29,7 +29,7 @@ window.BOM_PADDLE_CONFIG = {
      Product "Muse It!": pro_01ma0xzznv05nws8v9pzc4w9s9 */
   PRICE_ID_PUBLIC_8: 'pri_01ma0y5f6nw4tvr1jvjgx711zj',   /* "Muse It! pre-purchase" — $8 USD, one-time, Active */
   PRICE_ID_WAITLIST_5: 'pri_01ma0y678s1m1fkkhs4ce6ad5x', /* "Muse It! waitlist pre-purchase" — $5 USD, one-time, Active */
-  PRICE_ID_ADDON_3: '', /* translated-edition add-on, $3 USD — PENDING: create the Paddle price and fill this in */
+  PRICE_ID_ADDON_3: 'pri_01madr7pm3ff0we2n7eas67eyt', /* translated-edition add-on, $3 USD — PENDING: create the Paddle price and fill this in */
 
   /* Where a completed Paddle checkout lands — the same page the Stripe
      payment links redirect to after payment. */
