@@ -120,7 +120,7 @@
         if (ed === 'muse') {
           var hint = document.createElement('p');
           hint.className = 'muse-hint';
-          hint.textContent = 'Download, then attach this file in any Muse chat and say: \u201cHand this book to your Muse, and ask it where someone like you should start.\u201d';
+          hint.textContent = 'Download, then attach this file in any Muse chat and say: \u201cHi Muse, where should I start!\u201d';
           box.appendChild(hint);
         }
       });

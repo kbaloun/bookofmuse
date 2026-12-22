@@ -107,7 +107,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   const panelHead = document.createElement("strong");
   panelHead.textContent = "Start with your Muse — right now";
   const panelBody = document.createElement("p");
-  panelBody.textContent = "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hand this book to your Muse, and ask it where someone like you should start.” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
+  panelBody.textContent = "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
   panel.appendChild(panelHead);
   panel.appendChild(panelBody);
   box.appendChild(panel);
