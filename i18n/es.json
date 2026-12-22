@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "¿Puede un agente de IA ayudarte a escribir un libro sin escribirlo por ti? Muse It! es en sí mismo el experimento documentado: escrito por Karel Baloun con su…",
  "Check one existing booking against its alternatives and keep whichever wins.": "Compara una reserva existente con sus alternativas y quédate con la que gane.",
  "Code already used, or a problem?": "¿Código ya usado, o algún problema?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Los códigos son de un solo uso por diseño — si el tuyo dice que ya fue canjeado y no fuiste tú, o cualquier otra cosa sale mal, escríbele al autor y lo resolvemos con un código nuevo.",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Cada código funciona hasta tres veces — si el tuyo dice que ya se usó tres veces y no fuiste tú, o cualquier otra cosa sale mal, escríbele al autor y lo resolvemos con un código nuevo.",
  "Community": "Comunidad",
  "Community — Book of Muse": "Comunidad — Book of Muse",
  "Contact email": "Correo de contacto",
@@ -327,7 +327,7 @@
  "Slay….": "Con todo….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "Con todo…. con tu Muse es la sección de ambiciones de Muse It!: cuéntale a tu Muse todo lo que siempre has querido hacer, encuentra a tu yo ideal y da el…",
  "Slay…. with your Muse: everything you have always wanted to do": "Con todo…. con tu Muse: todo lo que siempre has querido hacer",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Alguien te mandó un código de descarga de un solo uso — bienvenido, lector tempranero. Escríbelo aquí abajo con tu nombre y tu correo, y tu ejemplar se descarga de inmediato.",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Alguien te mandó un código de descarga — bienvenido, lector tempranero. Escríbelo aquí abajo con tu nombre y tu correo, y tu ejemplar se descarga de inmediato.",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "Algo que tu Muse sí hizo por ti — un ahorro, una recuperación, una reserva, un pendiente terminado que llevaba meses estacionado. Números y pruebas bienvenidos; ese es el estándar de la casa, puesto por el propio registro del libro.",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "Empieza un registro de ahorros para mí. De ahora en adelante, cada vez que me ahorres dinero — un descuento encontrado, un cargo evitado, una reserva más barata — anota la fecha, el monto y una frase de cómo lo lograste. Muéstrame el total acumulado cuando te lo pida, y nunca cuentes nada dos veces.",
  "Statistical Review of World Energy": "Statistical Review of World Energy",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Tu primera semana con una Muse: siete días, siete logros",
  "Your name": "Tu nombre",
  "Your name (or how you'd like to be credited)": "Tu nombre (o cómo quieres que se te dé el crédito)",
- "Your one-time code": "Tu código de un solo uso",
+ "Your download code": "Tu código de descarga",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "Tus proyectos, áreas, recursos y archivos, mantenidos vivos por ti — sin un sistema que mantener a mano.",
  "Your rating": "Tu calificación",
  "Your review — what it did for you, what it didn't, who should read it": "Tu reseña — qué hizo por ti, qué no hizo, quién debería leerlo",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "lanzamiento en diciembre 🚀",
  "library": "biblioteca",
  "logged transactions": "transacciones registradas",
- "once": "una vez",
+ "up to three times": "hasta tres veces",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "una de corrección, historia, logro, idea, plantilla, receta, más nombre, correo, título, descripción, prueba, permiso: true, y submitted_from con el nombre de tu lector. Sigue la redirección para leer el resultado en JSON. Tu envío cae en la misma fila privada y recibe la misma revisión humana.",
  "ours, and vetted": "nuestros, y ya revisados",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "página, y las ediciones digitales se corrigen. Las mejores historias se suman a la vitrina de la comunidad, a la biblioteca de plantillas y a futuras ediciones del libro.",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "Tu código de descarga de respaldo se envió a",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". Si esa dirección no es correcta, escribe a karel@safertogether.us y te emitiremos un código nuevo.",
  "It was sent to": "Se envió a",
- ".": "."
+ ".": ".",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Tu libro va en camino: es un archivo grande y puede tardar unos minutos con una conexión lenta. Mantén esta pestaña abierta."
 }

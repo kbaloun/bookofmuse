@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…",
  "Check one existing booking against its alternatives and keep whichever wins.": "Check one existing booking against its alternatives and keep whichever wins.",
  "Code already used, or a problem?": "Code already used, or a problem?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.",
  "Community": "Community",
  "Community — Book of Muse": "Community — Book of Muse",
  "Contact email": "Contact email",
@@ -327,7 +327,7 @@
  "Slay….": "Slay….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…",
  "Slay…. with your Muse: everything you have always wanted to do": "Slay…. with your Muse: everything you have always wanted to do",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.",
  "Statistical Review of World Energy": "Statistical Review of World Energy",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Your first week with a Muse: seven days, seven wins — a cracking start",
  "Your name": "Your name",
  "Your name (or how you'd like to be credited)": "Your name (or how you'd like to be credited)",
- "Your one-time code": "Your one-time code",
+ "Your download code": "Your download code",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.",
  "Your rating": "Your rating",
  "Your review — what it did for you, what it didn't, who should read it": "Your review — what it did for you, what it didn't, who should read it",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "launching in December 🚀",
  "library": "library",
  "logged transactions": "logged transactions",
- "once": "once",
+ "up to three times": "up to three times",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.",
  "ours, and vetted": "ours, and vetted",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "Your backup download code was sent to",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.",
  "It was sent to": "It was sent to",
- ".": "."
+ ".": ".",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open."
 }

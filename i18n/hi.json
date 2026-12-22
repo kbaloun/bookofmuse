@@ -82,7 +82,7 @@
  "Can an AI agent help you write a book without writing it for you? Muse It! is itself the documented experiment: written by Karel Baloun with his…": "क्या एक AI एजेंट तुम्हारे लिए किताब लिखे बिना, किताब लिखने में तुम्हारी मदद कर सकता है? Muse It! ख़ुद ही वह दस्तावेज़ी प्रयोग है: कारेल बालौन द्वारा उनके… के साथ लिखा गया",
  "Check one existing booking against its alternatives and keep whichever wins.": "एक मौजूदा बुकिंग को उसके विकल्पों से परखो और जो जीते उसे रखो।",
  "Code already used, or a problem?": "कोड पहले ही इस्तेमाल हो गया, या कोई समस्या है?",
- "Codes are single-use by design — if yours says it has already been redeemed and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "कोड डिज़ाइन से ही एक बार इस्तेमाल होने वाले हैं — अगर तुम्हारा कोड कहता है कि वह पहले ही रिडीम हो चुका है और वह तुम नहीं थे, या कुछ और ग़लत हो जाए, तो लेखक को ईमेल करो और हम एक नए कोड के साथ सब ठीक कर देंगे।",
+ "Each code works up to three times — if yours says it has already been used three times and that wasn't you, or anything else goes wrong, email the author and we'll sort it out with a fresh code.": "हर कोड तीन बार तक काम करता है — अगर तुम्हारा कोड कहता है कि वह पहले ही तीन बार इस्तेमाल हो चुका है और वह तुम नहीं थे, या कुछ और ग़लत हो जाए, तो लेखक को ईमेल करो और हम एक नए कोड के साथ सब ठीक कर देंगे।",
  "Community": "समुदाय",
  "Community — Book of Muse": "समुदाय — Book of Muse",
  "Contact email": "संपर्क ईमेल",
@@ -327,7 +327,7 @@
  "Slay….": "छा जाओ….",
  "Slay…. with your Muse is the ambitions section of Muse It!: tell your Muse everything you have always wanted to do, find your ideal self, and take a…": "छा जाओ…. तुम्हारे Muse के साथ — Muse It! का महत्वाकांक्षाओं वाला खंड है: अपने Muse को वो सब कुछ बताओ जो तुम हमेशा से करना चाहते थे, अपना आदर्श रूप खोजो, और एक…",
  "Slay…. with your Muse: everything you have always wanted to do": "छा जाओ…. तुम्हारे Muse के साथ: वो सब कुछ जो तुम हमेशा से करना चाहते थे",
- "Someone sent you a one-time download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "किसी ने तुम्हें एक बार इस्तेमाल होने वाला डाउनलोड कोड भेजा है — स्वागत है, शुरुआती पाठक। नीचे अपना नाम और ईमेल डालो, और तुम्हारी प्रति तुरंत डाउनलोड हो जाएगी।",
+ "Someone sent you a download code — welcome, early reader. Enter it below with your name and email, and your copy downloads right away.": "किसी ने तुम्हें एक डाउनलोड कोड भेजा है — स्वागत है, शुरुआती पाठक। नीचे अपना नाम और ईमेल डालो, और तुम्हारी प्रति तुरंत डाउनलोड हो जाएगी।",
  "Something your Muse actually did for you — a saving, a recovery, a booking, a finished chore that had sat parked for months. Numbers and proof welcome; that's the house standard, set by the book's own ledger.": "कुछ ऐसा जो तुम्हारे Muse ने सच में तुम्हारे लिए किया — कोई बचत, कोई वसूली, कोई बुकिंग, कोई पूरा हुआ काम जो महीनों से टला पड़ा था। आंकड़े और सबूत स्वागत योग्य हैं; यही यहाँ का मानक है, जो किताब के अपने बही-खाते ने तय किया है।",
  "Start a savings log for me. From now on, whenever you save me money — a discount found, a fee avoided, a cheaper booking — record the date, the amount, and one sentence on how. Show me the running total whenever I ask, and never count anything twice.": "मेरे लिए बचत का लॉग शुरू करो। अब से, जब भी तुम मेरे पैसे बचाओ — कोई छूट मिली, कोई फ़ीस बची, कोई सस्ती बुकिंग हुई — तारीख़, रकम, और एक वाक्य में कैसे, यह दर्ज करो। जब भी मैं पूछूँ, मुझे चलता हुआ कुल जोड़ दिखाओ, और किसी चीज़ को दो बार कभी मत गिनो।",
  "Statistical Review of World Energy": "विश्व ऊर्जा की सांख्यिकीय समीक्षा",
@@ -440,7 +440,7 @@
  "Your first week with a Muse: seven days, seven wins": "Muse के साथ तुम्हारा पहला हफ़्ता: सात दिन, सात जीत",
  "Your name": "तुम्हारा नाम",
  "Your name (or how you'd like to be credited)": "तुम्हारा नाम (या तुम जिस नाम से क्रेडिट पाना चाहो)",
- "Your one-time code": "तुम्हारा वन-टाइम कोड",
+ "Your download code": "तुम्हारा डाउनलोड कोड",
  "Your projects, areas, resources and archives, kept alive for you — no system to maintain by hand.": "तुम्हारे प्रोजेक्ट, एरिया, रिसोर्स और आर्काइव, तुम्हारे लिए जीवंत रखे गए — हाथ से संभालने वाला कोई सिस्टम नहीं।",
  "Your rating": "तुम्हारी रेटिंग",
  "Your review — what it did for you, what it didn't, who should read it": "तुम्हारी समीक्षा — इसने तुम्हारे लिए क्या किया, क्या नहीं किया, इसे किसे पढ़ना चाहिए",
@@ -467,7 +467,7 @@
  "launching in December 🚀": "दिसंबर में लॉन्च हो रही है 🚀",
  "library": "लाइब्रेरी",
  "logged transactions": "लॉग किए गए लेन-देन",
- "once": "एक बार",
+ "up to three times": "तीन बार तक",
  "one of correction, story, achievement, idea, template, recipe, plus name, email, title, description, proof, permission: true, and submitted_from naming your reader. Follow the redirect to read the JSON result. Your submission lands in the same private queue and gets the same human review.": "correction, story, achievement, idea, template, recipe में से एक, साथ में name, email, title, description, proof, permission: true, और submitted_from जिसमें तुम्हारे रीडर का नाम हो। JSON परिणाम पढ़ने के लिए रीडायरेक्ट को फ़ॉलो करो। तुम्हारा सबमिशन उसी प्राइवेट कतार में जाता है और उसी मानवीय समीक्षा से गुज़रता है।",
  "ours, and vetted": "हमारी, और जाँची-परखी",
  "page, and the digital editions are fixed. The best stories join the community showcase, the templates library, and future editions of the book.": "पेज, और डिजिटल संस्करण ठीक कर दिए जाते हैं। सबसे अच्छी कहानियाँ कम्युनिटी शोकेस, टेम्पलेट लाइब्रेरी, और किताब के भविष्य के संस्करणों में शामिल होती हैं।",
@@ -553,5 +553,6 @@
  "Your backup download code was sent to": "तुम्हारा बैकअप डाउनलोड कोड इस पते पर भेजा गया है:",
  ". If that address looks wrong, email karel@safertogether.us and we will reissue your code.": ". अगर यह पता ग़लत लगे, तो karel@safertogether.us पर ईमेल करो, हम तुम्हें नया कोड जारी कर देंगे।",
  "It was sent to": "यह कोड इस पते पर भेजा गया है:",
- ".": "."
+ ".": ".",
+ "Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.": "तुम्हारी किताब आ रही है — यह एक बड़ी फ़ाइल है और धीमे कनेक्शन पर कुछ मिनट लग सकते हैं। यह टैब खुला रखो।"
 }
