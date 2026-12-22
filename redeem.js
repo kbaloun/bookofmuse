@@ -1,10 +1,11 @@
-/* Book of Muse — one-time download-code redemption (Plan B steps
+/* Book of Muse — download-code redemption, up to three uses per
+ * code for multiple devices (Plan B steps
  * 15 / 15a, built Dec 4, 2026).
  *
  * The reader's browser POSTs {code, name, email} to the Apps Script
  * receiver (tools/download-codes-receiver.gs), which runs under
  * Karel's Google account: it checks the code against the private
- * "Book of Muse — Download Codes" sheet, burns it on first use,
+ * "Book of Muse — Download Codes" sheet, counts each use (max three),
  * appends the pickup (who + when) to the Redemptions log, and on
  * success returns the direct-edition file as base64, which this page
  * turns into a download. No public file link ever exists.
@@ -46,6 +47,8 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   };
 
   status.textContent = "Checking your code…";
+  const reassurance = document.getElementById("redeem-reassurance");
+  if (reassurance) reassurance.hidden = false;
   try {
     const res = await fetch(REDEEM_ENDPOINT, {
       method: "POST",
@@ -54,6 +57,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     });
     const out = await res.json();
     if (!out.ok) {
+    if (reassurance) reassurance.hidden = true;
       status.textContent = "That code didn't work: " + (out.error || "please check it and try again.");
       return;
     }
@@ -65,6 +69,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
       ? out.files
       : [{ edition: "en", fileName: out.fileName, mimeType: out.mimeType, base64: out.base64 }];
     const labels = { muse: "For your Muse — the Muse edition (a small text file)" };
+    if (reassurance) reassurance.hidden = true;
     status.textContent = "Your copy is ready — thank you for being an early reader.";
     const box = document.createElement("div");
     files.forEach(function (f, idx) {

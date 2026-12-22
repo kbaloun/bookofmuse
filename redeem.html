@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get Your Copy — Book of Muse</title>
-<meta name="description" content="Redeem a one-time download code for your copy of Muse It!, the direct edition from bookofmuse.com.">
+<meta name="description" content="Redeem a download code for your copy of Muse It!, the direct edition from bookofmuse.com.">
 <link rel="canonical" href="https://bookofmuse.com/redeem.html">
 <meta property="og:title" content="Get Your Copy — Book of Muse">
-<meta property="og:description" content="Redeem a one-time download code for your copy of Muse It!">
+<meta property="og:description" content="Redeem a download code for your copy of Muse It!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bookofmuse.com/redeem.html">
 <meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
@@ -17,11 +17,11 @@
 <!--
   REDEEM PAGE — built Dec 4, 2026 (Plan B steps 15 / 15a).
   Free/review copies of Muse It! are fulfilled here, never as emailed
-  PDFs: the reader enters their one-time code, the Apps Script
+  PDFs: the reader enters their download code, the Apps Script
   receiver (tools/download-codes-receiver.gs) checks it against the
-  private codes sheet, burns it on first use, logs who picked up the
-  copy and when, and returns the file. A used or revoked code cannot
-  download again.
+  private codes sheet, counts each use (up to three, for multiple
+  devices), logs who picked up the copy and when, and returns the
+  file. A code used three times, or revoked, cannot download again.
 
   AT LAUNCH WIRING: deploy download-codes-receiver.gs and set
   REDEEM_ENDPOINT in redeem.js to its /exec URL. Until then the page
@@ -43,14 +43,14 @@
 
 <main class="wrap">
   <h1>Your copy of <em>Muse It!</em></h1>
-  <p>Someone sent you a one-time download code — welcome, early reader. Enter it below
+  <p>Someone sent you a download code — welcome, early reader. Enter it below
   with your name and email, and your copy downloads right away.</p>
-  <p>Each code works <strong>once</strong>, for the person it was sent to. When you redeem it,
+  <p>Each code works <strong>up to three times</strong>, for the person it was sent to. When you redeem it,
   we record your name, email, and the time — that's the pickup log, and it's the only
   record we keep of your download.</p>
 
   <form id="redeem-form" novalidate>
-    <label for="r-code">Your one-time code</label>
+    <label for="r-code">Your download code</label>
     <input type="text" id="r-code" name="code" required autocomplete="off"
       placeholder="MUSEIT-XXXXXX-XXXXXX" style="text-transform:uppercase">
 
@@ -64,11 +64,12 @@
 
     <button class="btn" type="submit">Redeem and download</button>
     <p id="form-status" role="status"></p>
+    <p id="redeem-reassurance" class="fineprint" hidden>Your book is on its way — it is a large file and can take a few minutes on a slow connection. Keep this tab open.</p>
   </form>
 
   <div class="notice">
     <strong>Code already used, or a problem?</strong>
-    <p>Codes are single-use by design — if yours says it has already been redeemed and
+    <p>Each code works up to three times — if yours says it has already been used three times and
     that wasn't you, or anything else goes wrong, email the author and we'll sort it out
     with a fresh code.</p>
   </div>
