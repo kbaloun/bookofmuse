@@ -134,6 +134,37 @@ var PADDLE_PRICE_IDS = [
   'pri_01madr7pm3ff0we2n7eas67eyt'  // $3 translated-edition add-on
 ];
 
+
+// GCS fast host (Dec 23, 2026): signed V4 URLs primary, Drive fallback.
+// Script Properties: GCS_SA_EMAIL, GCS_SA_PRIVATE_KEY (PEM, \n-escaped ok).
+var GCS_BUCKET = 'muse-it-downloads';
+var GCS_OBJECTS = {"en": "en/a4debb8891e5c781e0c9375817734d09/muse-it-en.pdf", "ja": "ja/6f76808dcd20e4a11f418189d2f46d3e/muse-it-ja.pdf", "ko": "ko/d3e23f020ed0322424e5ad62dc47f755/muse-it-ko.pdf", "es": "es/2ff89c84612a30a5579b09178de87fd7/muse-it-es.pdf", "pt": "pt/e662be06a19d81b25244708df4e91846/muse-it-pt.pdf", "cs": "cs/a4bac00b3fcb57f57ae4a17535114ac0/muse-it-cs.pdf", "de": "de/4cdab3bc0e188f9f9205ee221bfdf9d6/muse-it-de.pdf", "fr": "fr/b579f060d8d470461456659b863f3e43/muse-it-fr.pdf", "hi": "hi/a7cfa3db592b78a1c2e281157244b5cb/muse-it-hi.pdf", "muse": "muse/ebb9547896adba65952158a1ccf2ad7b/muse-it-muse-edition.md"};
+function gcsSignedUrl_(edition) {
+  try {
+    var obj = GCS_OBJECTS[edition]; if (!obj) return '';
+    var props = PropertiesService.getScriptProperties();
+    var email = props.getProperty('GCS_SA_EMAIL');
+    var key = props.getProperty('GCS_SA_PRIVATE_KEY');
+    if (!email || !key) return '';
+    key = key.replace(/\\n/g, '\n');
+    var now = new Date();
+    var pad = function(n){return (n<10?'0':'')+n;};
+    var stamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+    var scope = stamp.slice(0,8)+'/auto/storage/goog4_request';
+    var cred = email+'/'+scope;
+    var path = '/'+GCS_BUCKET+'/'+obj.split('/').map(encodeURIComponent).join('/');
+    var qs = 'X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential='+encodeURIComponent(cred)
+      +'&X-Goog-Date='+stamp+'&X-Goog-Expires=3600&X-Goog-SignedHeaders=host';
+    var canonical = 'GET\n'+path+'\n'+qs+'\nhost:storage.googleapis.com\n\nhost\nUNSIGNED-PAYLOAD';
+    var hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonical)
+      .map(function(b){return ('0'+(b&0xff).toString(16)).slice(-2);}).join('');
+    var toSign = 'GOOG4-RSA-SHA256\n'+stamp+'\n'+scope+'\n'+hash;
+    var sig = Utilities.computeRsaSha256Signature(toSign, key)
+      .map(function(b){return ('0'+(b&0xff).toString(16)).slice(-2);}).join('');
+    return 'https://storage.googleapis.com'+path+'?'+qs+'&X-Goog-Signature='+sig;
+  } catch (err) { return ''; }
+}
+
 function doGet(e) {
   return json_({ ok: true, service: 'book-of-muse-paid-fulfillment' });
 }
@@ -624,7 +655,8 @@ function editionFilePayload_(edition) {
     return {
       fileName: file.getName(),
       mimeType: file.getMimeType(),
-      driveUrl: 'https://drive.google.com/uc?export=download&id=' + id
+      driveUrl: gcsSignedUrl_(edition) || ('https://drive.google.com/uc?export=download&id=' + id),
+      fallbackUrl: 'https://drive.google.com/uc?export=download&id=' + id
     };
   } catch (err) {
     return null;
