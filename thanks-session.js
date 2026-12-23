@@ -128,7 +128,39 @@
     .then(function (res) { return res.json(); })
     .then(function (out) {
       if (!out || !out.ok) { fail(); return; }
-      if (out.gift) { note.textContent = 'Sent. ' + (out.recipientEmail || 'Your recipient') + ' has Muse It! in their inbox, with your message.'; var dl=document.getElementById('downloads'); if(dl){var kids=dl.children; for(var i=kids.length-1;i>=0;i--){if(kids[i].id!=='session-downloads')kids[i].style.display='none';}} return; }
+      if (out.gift) {
+        // Gift confirmation (Karel, Dec 23, 2026): bright banner high
+        // on the page, above the steps/code, in the buyer's language.
+        var GIFT_STRINGS = {
+          en: ['Sent! {email} has Muse It! in their inbox, with your message.', 'Your recipient'],
+          ja: ['\u9001\u4fe1\u3057\u307e\u3057\u305f\uff01{email} \u306e\u53d7\u4fe1\u7bb1\u306b\u3001\u3042\u306a\u305f\u306e\u30e1\u30c3\u30bb\u30fc\u30b8\u3068\u4e00\u7dd2\u306b\u300eMuse It!\u300f\u304c\u5c4a\u3044\u3066\u3044\u307e\u3059\u3002', '\u53d7\u53d6\u4eba'],
+          ko: ['\ubcf4\ub0c8\uc2b5\ub2c8\ub2e4! {email}\uc758 \ubc1b\uc740\ud3b8\uc9c0\ud568\uc5d0 \ub2f9\uc2e0\uc758 \uba54\uc2dc\uc9c0\uc640 \ud568\uaed8 \u300eMuse It!\u300f\uc774 \ub3c4\ucc29\ud588\uc2b5\ub2c8\ub2e4.', '\ubc1b\ub294 \ubd84'],
+          es: ['\u00a1Enviado! {email} tiene Muse It! en su bandeja de entrada, con tu mensaje.', 'Tu destinatario'],
+          pt: ['Enviado! {email} tem o Muse It! na caixa de entrada, com a sua mensagem.', 'Seu destinat\u00e1rio'],
+          cs: ['Odesl\u00e1no! {email} m\u00e1 Muse It! ve sv\u00e9 schr\u00e1nce i s va\u0161\u00ed zpr\u00e1vou.', 'V\u00e1\u0161 p\u0159\u00edjemce'],
+          fr: ['Envoy\u00e9 ! {email} a Muse It! dans sa bo\u00eete de r\u00e9ception, avec votre message.', 'Votre destinataire'],
+          de: ['Gesendet! {email} hat Muse It! im Posteingang, zusammen mit deiner Nachricht.', 'Dein Empf\u00e4nger'],
+          hi: ['\u092d\u0947\u091c \u0926\u093f\u092f\u093e! {email} \u0915\u0947 \u0907\u0928\u092c\u0949\u0915\u094d\u0938 \u092e\u0947\u0902 \u0906\u092a\u0915\u0947 \u0938\u0902\u0926\u0947\u0936 \u0938\u0939\u093f\u0924 Muse It! \u092a\u0939\u0941\u0901\u091a \u0917\u092f\u093e \u0939\u0948\u0964', '\u0906\u092a\u0915\u0947 \u092a\u094d\u0930\u093e\u092a\u094d\u0924\u0915\u0930\u094d\u0924\u093e']
+        };
+        var glang = (out.lang || params.get('lang') || params.get('edition') || '').split('-')[0];
+        if (!GIFT_STRINGS[glang]) { try { glang = (localStorage.getItem('bom_locale') || '').split('-')[0]; } catch (e) {} }
+        if (!GIFT_STRINGS[glang]) glang = (document.documentElement.lang || navigator.language || 'en').split('-')[0];
+        var gs = GIFT_STRINGS[glang] || GIFT_STRINGS.en;
+        var banner = document.createElement('p');
+        banner.id = 'gift-sent-banner';
+        banner.setAttribute('role', 'status');
+        banner.textContent = gs[0].replace('{email}', out.recipientEmail || gs[1]);
+        banner.style.cssText = 'background:#ffcf3f;color:#1a1a1a;font-weight:700;font-size:1.15em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;';
+        var main = document.querySelector('main');
+        var h1 = main ? main.querySelector('h1') : null;
+        if (h1 && h1.parentNode) h1.parentNode.insertBefore(banner, h1.nextSibling);
+        else if (main) main.insertBefore(banner, main.firstChild);
+        note.remove();
+        var dlSection = document.getElementById('your-downloads');
+        if (dlSection) dlSection.style.display = 'none';
+        alertWhenReady(true);
+        return;
+      }
       if (out.held) {
         // Legacy branch: codes are no longer held (Karel, Dec 20,
         // 2026 — downloads are available right at purchase). A code
