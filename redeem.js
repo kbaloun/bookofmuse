@@ -116,6 +116,77 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
   });
 }
 
+
+/* Saurabh's notification idea (Dec 23, 2026): nobody should have to
+ * stare at this page waiting for the PDF button. While PDFs prepare
+ * we offer an opt-in "notify me" button — permission is requested
+ * only on that tap, never unprompted — and when they land we fire a
+ * browser notification (if granted), flash the tab title, and buzz
+ * phones that support it. iOS Safari tabs have no Notification API
+ * (home-screen apps only), so there the button simply never appears
+ * and the title/vibration fallbacks carry it. The emailed code/link
+ * remains the leave-and-come-back path. No receiver change. */
+const NOTIFY_STRINGS = {
+  en: { button: "Notify me when it's ready", ready: "Your PDF is ready — tap the button to save it.", failed: "One PDF didn't arrive — retry it on the page." },
+  ja: { button: "準備できたら通知して", ready: "PDFの準備ができました — ボタンをタップして保存してください。", failed: "PDFが届きませんでした — ページで再試行してください。" },
+  ko: { button: "준비되면 알려주세요", ready: "PDF가 준비됐습니다 — 버튼을 눌러 저장하세요.", failed: "PDF 하나가 도착하지 않았습니다 — 페이지에서 다시 시도하세요." },
+  es: { button: "Avísame cuando esté listo", ready: "Tu PDF está listo — toca el botón para guardarlo.", failed: "Un PDF no llegó — reinténtalo en la página." },
+  pt: { button: "Avise-me quando estiver pronto", ready: "Seu PDF está pronto — toque no botão para salvar.", failed: "Um PDF não chegou — tente de novo na página." },
+  cs: { button: "Upozorni mě, až to bude hotové", ready: "Vaše PDF je připravené — klepněte na tlačítko a uložte ho.", failed: "Jedno PDF nedorazilo — zkuste to na stránce znovu." },
+  fr: { button: "Préviens-moi quand c'est prêt", ready: "Votre PDF est prêt — touchez le bouton pour l'enregistrer.", failed: "Un PDF n'est pas arrivé — réessayez sur la page." },
+  de: { button: "Benachrichtige mich, wenn es bereit ist", ready: "Dein PDF ist bereit — tippe auf die Schaltfläche, um es zu speichern.", failed: "Ein PDF ist nicht angekommen — versuch es auf der Seite erneut." },
+  hi: { button: "तैयार होने पर मुझे सूचित करें", ready: "आपकी PDF तैयार है — सहेजने के लिए बटन दबाएँ।", failed: "एक PDF नहीं पहुँची — पेज पर फिर कोशिश करें।" },
+};
+function notifyStrings() {
+  let lang = "";
+  try { lang = new URLSearchParams(location.search).get("lang") || ""; } catch (e) {}
+  if (!lang) lang = (document.documentElement.lang || "en").split("-")[0];
+  return NOTIFY_STRINGS[lang] || NOTIFY_STRINGS.en;
+}
+const _origTitle = document.title;
+let _alertedKind = null;
+function alertWhenReady(kind) {
+  if (_alertedKind === kind) return;
+  _alertedKind = kind;
+  const strings = notifyStrings();
+  try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+  if (!document.hidden) return;
+  document.title = (kind === "ready" ? "\u2713 " : "! ") + strings[kind];
+  const restore = function () {
+    if (!document.hidden) {
+      document.title = _origTitle;
+      document.removeEventListener("visibilitychange", restore);
+      window.removeEventListener("focus", restore);
+    }
+  };
+  document.addEventListener("visibilitychange", restore);
+  window.addEventListener("focus", restore);
+  try {
+    if ("Notification" in window && Notification.permission === "granted") {
+      const n = new Notification("Muse It!", { body: strings[kind], tag: "muse-it-pdf" });
+      n.onclick = function () { window.focus(); n.close(); };
+    }
+  } catch (e) {}
+}
+function offerNotifyButton(anchor) {
+  if (!("Notification" in window) || Notification.permission !== "default") return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn";
+  btn.style.display = "block";
+  btn.style.margin = "0.5rem 0";
+  btn.textContent = notifyStrings().button;
+  btn.addEventListener("click", async function () {
+    btn.disabled = true;
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") btn.textContent = "\u2713 " + notifyStrings().button;
+      else btn.remove();
+    } catch (e) { btn.remove(); }
+  });
+  anchor.after(btn);
+}
+
 document.getElementById("redeem-form").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   const status = document.getElementById("form-status");
@@ -222,6 +293,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   }
 
   status.textContent = "Your Muse edition is ready — the PDF is on its way.";
+  offerNotifyButton(restSlot);
   // One PDF per response, sequentially: purchased language first,
   // then English (receiver's pdfEditions order). Each anchor renders
   // as its file arrives; a failed edition gets its own retry and
@@ -242,10 +314,12 @@ document.getElementById("redeem-form").addEventListener("submit", async function
       status.textContent = pdfEditions.length > 1
         ? "All your PDFs are ready — tap each button to save it."
         : "Your PDF is ready — tap the button to save it.";
+      alertWhenReady("ready");
     } else if (states.indexOf("failed") !== -1 &&
                states.every(function (st) { return st === "ready" || st === "failed"; })) {
       if (reassurance) reassurance.hidden = true;
       status.textContent = "One PDF didn't arrive — retry it below; it won't use another download.";
+      alertWhenReady("failed");
     }
   }
   async function fetchEdition(ed, slot, step) {
@@ -302,6 +376,14 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     wLabel.textContent = "Step " + (i + 2) + " \u2014 preparing your PDF\u2026";
     waiting.appendChild(wLabel);
     waiting.appendChild(document.createTextNode(" (" + ed.toUpperCase() + ")"));
+    const elapsed = document.createElement("span");
+    const t0 = Date.now();
+    elapsed.textContent = " \u00b7 0s";
+    waiting.appendChild(elapsed);
+    const tick = setInterval(function () {
+      if (!waiting.isConnected) { clearInterval(tick); return; }
+      elapsed.textContent = " \u00b7 " + Math.round((Date.now() - t0) / 1000) + "s";
+    }, 1000);
     slot.appendChild(waiting);
     restSlot.appendChild(slot);
     return slot;

@@ -57,7 +57,51 @@
   note.textContent = 'Confirming your payment…';
   box.appendChild(note);
 
+
+  /* Saurabh's notification idea (Dec 23, 2026), thanks-page half:
+   * payment confirmation takes a few seconds; if the buyer tabbed
+   * away, flash the tab title and buzz when copies land. No
+   * permission prompt here — there was no tap on this page to hang
+   * it on, and the wait is short; a notification fires only if
+   * permission was already granted elsewhere. Elapsed seconds on
+   * the confirming note so the wait never looks stuck. */
+  var _origTitle = document.title;
+  function alertWhenReady(ok) {
+    try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+    if (!document.hidden) return;
+    document.title = ok ? '\u2713 Muse It! — ready' : '! Muse It!';
+    var restore = function () {
+      if (!document.hidden) {
+        document.title = _origTitle;
+        document.removeEventListener('visibilitychange', restore);
+        window.removeEventListener('focus', restore);
+      }
+    };
+    document.addEventListener('visibilitychange', restore);
+    window.addEventListener('focus', restore);
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        var n = new Notification('Muse It!', {
+          body: ok ? 'Payment confirmed — your copies are ready.' : 'Check your email for your download link.',
+          tag: 'muse-it-thanks'
+        });
+        n.onclick = function () { window.focus(); n.close(); };
+      }
+    } catch (e) {}
+  }
+  var _t0 = Date.now();
+  var _elapsed = document.createElement('span');
+  _elapsed.textContent = ' \u00b7 0s';
+  note.appendChild(_elapsed);
+  var _tick = setInterval(function () {
+    if (!_elapsed.isConnected) {
+      clearInterval(_tick); return;
+    }
+    _elapsed.textContent = ' \u00b7 ' + Math.round((Date.now() - _t0) / 1000) + 's';
+  }, 1000);
+
   function fail() {
+    alertWhenReady(false);
     note.textContent = FALLBACK;
     fallback();
   }
@@ -117,6 +161,7 @@
       var ordered = (window.BuyDownloads
         ? BuyDownloads.editionsFor(lang || 'en')
         : present).filter(function (ed) { return files[ed]; });
+      alertWhenReady(true);
       note.textContent = 'Payment confirmed — your copies are ready:';
       if (out.code) {
         var codeNote = document.createElement('p');
