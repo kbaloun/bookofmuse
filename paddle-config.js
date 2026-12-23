@@ -29,6 +29,7 @@ window.BOM_PADDLE_CONFIG = {
      Product "Muse It!": pro_01ma0xzznv05nws8v9pzc4w9s9 */
   PRICE_ID_PUBLIC_8: 'pri_01ma0y5f6nw4tvr1jvjgx711zj',   /* "Muse It! pre-purchase" — $8 USD, one-time, Active */
   PRICE_ID_WAITLIST_5: 'pri_01ma0y678s1m1fkkhs4ce6ad5x', /* "Muse It! waitlist pre-purchase" — $5 USD, one-time, Active */
+  PRICE_ID_GIFT_5: '', /* PENDING dedicated $5 gift price */
   PRICE_ID_ADDON_3: 'pri_01madr7pm3ff0we2n7eas67eyt', /* translated-edition add-on, $3 USD — PENDING: create the Paddle price and fill this in */
 
   /* Where a completed Paddle checkout lands — the same page the Stripe

@@ -61,6 +61,7 @@
   function priceIdFor(tier) {
     if (tier === 'waitlist-5') return cfg.PRICE_ID_WAITLIST_5;
     if (tier === 'addon-3') return cfg.PRICE_ID_ADDON_3;
+    if (tier === 'gift-5') return cfg.PRICE_ID_GIFT_5;
     return cfg.PRICE_ID_PUBLIC_8;
   }
 
@@ -112,7 +113,7 @@
        still on the homepage and can try again. */
   }
 
-  function openCheckout(tier) {
+  function openCheckout(tier, extra) {
     tier = tier || tierFromUrl();
     if (!priceIdFor(tier)) return Promise.resolve(false); // tier not wired yet (e.g. add-on before its Paddle price exists)
     if (TOKEN_PENDING) {
@@ -130,7 +131,7 @@
       window.Paddle.Checkout.open({
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
         settings: { displayMode: 'overlay', /* no successUrl: it raced the checkout.completed redirect below and landed buyers on thanks.html with no ?txn= (Dec 23, 2026) */ locale: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) },
-        customData: { tier: tier, source: 'bookofmuse-homepage', edition: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) }
+        customData: Object.assign({ tier: tier, source: 'bookofmuse-homepage', edition: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) }, extra || {})
       });
       return true;
     });

@@ -62,6 +62,33 @@
  * log the redemption receiver writes. No shared secret guards this
  * action — the processor's server-side answer is the authorization.
  *
+ * The $5 gift (added Dec 23, 2026). A gift purchase is its own
+ * $5 tier — distinct from the $5 waitlist tier, which is why it
+ * needs its own Stripe payment link and its own Paddle price
+ * (placeholders STRIPE_GIFT_PAYMENT_LINK_ID / PADDLE_GIFT_PRICE_ID
+ * below; fill them in when those exist). The buyer names the
+ * recipient at checkout:
+ *   Stripe payment link custom_fields, keys:
+ *     recipient_email    (text, required)
+ *     recipient_language (dropdown, values en/ja/es/pt/cs/fr/de/ko/hi)
+ *     gift_message       (text, optional)
+ *   Paddle checkout custom_data:
+ *     { gift: true, gift_recipient_email: "...",
+ *       gift_language: "ja", gift_message: "..." }
+ * (Variant key spellings are also accepted; see extractGiftFields_.)
+ * The issued code is bound to the RECIPIENT's email in the
+ * recipient's language, the localized gift email (with the buyer's
+ * message) goes to the recipient only, and the thank-you session
+ * response for a gift carries NO files, NO code, and NO redeem URL
+ * — the buyer cannot download or redeem their own gift. Until the
+ * placeholder ids are filled, a paid $5 checkout that itself
+ * carries a recipient email is still treated as a gift (only the
+ * gift checkout collects one); gift fields on any other tier are
+ * ignored, so the $3 add-on can never become a full-book gift.
+ * Idempotency is unchanged: payment_ref dedupes, so webhook +
+ * thanks-page + poll racing one gift still issue one code and
+ * send one gift email.
+ *
  * Hold until launch: while HOLD_UNTIL_LAUNCH is true, newly issued
  * paid codes are created with status "held" and the buyer gets a
  * thank-you email WITHOUT the code. A held code cannot redeem (the
@@ -78,9 +105,16 @@
  * the redemption receiver ignores them, so this is backward
  * compatible and nothing already live breaks):
  *   I source           "paid-stripe" | "paid-manual" | "paid-paddle"
+ *                      | "paid-gift-stripe" | "paid-gift-paddle"
+ *                      | "paid-gift-manual"
  *   J payment_ref      Stripe Checkout Session / Payment Intent id
  *   K hold_until       "launch" while held, blank otherwise
- *   L code_email_sent_at  timestamp the buyer was emailed the code
+ *   L code_email_sent_at  timestamp the code email was sent (to the
+ *                      recipient, for a gift)
+ *   M gift_buyer_email buyer email, gift rows only (col C holds the
+ *                      recipient the code is bound to)
+ *   N gift_message     buyer's gift message, gift rows only (kept
+ *                      so a held/resent gift email can be rebuilt)
  *
  * Deploy (after Stripe is reconnected — see the design note):
  * script.google.com → new project with this code → set ISSUE_TOKEN
@@ -107,8 +141,17 @@ var HOLD_UNTIL_LAUNCH = false;
 // link ids (plink_...) after the Stripe reconnection / live switch;
 // pollStripeAndIssue() ignores links left blank. Amounts are the
 // two known prices for the digital edition, in cents.
-var STRIPE_PAYMENT_LINK_IDS = ['plink_1Uoj04AlOtFqchZSlgVcybsm', 'plink_1Uoj05AlOtFqchZSzF801kfj', 'plink_1UpE5fAlOtFqchZSWq9kurlA']; // [$8 public, $5 waitlist, $3 add-on] — LIVE ids, verified via the Stripe API Dec 20, 2026. Slot 2 is filled with the live $3 add-on link id at its creation (Dec 22, 2026 session). Amounts stay aligned by index.
-var BOOK_AMOUNTS_CENTS = [800, 500, 300]; // $8 book, $5 waitlist, $3 translated-edition add-on (Dec 22, 2026)
+// The $5 gift has its OWN Stripe payment link (custom_fields
+// recipient_email / recipient_language / gift_message — see the
+// header), filled in Dec 23, 2026. A paid
+// $5 session carrying a recipient custom field is still read as a
+// gift. Do NOT reuse the $5 waitlist link — the link id is how a
+// gift is told apart from a waitlist purchase at the same price.
+var STRIPE_GIFT_PAYMENT_LINK_ID = 'plink_1UpefaAlOtFqchZS0PahPcii'; // $5 gift link, filled Dec 23, 2026
+var GIFT_TIER_INDEX = 3; // slot of the gift tier in the arrays below
+var STRIPE_PAYMENT_LINK_IDS = ['plink_1Uoj04AlOtFqchZSlgVcybsm', 'plink_1Uoj05AlOtFqchZSzF801kfj', 'plink_1UpE5fAlOtFqchZSWq9kurlA', STRIPE_GIFT_PAYMENT_LINK_ID]; // [$8 public, $5 waitlist, $3 add-on, $5 gift] — LIVE ids, verified via the Stripe API Dec 20, 2026. Slot 2 is filled with the live $3 add-on link id at its creation (Dec 22, 2026 session). Amounts stay aligned by index.
+var BOOK_AMOUNTS_CENTS = [800, 500, 300, 500]; // $8 book, $5 waitlist, $3 translated-edition add-on (Dec 22, 2026), $5 gift (Dec 23, 2026)
+var GIFT_AMOUNT_CENTS = 500;
 
 // Session-door file delivery. Same mechanism as the redemption
 // receiver: the file bytes ride in the response as base64, so no
@@ -128,10 +171,18 @@ var EDITION_FILE_IDS = {
 // paddle-config.js and stay aligned with BOOK_AMOUNTS_CENTS by
 // position: [$8 public, $5 waitlist]. Keep the two files in sync.
 var PADDLE_API_BASE = 'https://api.paddle.com';
+// PLACEHOLDER (Dec 23, 2026): the $5 gift needs its OWN Paddle
+// price, distinct from the $5 waitlist price. Create it, then fill
+// its pri_... id in here (and mirror it in paddle-config.js).
+// Blank is safe: no transaction item matches '', and a paid $5
+// transaction whose custom_data carries a gift recipient is still
+// read as a gift.
+var PADDLE_GIFT_PRICE_ID = ''; // <-- fill in: pri_... for the $5 gift price
 var PADDLE_PRICE_IDS = [
   'pri_01ma0y5f6nw4tvr1jvjgx711zj', // $8 public
   'pri_01ma0y678s1m1fkkhs4ce6ad5x', // $5 waitlist
-  'pri_01madr7pm3ff0we2n7eas67eyt'  // $3 translated-edition add-on
+  'pri_01madr7pm3ff0we2n7eas67eyt', // $3 translated-edition add-on
+  PADDLE_GIFT_PRICE_ID               // $5 gift (placeholder above)
 ];
 
 
@@ -218,13 +269,21 @@ function doPost(e) {
     if (data.action !== 'issue') {
       return json_({ ok: false, error: 'unknown action' });
     }
+    var manualGift = extractGiftFields_(data);
+    var isManualGift = !!(manualGift.flagged || manualGift.hasRecipientField);
     var result = issueCodeForPayment_({
       buyerName: String(data.buyer_name || '').trim().slice(0, 200),
       buyerEmail: String(data.buyer_email || '').trim().slice(0, 200),
       paymentRef: String(data.payment_ref || '').trim().slice(0, 200),
       amountCents: parseInt(data.amount_cents, 10),
-      lang: normalizeEdition_(data.edition || data.lang || ''),
-      source: 'paid-manual'
+      lang: isManualGift
+        ? (manualGift.lang || normalizeEdition_(data.edition || data.lang || ''))
+        : normalizeEdition_(data.edition || data.lang || ''),
+      isGift: isManualGift,
+      recipientEmail: manualGift.recipientEmail,
+      recipientName: manualGift.recipientName,
+      giftMessage: manualGift.message,
+      source: isManualGift ? 'paid-gift-manual' : 'paid-manual'
     });
     return json_(result);
   } catch (err) {
@@ -249,6 +308,20 @@ function issueCodeForPayment_(payment) {
   if (BOOK_AMOUNTS_CENTS.indexOf(payment.amountCents) === -1) {
     return { ok: false, error: 'amount does not match a book price' };
   }
+  // Gift invariants, enforced in the core so no entry point can
+  // issue a gift bound to the buyer or at a non-gift price: the
+  // code binds to the recipient, in the recipient's language.
+  var isGift = !!payment.isGift;
+  var recipientEmail = cleanEmail_(payment.recipientEmail);
+  var giftLang = normalizeEdition_(payment.lang) || 'en';
+  if (isGift) {
+    if (payment.amountCents !== GIFT_AMOUNT_CENTS) {
+      return { ok: false, error: 'a gift must be the $5 gift price' };
+    }
+    if (!recipientEmail) {
+      return { ok: false, error: 'a valid gift recipient email is required' };
+    }
+  }
 
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -259,34 +332,53 @@ function issueCodeForPayment_(payment) {
 
     var existing = findRowByPaymentRef_(codes, payment.paymentRef);
     if (existing) {
+      // Idempotent: same code, no second email — gift or not. The
+      // bound email comes from the sheet, so a repeat thanks-page
+      // visit reports the original recipient even if the repeat
+      // call's fields differ.
       return {
         ok: true, duplicate: true,
-        code: existing.code, status: existing.status
+        code: existing.code, status: existing.status,
+        gift: existing.gift, recipientEmail: existing.email,
+        lang: normalizeEdition_(existing.edition)
       };
     }
 
     var held = HOLD_UNTIL_LAUNCH;
     var code = generateCode_();
-    // Columns A–L: code, recipient_name, recipient_email,
+    // Columns A–N: code, recipient_name, recipient_email,
     // created_at, status, redeemed_at, edition, note, source,
-    // payment_ref, hold_until, code_email_sent_at.
+    // payment_ref, hold_until, code_email_sent_at,
+    // gift_buyer_email, gift_message. For a gift, columns B/C are
+    // the RECIPIENT (the code binds to them); the buyer is in M.
     codes.appendRow([
       code,
-      payment.buyerName || '',
-      payment.buyerEmail,
+      isGift ? cleanText_(payment.recipientName, 200) : (payment.buyerName || ''),
+      isGift ? recipientEmail : payment.buyerEmail,
       new Date(),
       held ? 'held' : 'unused',
       '',
-      payment.lang || EDITION,
-      'Paid purchase — ' + payment.paymentRef,
-      payment.source || 'paid-stripe',
+      isGift ? giftLang : (payment.lang || EDITION),
+      (isGift ? 'Gift purchase — ' : 'Paid purchase — ') + payment.paymentRef,
+      payment.source || (isGift ? 'paid-gift-stripe' : 'paid-stripe'),
       payment.paymentRef,
       held ? 'launch' : '',
-      ''
+      '',
+      isGift ? payment.buyerEmail : '',
+      isGift ? cleanText_(payment.giftMessage, 1000) : ''
     ]);
 
     if (held) {
-      sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail, payment.lang || '');
+      // Held gift: the recipient hears nothing until release; the
+      // buyer gets the no-code thanks. releaseHeldCodes() sends
+      // the gift email from columns M/N.
+      sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail,
+        isGift ? '' : (payment.lang || ''));
+    } else if (isGift) {
+      sendGiftCode_(payment.buyerName, recipientEmail,
+        cleanText_(payment.recipientName, 200), code, giftLang,
+        cleanText_(payment.giftMessage, 1000));
+      markCodeEmailSent_(codes, code);
     } else {
       sendBuyerCode_(payment.buyerName, payment.buyerEmail, code, payment.lang || '');
       markCodeEmailSent_(codes, code);
@@ -297,11 +389,19 @@ function issueCodeForPayment_(payment) {
       '[Book of Muse] Paid code issued: ' + code,
       'A download code was issued for a paid purchase.\n\nCode: ' + code +
       '\nBuyer: ' + (payment.buyerName || '') + ' <' + payment.buyerEmail + '>' +
+      (isGift
+        ? '\nGift recipient: ' + recipientEmail + ' (language: ' + giftLang + ')'
+        : '') +
       '\nPayment: ' + payment.paymentRef +
       '\nStatus: ' + (held ? 'held until launch' : 'unused') +
       '\nSheet: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit'
     );
-    return { ok: true, code: code, status: held ? 'held' : 'unused' };
+    return {
+      ok: true, code: code, status: held ? 'held' : 'unused',
+      gift: isGift,
+      recipientEmail: isGift ? recipientEmail : payment.buyerEmail,
+      lang: isGift ? giftLang : (payment.lang || '')
+    };
   } finally {
     lock.releaseLock();
   }
@@ -331,7 +431,15 @@ function releaseHeldCodes() {
       codes.getRange(i + 1, 5).setValue('unused'); // status (col E)
       codes.getRange(i + 1, 11).setValue(''); // hold_until (col K)
       if (email && !rows[i][11]) {
-        sendBuyerCode_(name, email, code, normalizeEdition_(rows[i][6] || ''));
+        if (String(rows[i][8] || '').indexOf('gift') !== -1) {
+          // Held gift: col C is the recipient, M the buyer, N the
+          // message; the gift email goes to the recipient only.
+          sendGiftCode_('', email, name, code,
+            normalizeEdition_(rows[i][6] || '') || 'en',
+            String(rows[i][13] || ''));
+        } else {
+          sendBuyerCode_(name, email, code, normalizeEdition_(rows[i][6] || ''));
+        }
         codes.getRange(i + 1, 12).setValue(new Date()); // col L
       }
       released++;
@@ -375,12 +483,21 @@ function pollStripeAndIssue() {
       seen++;
       if (s.status !== 'complete' || s.payment_status !== 'paid') return;
       var details = s.customer_details || {};
+      var gift = extractGiftFields_(stripeCustomFieldsMap_(s));
+      var isGift = linkIdx === GIFT_TIER_INDEX ||
+        (BOOK_AMOUNTS_CENTS[linkIdx] === GIFT_AMOUNT_CENTS &&
+          (gift.hasRecipientField || gift.flagged));
       var result = issueCodeForPayment_({
         buyerName: String(details.name || ''),
         buyerEmail: String(details.email || ''),
         paymentRef: String(s.id),
         amountCents: BOOK_AMOUNTS_CENTS[linkIdx],
-        source: 'paid-stripe'
+        lang: isGift ? (gift.lang || 'en') : '',
+        isGift: isGift,
+        recipientEmail: gift.recipientEmail,
+        recipientName: gift.recipientName,
+        giftMessage: gift.message,
+        source: isGift ? 'paid-gift-stripe' : 'paid-stripe'
       });
       if (result.ok && !result.duplicate) issued++;
     });
@@ -441,7 +558,11 @@ function verifyStripeSession_(sessionId, claimedEdition) {
   // whose sessions carry the buyer's currency in amount_total
   // (a ¥1,346 session is still the $8 book). Sessions that name no
   // known link must match a book amount outright.
-  var linkIdx = STRIPE_PAYMENT_LINK_IDS.indexOf(String(s.payment_link || ''));
+  // Guard the empty string: the blank gift placeholder sits in the
+  // array, and indexOf('') would match every session that names no
+  // payment link, misreading it as the gift tier.
+  var linkIdx = s.payment_link
+    ? STRIPE_PAYMENT_LINK_IDS.indexOf(String(s.payment_link)) : -1;
   var amountCents;
   if (linkIdx !== -1) {
     amountCents = BOOK_AMOUNTS_CENTS[linkIdx];
@@ -452,9 +573,31 @@ function verifyStripeSession_(sessionId, claimedEdition) {
     return { ok: false, error: 'that checkout is not a book purchase' };
   }
   var details = s.customer_details || {};
+  // Gift fields ride the session's custom_fields (the gift payment
+  // link collects recipient_email / recipient_language /
+  // gift_message); metadata is a fallback spelling. A gift is the
+  // gift link itself, or any paid $5 session carrying a recipient
+  // (only the gift checkout collects one — this keeps gifts working
+  // before STRIPE_GIFT_PAYMENT_LINK_ID is filled in). Gift fields
+  // on other tiers are ignored.
+  var gift = extractGiftFields_(stripeCustomFieldsMap_(s));
+  if (!gift.hasRecipientField && s.metadata) {
+    var metaGift = extractGiftFields_(s.metadata);
+    if (metaGift.hasRecipientField || metaGift.flagged) gift = metaGift;
+  }
+  var isGift = linkIdx === GIFT_TIER_INDEX ||
+    (amountCents === GIFT_AMOUNT_CENTS &&
+      (gift.hasRecipientField || gift.flagged));
+  if (isGift && !gift.recipientEmail) {
+    // Gift checkout, but no usable recipient: issue nothing rather
+    // than binding the code to the buyer.
+    logVerify_('', '', '', 'session-gift-recipient:stripe');
+    return { ok: false, error: 'the gift recipient email could not be read' };
+  }
   // Language edition, when the session itself says: an explicit
   // metadata.edition wins; the session's display locale is next.
-  var lang = '';
+  // For a gift, the recipient's chosen language wins over both.
+  var lang = isGift ? (gift.lang || 'en') : '';
   // Add-on tier ($3): the payment link proves a translated edition
   // was bought; WHICH language is the buyer's pick, claimed from our
   // own /<lang>/add stub via the thank-you page (honor-system at this
@@ -469,8 +612,12 @@ function verifyStripeSession_(sessionId, claimedEdition) {
     buyerEmail: String(details.email || s.customer_email || ''),
     paymentRef: sessionId,
     amountCents: amountCents,
-    source: 'paid-stripe',
+    source: isGift ? 'paid-gift-stripe' : 'paid-stripe',
     lang: lang,
+    isGift: isGift,
+    recipientEmail: gift.recipientEmail,
+    recipientName: gift.recipientName,
+    giftMessage: gift.message,
     rail: 'stripe'
   });
 }
@@ -513,10 +660,12 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
   }
   // The amount comes from the purchased price, not from anything
   // the caller sent: a known book price id must be among the items.
-  var amount = 0;
+  var amount = 0, priceIdx = -1;
   (t.items || []).forEach(function (item) {
-    var idx = PADDLE_PRICE_IDS.indexOf(item && item.price && item.price.id);
-    if (idx !== -1) amount = BOOK_AMOUNTS_CENTS[idx];
+    var priceId = item && item.price && item.price.id;
+    if (!priceId) return; // never match the blank gift placeholder
+    var idx = PADDLE_PRICE_IDS.indexOf(priceId);
+    if (idx !== -1) { amount = BOOK_AMOUNTS_CENTS[idx]; priceIdx = idx; }
   });
   if (!amount) {
     logVerify_('', '', '', 'session-price:paddle');
@@ -566,8 +715,23 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
         : 'include-http-' + includeStatus + ':cust-http-' + custStatus));
     return { ok: false, error: 'the buyer email could not be read from Paddle' };
   }
-  var lang = '';
-  if (t.custom_data && t.custom_data.edition) {
+  // Gift fields come from the transaction's custom_data as re-read
+  // from Paddle's API (never from the webhook body): canonical
+  // { gift: true, gift_recipient_email, gift_language,
+  // gift_message }. A gift is the gift price itself, or any paid
+  // $5 transaction carrying a recipient (keeps gifts working before
+  // PADDLE_GIFT_PRICE_ID is filled in). Gift fields on other tiers
+  // are ignored, so a $3 add-on cannot redirect into a full gift.
+  var gift = extractGiftFields_(t.custom_data || {});
+  var isGift = priceIdx === GIFT_TIER_INDEX ||
+    (amount === GIFT_AMOUNT_CENTS &&
+      (gift.hasRecipientField || gift.flagged));
+  if (isGift && !gift.recipientEmail) {
+    logVerify_('', '', '', 'session-gift-recipient:paddle');
+    return { ok: false, error: 'the gift recipient email could not be read' };
+  }
+  var lang = isGift ? (gift.lang || 'en') : '';
+  if (!lang && t.custom_data && t.custom_data.edition) {
     lang = normalizeEdition_(t.custom_data.edition);
   }
   if (!lang && claimedEdition) lang = normalizeEdition_(claimedEdition);
@@ -576,8 +740,12 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
     buyerEmail: email,
     paymentRef: txnId,
     amountCents: amount,
-    source: 'paid-paddle',
+    source: isGift ? 'paid-gift-paddle' : 'paid-paddle',
     lang: lang,
+    isGift: isGift,
+    recipientEmail: gift.recipientEmail,
+    recipientName: gift.recipientName,
+    giftMessage: gift.message,
     rail: 'paddle'
   });
 }
@@ -596,11 +764,36 @@ function finishVerifiedPurchase_(p) {
     paymentRef: p.paymentRef,
     amountCents: p.amountCents,
     source: p.source,
-    lang: p.lang || ''
+    lang: p.lang || '',
+    isGift: !!p.isGift,
+    recipientEmail: p.recipientEmail || '',
+    recipientName: p.recipientName || '',
+    giftMessage: p.giftMessage || ''
   });
   if (!issued.ok) {
     logVerify_('', p.buyerName, p.buyerEmail, 'session-issue-failed:' + p.rail);
     return { ok: false, error: issued.error || 'issuance failed' };
+  }
+  if (p.isGift) {
+    // Gift thanks response: confirm the gift, hand over NOTHING —
+    // no files, no code, no redeem URL — so the buyer cannot
+    // download or redeem their own gift. The code went to the
+    // recipient by email, bound to the recipient. A repeat visit
+    // (duplicate issuance) returns this same shape and sends no
+    // second email. recipientEmail echoes the address the buyer
+    // themselves entered, so the thanks page can show where the
+    // gift went; editions/files are present-but-empty so existing
+    // thanks code sees a well-formed no-files answer.
+    logVerify_(issued.code, p.buyerName, p.buyerEmail,
+      'session-gift:' + p.rail + (issued.duplicate ? ':duplicate' : ''));
+    return {
+      ok: true, gift: true,
+      held: issued.status === 'held',
+      email: p.buyerEmail,
+      recipientEmail: issued.recipientEmail || p.recipientEmail || '',
+      lang: issued.lang || p.lang || 'en',
+      editions: [], files: {}
+    };
   }
   if (issued.status === 'held') {
     logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-held:' + p.rail);
@@ -650,7 +843,20 @@ function editionsFor_(code) {
 function normalizeEdition_(value) {
   var ed = String(value || '').trim().toLowerCase();
   if (ed === 'jp') ed = 'ja';
-  return ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi', 'en'].indexOf(ed) !== -1 ? ed : ''; // ko/hi added Dec 22, 2026 — the door previously could not name them
+  if (['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi', 'en'].indexOf(ed) !== -1) return ed; // ko/hi added Dec 22, 2026 — the door previously could not name them
+  // Gift language pickers may carry full or native names instead of
+  // codes ("Japanese", "日本語", "ja — Japanese"): accept those too.
+  var names = {
+    english: 'en', japanese: 'ja', spanish: 'es', portuguese: 'pt',
+    czech: 'cs', french: 'fr', german: 'de', korean: 'ko', hindi: 'hi',
+    '日本語': 'ja', 'español': 'es', 'português': 'pt', 'čeština': 'cs',
+    'français': 'fr', deutsch: 'de', '한국어': 'ko', 'हिन्दी': 'hi', 'हिंदी': 'hi'
+  };
+  if (names[ed]) return names[ed];
+  var prefix = ed.split(/[^a-z]+/)[0];
+  if (prefix === 'jp') prefix = 'ja';
+  return ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi', 'en'].indexOf(prefix) !== -1 &&
+    ed.length > prefix.length ? prefix : '';
 }
 
 // One edition's file as a response payload, the redemption
@@ -695,7 +901,11 @@ function findRowByPaymentRef_(codesSheet, paymentRef) {
     if (String(rows[i][9] || '').trim() === paymentRef) { // col J
       return {
         code: String(rows[i][0]),
-        status: String(rows[i][4] || '').trim().toLowerCase()
+        status: String(rows[i][4] || '').trim().toLowerCase(),
+        name: String(rows[i][1] || ''),
+        email: String(rows[i][2] || ''), // bound email (recipient for a gift)
+        edition: String(rows[i][6] || ''),
+        gift: String(rows[i][8] || '').indexOf('gift') !== -1 // col I source
       };
     }
   }
@@ -713,11 +923,90 @@ function markCodeEmailSent_(codesSheet, code) {
 }
 
 function ensurePaidColumns_(codesSheet) {
-  var headers = ['source', 'payment_ref', 'hold_until', 'code_email_sent_at'];
+  var headers = ['source', 'payment_ref', 'hold_until', 'code_email_sent_at',
+    'gift_buyer_email', 'gift_message'];
   for (var c = 0; c < headers.length; c++) {
-    var cell = codesSheet.getRange(1, 9 + c); // columns I–L
+    var cell = codesSheet.getRange(1, 9 + c); // columns I–N
     if (!String(cell.getValue() || '').trim()) cell.setValue(headers[c]);
   }
+}
+
+
+// ---- Gift field extraction (Dec 23, 2026) ----
+
+// Plain-text hygiene for values that land in an email body or a
+// sheet cell: collapse control characters, cap the length.
+function cleanText_(value, maxLen) {
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+    .trim().slice(0, maxLen || 200);
+}
+
+// A usable recipient address, or ''. Deliberately strict-ish: one
+// @, no spaces or angle brackets — this becomes a MailApp
+// recipient and the address the code is bound to.
+function cleanEmail_(value) {
+  var email = String(value == null ? '' : value).trim().toLowerCase();
+  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) && email.length <= 200
+    ? email : '';
+}
+
+// Stripe Checkout Sessions carry custom_fields as
+// [{ key, label: { custom }, type, text: { value },
+//    dropdown: { value }, numeric: { value } }, ...].
+// Flatten to a plain { key: value } map (label as fallback key).
+function stripeCustomFieldsMap_(session) {
+  var map = {};
+  ((session && session.custom_fields) || []).forEach(function (f) {
+    if (!f) return;
+    var value = '';
+    if (f.text && f.text.value != null) value = f.text.value;
+    else if (f.dropdown && f.dropdown.value != null) value = f.dropdown.value;
+    else if (f.numeric && f.numeric.value != null) value = f.numeric.value;
+    else if (f.value != null) value = f.value;
+    var key = String(f.key || (f.label && f.label.custom) || '')
+      .trim().toLowerCase().replace(/[\s-]+/g, '_');
+    if (key) map[key] = value;
+  });
+  return map;
+}
+
+// One gift-field reader for every rail: Stripe custom_fields (via
+// the map above), Paddle custom_data, and the manual issue action.
+// Canonical keys: recipient_email / recipient_language /
+// gift_message (Stripe) and gift_recipient_email / gift_language /
+// gift_message (Paddle); common variants accepted so a checkout
+// configured with a slightly different spelling still fulfills.
+// A nested { gift: { ... } } object is read too.
+function extractGiftFields_(obj) {
+  var src = obj || {};
+  var nested = (src.gift && typeof src.gift === 'object') ? src.gift : {};
+  var pick = function (keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = src[keys[i]];
+      if (v == null || v === '') v = nested[keys[i]];
+      if (v != null && String(v).trim() !== '') return String(v);
+    }
+    return '';
+  };
+  var rawRecipient = pick([
+    'recipient_email', 'gift_recipient_email', 'gift_email']);
+  return {
+    // Presence, valid or not: a gift checkout whose recipient was
+    // mistyped must error, never silently bind the code to the
+    // buyer as a waitlist self-purchase.
+    hasRecipientField: !!rawRecipient,
+    flagged: src.gift === true || src.is_gift === true ||
+      String(src.gift || src.is_gift || '').toLowerCase() === 'true',
+    recipientEmail: cleanEmail_(rawRecipient),
+    recipientName: cleanText_(pick([
+      'recipient_name', 'gift_recipient_name']), 200),
+    lang: normalizeEdition_(pick([
+      'recipient_language', 'gift_language', 'gift_recipient_language',
+      'language', 'recipient_edition', 'edition'])),
+    message: cleanText_(pick([
+      'gift_message', 'message', 'gift_note', 'note']), 1000)
+  };
 }
 
 function generateCode_() {
@@ -847,6 +1136,96 @@ function sendBuyerCode_(name, email, code, lang) {
     t.three + '\n\n' +
     t.start +
     addonOfferText_(lang) + '\n\n' +
+    t.sign
+  );
+}
+
+
+// Gift email, localized (Dec 23, 2026): goes to the RECIPIENT in
+// the recipient's language; the code inside is bound to the
+// recipient's address. Reuses BUYER_EMAIL_'s steps/start/sign for
+// that language; the "three" line is gift-specific because the
+// recipient did not check out — the address to enter is this one.
+// No $3 add-on offer: the recipient did not buy anything.
+var GIFT_EMAIL_ = {
+  en: { subject: 'A gift for you: Muse It! — download code inside',
+    sent: '{buyer} sent you Muse It! as a gift.',
+    sentAnon: 'Someone sent you Muse It! as a gift.',
+    messageLabel: 'Their message:',
+    codeIntro: 'Your one-time download code is:',
+    three: 'The link works up to three times, for you — put the book on more than one device. Enter this email address when asked — the code is tied to it. If anything goes wrong, just reply to this email and we will sort it out with a fresh code.' },
+  ja: { subject: 'あなたへの贈り物：Muse It! — ダウンロードコードはこちら',
+    sent: '{buyer}さんから、Muse It! が贈り物として届きました。',
+    sentAnon: 'Muse It! が贈り物として届きました。',
+    messageLabel: 'メッセージ：',
+    codeIntro: 'ワンタイムのダウンロードコードはこちらです。',
+    three: 'リンクは最大3回まで使えるので、複数の端末に本を入れることができます。聞かれたら、このメールアドレスを入力してください。コードはこのアドレスに紐づいています。何か問題があれば、このメールに返信してください。新しいコードで対応します。' },
+  ko: { subject: '선물이 도착했어요: Muse It! — 다운로드 코드가 들어 있어요',
+    sent: '{buyer}님이 Muse It!를 선물로 보냈어요.',
+    sentAnon: '누군가 Muse It!를 선물로 보냈어요.',
+    messageLabel: '메시지:',
+    codeIntro: '일회용 다운로드 코드는 다음과 같아요.',
+    three: '링크는 최대 세 번까지 쓸 수 있어서 여러 기기에 책을 넣을 수 있어요. 물어보면 이 이메일 주소를 입력하세요. 코드는 이 주소에 묶여 있어요. 문제가 생기면 이 이메일에 답장해 주세요. 새 코드로 해결해 드릴게요.' },
+  es: { subject: 'Un regalo para ti: Muse It! — código de descarga dentro',
+    sent: '{buyer} te envió Muse It! como regalo.',
+    sentAnon: 'Alguien te envió Muse It! como regalo.',
+    messageLabel: 'Su mensaje:',
+    codeIntro: 'Tu código de descarga de un solo uso es:',
+    three: 'El enlace funciona hasta tres veces, para ti: pon el libro en más de un dispositivo. Ingresa esta dirección de correo cuando te la pidan; el código está vinculado a ella. Si algo sale mal, responde a este correo y lo resolvemos con un código nuevo.' },
+  pt: { subject: 'Um presente para você: Muse It! — código de download dentro',
+    sent: '{buyer} enviou Muse It! de presente para você.',
+    sentAnon: 'Alguém enviou Muse It! de presente para você.',
+    messageLabel: 'A mensagem:',
+    codeIntro: 'Seu código de download de uso único é:',
+    three: 'O link funciona até três vezes, para você — coloque o livro em mais de um aparelho. Digite este e-mail quando pedirem; o código está vinculado a ele. Se algo der errado, responda a este e-mail e resolvemos com um código novo.' },
+  cs: { subject: 'Dárek pro tebe: Muse It! — stahovací kód uvnitř',
+    sent: '{buyer} ti posílá Muse It! jako dárek.',
+    sentAnon: 'Někdo ti posílá Muse It! jako dárek.',
+    messageLabel: 'Vzkaz:',
+    codeIntro: 'Tvůj jednorázový stahovací kód je:',
+    three: 'Odkaz funguje až třikrát, pro tebe — dej si knihu do více zařízení. Až se tě zeptají, zadej tento e-mail; kód je na něj vázaný. Kdyby cokoli nefungovalo, odpověz na tento e-mail a vyřešíme to novým kódem.' },
+  de: { subject: 'Ein Geschenk für dich: Muse It! — Download-Code enthalten',
+    sent: '{buyer} hat dir Muse It! geschenkt.',
+    sentAnon: 'Jemand hat dir Muse It! geschenkt.',
+    messageLabel: 'Die Nachricht dazu:',
+    codeIntro: 'Dein einmaliger Download-Code lautet:',
+    three: 'Der Link funktioniert bis zu dreimal, für dich — leg das Buch auf mehr als ein Gerät. Gib diese E-Mail-Adresse ein, wenn du gefragt wirst; der Code ist an sie gebunden. Wenn etwas schiefgeht, antworte einfach auf diese E-Mail, und wir klären es mit einem neuen Code.' },
+  fr: { subject: 'Un cadeau pour vous : Muse It! — code de téléchargement ci-joint',
+    sent: '{buyer} vous a offert Muse It!',
+    sentAnon: 'Quelqu’un vous a offert Muse It!',
+    messageLabel: 'Son message :',
+    codeIntro: 'Votre code de téléchargement à usage unique est :',
+    three: 'Le lien fonctionne jusqu’à trois fois, pour vous — mettez le livre sur plusieurs appareils. Saisissez cette adresse e-mail quand on vous la demande ; le code y est lié. Si quelque chose ne va pas, répondez simplement à cet e-mail et nous réglerons cela avec un nouveau code.' },
+  hi: { subject: 'आपके लिए एक उपहार: Muse It! — डाउनलोड कोड अंदर है',
+    sent: '{buyer} ने आपको Muse It! उपहार में भेजा है।',
+    sentAnon: 'किसी ने आपको Muse It! उपहार में भेजा है।',
+    messageLabel: 'उनका संदेश:',
+    codeIntro: 'आपका एक बार इस्तेमाल होने वाला डाउनलोड कोड है:',
+    three: 'लिंक आपके लिए तीन बार तक काम करता है — किताब एक से ज़्यादा डिवाइस पर रखिए। पूछा जाए तो यही ईमेल पता डालिए; कोड इसी से जुड़ा है। कुछ गड़बड़ हो तो इस ईमेल का जवाब दीजिए, हम नए कोड से ठीक कर देंगे।' }
+};
+
+function sendGiftCode_(buyerName, recipientEmail, recipientName, code, lang, message) {
+  var t = buyerEmailText_(lang);
+  var g = GIFT_EMAIL_[normalizeEdition_(lang)] || GIFT_EMAIL_.en;
+  var greeting = recipientName
+    ? t.hi.replace('{name}', recipientName.split(' ')[0]) : t.hello;
+  var buyer = cleanText_(buyerName, 200).split(' ')[0];
+  var sentLine = buyer ? g.sent.replace('{buyer}', buyer) : g.sentAnon;
+  var messageBlock = message
+    ? '\n\n' + g.messageLabel + '\n' + message : '';
+  MailApp.sendEmail(
+    recipientEmail,
+    g.subject,
+    greeting + '\n\n' +
+    sentLine + messageBlock + '\n\n' +
+    g.codeIntro + '\n\n' +
+    code + '\n\n' +
+    t.use + '\n' + REDEEM_URL + '?code=' + encodeURIComponent(code) +
+      '&email=' + encodeURIComponent(recipientEmail) +
+      (lang ? '&lang=' + encodeURIComponent(lang) : '') + '\n\n' +
+    t.steps + '\n\n' +
+    g.three + '\n\n' +
+    t.start + '\n\n' +
     t.sign
   );
 }

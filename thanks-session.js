@@ -84,6 +84,7 @@
     .then(function (res) { return res.json(); })
     .then(function (out) {
       if (!out || !out.ok) { fail(); return; }
+      if (out.gift) { note.textContent = 'Sent. ' + (out.recipientEmail || 'Your recipient') + ' has Muse It! in their inbox, with your message.'; var dl=document.getElementById('downloads'); if(dl){var kids=dl.children; for(var i=kids.length-1;i>=0;i--){if(kids[i].id!=='session-downloads')kids[i].style.display='none';}} return; }
       if (out.held) {
         // Legacy branch: codes are no longer held (Karel, Dec 20,
         // 2026 — downloads are available right at purchase). A code

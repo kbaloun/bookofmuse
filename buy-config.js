@@ -16,6 +16,9 @@ window.BOM_BUY = {
      $3, one add-on per purchase in v1.0 (multi-item cart is Edition 1.1
      topic 26). PENDING: the live add-on payment link goes here the moment
      it is created; the /<lang>/add stubs are staged, not yet pushed. */
+  /* $5 gift (Dec 23, 2026): its own payment link, distinct from the
+     $5 waitlist link — recipient fields are collected at checkout. */
+  STRIPE_GIFT_5: 'https://buy.stripe.com/dRmdR87XXf6L6AOaBzaEE04',
   STRIPE_ADDON_3: 'https://buy.stripe.com/28E8wO2DD2jZ5wK7pnaEE03',
   /* Session door (Dec 20, 2026): the paid-fulfillment receiver's /exec
      URL. A buyer landing on thanks.html with ?cs= (Stripe) or ?txn=
