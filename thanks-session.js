@@ -142,6 +142,24 @@
     .then(function (res) { return res.json(); })
     .then(function (out) {
       if (!out || !out.ok) { fail(); return; }
+
+      /* Meta Pixel Purchase (Dec 24, 2026): fires ONLY on a verified
+       * receiver response (out.ok), never on a bare thanks visit.
+       * Once per payment proof: localStorage guard + eventID=proof
+       * for Meta-side dedupe. Value is the USD list price ($8 book,
+       * $5 gift) — the receiver response carries no amount/currency
+       * yet; add amount+currency to verifySession in the next
+       * essential receiver deploy for exact local-currency value. */
+      try {
+        var _pk = 'bom-purchase-' + rail + '-' + proof;
+        if (window.fbq && !localStorage.getItem(_pk)) {
+          fbq('track', 'Purchase',
+            { content_name: 'Muse It!', content_type: 'product',
+              value: out.gift ? 5 : 8, currency: 'USD' },
+            { eventID: proof });
+          localStorage.setItem(_pk, '1');
+        }
+      } catch (e) {}
       if (out.gift) {
         // Gift confirmation (Karel, Dec 23, 2026): bright banner high
         // on the page, above the steps/code, in the buyer's language.
