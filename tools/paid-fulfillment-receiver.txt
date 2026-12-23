@@ -177,7 +177,7 @@ var PADDLE_API_BASE = 'https://api.paddle.com';
 // Blank is safe: no transaction item matches '', and a paid $5
 // transaction whose custom_data carries a gift recipient is still
 // read as a gift.
-var PADDLE_GIFT_PRICE_ID = ''; // <-- fill in: pri_... for the $5 gift price
+var PADDLE_GIFT_PRICE_ID = 'pri_01mag9qtnfjff92dw8p11djqwa'; // $5 gift price
 var PADDLE_PRICE_IDS = [
   'pri_01ma0y5f6nw4tvr1jvjgx711zj', // $8 public
   'pri_01ma0y678s1m1fkkhs4ce6ad5x', // $5 waitlist
