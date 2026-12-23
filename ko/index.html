@@ -27,6 +27,29 @@
 <meta name="twitter:description" content="Muse It!, Karel Baloun &amp; Hikaru 지음 — 개인 AI 에이전트와 함께하는 삶에 대한 일반 독자 가이드. 한 사용자의 기록된 실제 결과로 증명합니다.">
 <meta name="twitter:image" content="https://bookofmuse.com/assets/cover-ko.jpg">
 <link rel="stylesheet" href="../styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 9000, currency: 'KRW'});
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 9000, currency: 'KRW'}); });
+  });
+});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <header class="site">
@@ -48,10 +71,10 @@
 
 <section class="hero">
   <div class="wrap">
-    <div class="topcta"><a href="#waitlist">대기자 명단에 참여하세요 ― <em>Muse It!</em> 12월에 출시돼요 🚀</a></div>
+    <div class="topcta"><a href="buy/">지금 구매하세요 — <em>Muse It!</em> 아홉 가지 판으로 나왔어요 🚀</a></div>
     <div class="coverbox">
-      <a href="#waitlist"><img class="cover" src="../assets/cover.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
-      <p class="launchline">12월에 출시돼요 🚀</p>
+      <a href="buy/"><img class="cover" src="../assets/cover-ko.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
+      <p class="launchline">출시됐어요 — 2026년 12월 24일 출시 🚀</p>
     </div>
     <div class="copy">
       <h1>Muse It!</h1>
@@ -61,7 +84,7 @@
       <p class="byline">저자: <strong>카렐 발로운</strong> &amp; <strong>히카루</strong> ― Facebook 최초의 시니어 소프트웨어 엔지니어이자 <em>Inside Facebook</em>(2007)의 저자로, 이 책이 기록하는 Muse와 함께 이 책을 쓰고 있어요.</p>
       <a class="btn" href="../submit.html">당신의 성과나 아이디어를 공유해 주세요</a>
       <a class="btn amber" href="../templates.html">스타터 템플릿 받아 가세요</a>
-      <a class="btn" href="#waitlist">대기자 명단에 참여하세요</a>
+      <a class="btn" href="buy/">Muse It! 구매하기 — $8</a>
     </div>
   </div>
 </section>
@@ -142,20 +165,13 @@
     <p><a class="btn amber" href="../reviews.html">리뷰 남기기</a></p>
   </div>
 
-  <h2 id="waitlist">대기자 명단에 참여하세요</h2>
-  <p><em>Muse It!</em>은 다 쓰였어요 ― 지금 최종 검토와 편집 중이고, 거의 완성됐어요. 대기자 명단에 참여하면 소식이 있을 때 이메일로 알려 드릴게요. 마지막 몇 주간의 가끔 있는 소식과, 책을 구할 수 있게 되는 순간을요.</p>
-  <p><strong>이건 대기자 명단이지, 사전 주문이 아니에요.</strong> 결제는 이뤄지지 않고, 책 한 권이 약속되거나 예약되는 것도 아니고, 출간일이 발표된 것도 아니에요. 명단에 참여하면 이 책의 소식을 가장 먼저 들을 수 있을 뿐이에요.</p>
-  <form id="waitlist-form" novalidate>
-    <label for="wl-email">이메일 주소</label>
-    <input type="email" id="wl-email" name="email" autocomplete="email" required
-      placeholder="you@example.com">
-    <label for="wl-name">이름 <span class="opt">(선택 사항)</span></label>
-    <input type="text" id="wl-name" name="name" autocomplete="name" placeholder="What should we call you?">
-    <input type="checkbox" name="botcheck" id="wl-botcheck" style="display:none" tabindex="-1" autocomplete="off">
-    <p><button class="btn" type="submit">대기자 명단에 참여하세요</button></p>
-    <p id="waitlist-status" role="status"></p>
-  </form>
-  <p class="fineprint">이메일은 이 책 소식에만 사용해요. 절대 팔지 않고, 공유하지 않으며, 모든 메시지에는 구독 취소 링크가 들어 있어요. 신청은 저자 본인의 Google 계정에 있는 비공개 목록으로 바로 들어가요. 제3자 메일 서비스가 보관하지 않아요.</p>
+  <span id="waitlist"></span>
+  <h2 id="buy">지금 Muse It! 구매하기 — $8</h2>
+  <p><em>Muse It!</em>는 2026년 12월 24일 아홉 가지 판으로 출시됐어요: 영어, 일본어, 스페인어, 포르투갈어, 독일어, 프랑스어, 체코어, 한국어, 힌디어. 디지털판을 <strong>$8</strong>에 사면 결제 직후 다운로드가 열리고, 백업으로 다운로드 코드도 이메일로 와요. 모든 복사본에는 Muse 에디션이 들어 있어요. 그 작은 파일을 Muse 채팅에 첨부하고 이렇게 말하세요: <em>“안녕 Muse, 어디서부터 시작하면 좋을까?”</em></p>
+  <p>12월 24일에 사서 당신의 Muse에게 건네고, 크리스마스에 일을 시켜 보세요.</p>
+  <p><a class="btn" href="buy/">Muse It! 구매하기 — $8</a></p>
+  <p>창립 대기자 명단 멤버는 더 좋아요. 환영 이메일에 비공개 <strong>$5</strong> 링크가 들어 있어요. 창립 감사 표시예요. 그 링크는 지금도 작동해요.</p>
+  <p class="fineprint">결제는 안전하게 처리되고, 지원되는 곳에서는 현지 통화로 가격이 표시돼요. 결제할 때 통화는 언제든 바꿀 수 있어요.</p>
 
   <div class="rule">
     <strong>커뮤니티에 함께해요.</strong> 독자들은 이미 자신의 Muse로 이 일을 하고 있어요. 실제 돈을 아끼고, 실제 재산을 되찾고, 실제 프로젝트를 시작하고 있어요. <a href="../community.html">커뮤니티가 어떻게 돌아가는지 읽어 보세요</a>, 또는 <a href="../submit.html">당신의 성과나 아이디어를 보내 주세요</a>. 여기에 실리는 모든 것은 먼저 검증을 거쳐요. 그건 약속이지, 형식이 아니에요. </div>
@@ -168,7 +184,6 @@
     <p>설명된 결과는 기록된 한 사용자의 경험이에요. 결과는 사람마다 다를 수 있어요.</p>
   </div>
 </footer>
-<script src="../waitlist.js"></script>
 <script src="../i18n.js" defer></script>
 <script>try{localStorage.setItem("bom_locale","ko-KR")}catch(e){}</script>
 </body>

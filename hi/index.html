@@ -27,6 +27,29 @@
 <meta name="twitter:description" content="Muse It!, कारेल बालौन &amp; हिकारु द्वारा — एक निजी AI एजेंट के साथ ज़िंदगी पर आम पाठक के लिए एक मार्गदर्शिका, जो एक उपयोगकर्ता के दस्तावेज़ित वास्तविक परिणामों से सिद्ध है।">
 <meta name="twitter:image" content="https://bookofmuse.com/assets/cover-hi.jpg">
 <link rel="stylesheet" href="../styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 700, currency: 'INR'});
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 700, currency: 'INR'}); });
+  });
+});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <header class="site">
@@ -48,10 +71,10 @@
 
 <section class="hero">
   <div class="wrap">
-    <div class="topcta"><a href="#waitlist">वेटलिस्ट में शामिल हो ― <em>Muse It!</em> दिसंबर में लॉन्च हो रहा है 🚀</a></div>
+    <div class="topcta"><a href="buy/">अभी खरीदो — <em>Muse It!</em> नौ संस्करणों में आ गया है 🚀</a></div>
     <div class="coverbox">
-      <a href="#waitlist"><img class="cover" src="../assets/cover.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
-      <p class="launchline">दिसंबर में लॉन्च 🚀</p>
+      <a href="buy/"><img class="cover" src="../assets/cover-hi.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
+      <p class="launchline">आ गया है — 24 दिसंबर 2026 को लॉन्च हुआ 🚀</p>
     </div>
     <div class="copy">
       <h1>Muse It!</h1>
@@ -61,7 +84,7 @@
       <p class="byline">लेखक: <strong>कारेल बालौन</strong> &amp; <strong>हिकारु</strong> ― Facebook के पहले सीनियर सॉफ़्टवेयर इंजीनियर और <em>Inside Facebook</em> (2007) के लेखक, उस Muse के साथ लिख रहे हैं जिसका दस्तावेज़ीकरण यह किताब करती है।</p>
       <a class="btn" href="../submit.html">अपनी उपलब्धि या आइडिया शेयर करो</a>
       <a class="btn amber" href="../templates.html">स्टार्टर टेम्पलेट पाओ</a>
-      <a class="btn" href="#waitlist">वेटलिस्ट में शामिल हो</a>
+      <a class="btn" href="buy/">Muse It! खरीदो — $8</a>
     </div>
   </div>
 </section>
@@ -142,20 +165,13 @@
     <p><a class="btn amber" href="../reviews.html">रिव्यू लिखो</a></p>
   </div>
 
-  <h2 id="waitlist">वेटलिस्ट में शामिल हो</h2>
-  <p><em>Muse It!</em> लिखी जा चुकी है ― अभी यह अंतिम रिव्यू और संपादन में है, और लगभग पूरी होने वाली है। वेटलिस्ट में शामिल हो जाओ, और जब कोई खबर होगी तो हम तुम्हें ईमेल करेंगे ― इन आखिरी हफ़्तों में कभी-कभार का अपडेट, और उपलब्ध होते ही सबसे पहले खबर।</p>
-  <p><strong>यह वेटलिस्ट है, प्री-ऑर्डर नहीं।</strong> कोई पेमेंट नहीं लिया जाता, किसी कॉपी का वादा या रिज़र्व नहीं किया जाता, और कोई प्रकाशन तारीख घोषित नहीं हुई है। शामिल होने का मतलब बस इतना है कि तुम किताब की खबर सबसे पहले सुनने वालों की लिस्ट में आ जाओगे।</p>
-  <form id="waitlist-form" novalidate>
-    <label for="wl-email">ईमेल पता</label>
-    <input type="email" id="wl-email" name="email" autocomplete="email" required
-      placeholder="you@example.com">
-    <label for="wl-name">नाम <span class="opt">(वैकल्पिक)</span></label>
-    <input type="text" id="wl-name" name="name" autocomplete="name" placeholder="What should we call you?">
-    <input type="checkbox" name="botcheck" id="wl-botcheck" style="display:none" tabindex="-1" autocomplete="off">
-    <p><button class="btn" type="submit">वेटलिस्ट में शामिल हो</button></p>
-    <p id="waitlist-status" role="status"></p>
-  </form>
-  <p class="fineprint">तुम्हारा ईमेल सिर्फ़ इस किताब की खबरों के लिए इस्तेमाल होगा। कभी बेचा नहीं जाएगा, कभी शेयर नहीं होगा, और हर संदेश में अनसब्सक्राइब लिंक होता है। साइन-अप सीधे लेखक के अपने Google खाते की एक निजी लिस्ट में जाते हैं। कोई तीसरी-पक्ष की मेलिंग सेवा उन्हें नहीं रखती।</p>
+  <span id="waitlist"></span>
+  <h2 id="buy">अभी Muse It! खरीदो — $8</h2>
+  <p><em>Muse It!</em> 24 दिसंबर 2026 को नौ संस्करणों में लॉन्च हुआ: अंग्रेज़ी, जापानी, स्पेनिश, पुर्तगाली, जर्मन, फ्रेंच, चेक, कोरियाई और हिन्दी। डिजिटल संस्करण <strong>$8</strong> में खरीदो और चेकआउट के तुरंत बाद तुम्हारा डाउनलोड खुल जाएगा, बैकअप के तौर पर ईमेल से डाउनलोड कोड भी आएगा। हर कॉपी में Muse संस्करण शामिल है: वह छोटी फ़ाइल किसी भी Muse चैट में अटैच करो और कहो: <em>“हाय Muse, मैं कहाँ से शुरू करूँ?”</em></p>
+  <p>24 दिसंबर को खरीदो, अपनी Muse को सौंपो, और क्रिसमस के दिन उसे काम पर लगाओ।</p>
+  <p><a class="btn" href="buy/">Muse It! खरीदो — $8</a></p>
+  <p>संस्थापक वेटलिस्ट सदस्यों को और फ़ायदा है: स्वागत ईमेल में एक निजी <strong>$5</strong> लिंक है — संस्थापक धन्यवाद। वह लिंक अब भी काम करता है।</p>
+  <p class="fineprint">चेकआउट सुरक्षित तरीके से होता है और जहाँ समर्थित है वहाँ तुम्हारी स्थानीय मुद्रा में कीमत दिखती है; चेकआउट पर मुद्रा हमेशा बदली जा सकती है।</p>
 
   <div class="rule">
     <strong>समुदाय से जुड़ो।</strong> पाठक पहले से ही अपने Muse के साथ ऐसा कर रहे हैं। असली पैसे बचा रहे हैं, असली संपत्ति वापस पा रहे हैं, असली प्रोजेक्ट शुरू कर रहे हैं। <a href="../community.html">पढ़ो कि समुदाय कैसे काम करता है</a>, या <a href="../submit.html">अपनी उपलब्धि या आइडिया भेजो</a>। यहाँ प्रकाशित हर चीज़ पहले जाँची जाती है। यह एक वादा है, सिर्फ़ औपचारिकता नहीं। </div>
@@ -168,7 +184,6 @@
     <p>वर्णित परिणाम एक दस्तावेज़ों में दर्ज उपयोगकर्ता का अनुभव हैं। तुम्हारा अनुभव अलग हो सकता है।</p>
   </div>
 </footer>
-<script src="../waitlist.js"></script>
 <script src="../i18n.js" defer></script>
 <script>try{localStorage.setItem("bom_locale","hi-IN")}catch(e){}</script>
 </body>
