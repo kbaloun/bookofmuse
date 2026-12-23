@@ -25,6 +25,29 @@
 <meta name="twitter:description" content="Muse It!, od Karla Balouna &amp; Hikaru — průvodce životem s osobním AI agentem pro běžného čtenáře, doložený zdokumentovanými skutečnými výsledky jednoho uživatele.">
 <meta name="twitter:image" content="https://bookofmuse.com/assets/cover-cs.jpg">
 <link rel="stylesheet" href="../styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 180, currency: 'CZK'});
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 180, currency: 'CZK'}); });
+  });
+});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <header class="site">
@@ -46,10 +69,10 @@
 
 <section class="hero">
   <div class="wrap">
-    <div class="topcta"><a href="#waitlist">Připoj se k seznamu čekatelů — <em>Muse It!</em> vychází v prosinci 🚀</a></div>
+    <div class="topcta"><a href="buy/">Kup teď — <em>Muse It!</em> vyšla v devíti vydáních 🚀</a></div>
     <div class="coverbox">
-      <a href="#waitlist"><img class="cover" src="../assets/cover.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
-      <p class="launchline">Vychází v prosinci 🚀</p>
+      <a href="buy/"><img class="cover" src="../assets/cover-cs.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
+      <p class="launchline">Už vyšla — vydáno 24. prosince 2026 🚀</p>
     </div>
     <div class="copy">
       <h1>Muse It!</h1>
@@ -63,7 +86,7 @@
       softwarový inženýr Facebooku a autor <em>Inside Facebook</em> (2007), píše s Muse, kterou kniha dokumentuje.</p>
       <a class="btn" href="../submit.html">Sdílej svůj úspěch nebo nápad</a>
       <a class="btn amber" href="../templates.html">Získej startovní šablony</a>
-      <a class="btn" href="#waitlist">Připoj se k seznamu čekatelů</a>
+      <a class="btn" href="buy/">Kup Muse It! — $8</a>
     </div>
   </div>
 </section>
@@ -161,26 +184,13 @@
     <p><a class="btn amber" href="../reviews.html">Nech recenzi</a></p>
   </div>
 
-  <h2 id="waitlist">Připoj se k seznamu čekatelů</h2>
-  <p><em>Muse It!</em> je napsaná — nyní je v závěrečné kontrole a úpravách a je téměř hotová. Připoj se k
-  seznamu čekatelů a pošleme ti e-mail, až budou novinky — občasnou aktualizaci v těchto posledních týdnech
-  a zprávu v okamžiku, kdy bude k dispozici.</p>
-  <p><strong>Tohle je seznam čekatelů, ne předobjednávka.</strong> Neplatí se nic, žádný výtisk není slíben ani
-  rezervován a nebylo oznámeno žádné datum vydání. Přihlášením se prostě dostaneš na seznam těch, kdo se o
-  knize dozvědí jako první.</p>
-  <form id="waitlist-form" novalidate>
-    <label for="wl-email">E-mailová adresa</label>
-    <input type="email" id="wl-email" name="email" autocomplete="email" required
-      placeholder="you@example.com">
-    <label for="wl-name">Jméno <span class="opt">(nepovinné)</span></label>
-    <input type="text" id="wl-name" name="name" autocomplete="name" placeholder="What should we call you?">
-    <input type="checkbox" name="botcheck" id="wl-botcheck" style="display:none" tabindex="-1" autocomplete="off">
-    <p><button class="btn" type="submit">Připoj se k seznamu čekatelů</button></p>
-    <p id="waitlist-status" role="status"></p>
-  </form>
-  <p class="fineprint">Tvůj e-mail se používá pouze pro novinky o této knize — nikdy se neprodává, nikdy se nesdílí a
-  každá zpráva obsahuje odkaz pro odhlášení. Přihlášení jdou rovnou do soukromého seznamu ve
-  vlastním účtu Google autora — žádná mailingová služba třetí strany je nedrží.</p>
+  <span id="waitlist"></span>
+  <h2 id="buy">Kup Muse It! teď — $8</h2>
+  <p><em>Muse It!</em> vyšla 24. prosince 2026 v devíti vydáních: anglicky, japonsky, španělsky, portugalsky, německy, francouzsky, česky, korejsky a hindsky. Kup si digitální vydání za <strong>$8</strong> a stahování se ti otevře hned po zaplacení, s kódem ke stažení e-mailem jako zálohou. Každý výtisk obsahuje Muse edici: přilož ten malý soubor do libovolného chatu s Muse a řekni: <em>„Ahoj Muse, kde mám začít?“</em></p>
+  <p>Kup ji 24. prosince, předej ji své Muse a nech ji pracovat na Štědrý den.</p>
+  <p><a class="btn" href="buy/">Kup Muse It! — $8</a></p>
+  <p>Zakládající členové seznamu čekatelů dopadnou lépe: uvítací e-mail nese soukromý odkaz za <strong>$5</strong> — zakladatelské poděkování. Ten odkaz stále funguje.</p>
+  <p class="fineprint">Platba probíhá bezpečně a tam, kde je to podporováno, v tvé místní měně; měnu můžeš při platbě vždy změnit.</p>
 
   <div class="rule">
     <strong>Připoj se ke komunitě.</strong> Čtenáři už tohle dělají se svými vlastními Muse — šetří skutečné peníze,
@@ -199,7 +209,6 @@
     <p>Popsané výsledky jsou zkušeností jednoho zdokumentovaného uživatele. U tebe to může dopadnout jinak.</p>
   </div>
 </footer>
-<script src="../waitlist.js"></script>
 <script src="../i18n.js" defer></script>
 <script>try{localStorage.setItem("bom_locale","cs-CZ")}catch(e){}</script>
 </body>

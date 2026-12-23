@@ -44,7 +44,7 @@ document.getElementById("submit-form").addEventListener("submit", async function
   if (!SUBMIT_ENDPOINT) {
     // No backend configured: say so honestly rather than pretending it sent.
     status.textContent =
-      "Submissions open when the site launches — the review inbox isn't connected yet. " +
+      "Submissions aren't open right now — the review inbox isn't connected yet. " +
       "Please check back soon; we'd love to read this.";
     return;
   }

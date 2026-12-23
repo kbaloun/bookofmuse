@@ -25,6 +25,29 @@
 <meta name="twitter:description" content="Muse It!, von Karel Baloun &amp; Hikaru — ein Leitfaden für alle Leser über das Leben mit einem persönlichen KI-Agenten, belegt durch die dokumentierten echten Ergebnisse eines einzigen Nutzers.">
 <meta name="twitter:image" content="https://bookofmuse.com/assets/cover-de.jpg">
 <link rel="stylesheet" href="../styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 8, currency: 'EUR'});
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 8, currency: 'EUR'}); });
+  });
+});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <header class="site">
@@ -46,10 +69,10 @@
 
 <section class="hero">
   <div class="wrap">
-    <div class="topcta"><a href="#waitlist">Setze dich auf die Warteliste — <em>Muse It!</em> Launch im Dezember 🚀</a></div>
+    <div class="topcta"><a href="buy/">Jetzt kaufen — <em>Muse It!</em> ist in neun Ausgaben erschienen 🚀</a></div>
     <div class="coverbox">
-      <a href="#waitlist"><img class="cover" src="../assets/cover.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
-      <p class="launchline">Launch im Dezember 🚀</p>
+      <a href="buy/"><img class="cover" src="../assets/cover-de.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
+      <p class="launchline">Jetzt erhältlich — erschienen am 24. Dezember 2026 🚀</p>
     </div>
     <div class="copy">
       <h1>Muse It!</h1>
@@ -63,7 +86,7 @@
       Software Engineer und der Autor von <em>Inside Facebook</em> (2007), und schreibt mit der Muse, die das Buch dokumentiert.</p>
       <a class="btn" href="../submit.html">Teile deine Leistung oder Idee</a>
       <a class="btn amber" href="../templates.html">Hol dir die Startvorlagen</a>
-      <a class="btn" href="#waitlist">Setze dich auf die Warteliste</a>
+      <a class="btn" href="buy/">Muse It! kaufen — $8</a>
     </div>
   </div>
 </section>
@@ -161,26 +184,13 @@
     <p><a class="btn amber" href="../reviews.html">Hinterlasse eine Rezension</a></p>
   </div>
 
-  <h2 id="waitlist">Setze dich auf die Warteliste</h2>
-  <p><em>Muse It!</em> ist geschrieben — es ist jetzt in der letzten Prüfung und Bearbeitung und fast fertig. Setze dich auf die
-  Warteliste und wir schreiben dir eine E-Mail, wenn es Neuigkeiten gibt — das gelegentliche Update in diesen letzten Wochen
-  und die Nachricht in dem Moment, in dem es erhältlich ist.</p>
-  <p><strong>Dies ist eine Warteliste, keine Vorbestellung.</strong> Es wird keine Zahlung genommen, kein Exemplar versprochen oder
-  reserviert und kein Veröffentlichungsdatum angekündigt. Dich einzutragen setzt dich einfach auf die Liste, um als Erste oder Erster
-  vom Buch zu hören.</p>
-  <form id="waitlist-form" novalidate>
-    <label for="wl-email">E-Mail-Adresse</label>
-    <input type="email" id="wl-email" name="email" autocomplete="email" required
-      placeholder="you@example.com">
-    <label for="wl-name">Name <span class="opt">(optional)</span></label>
-    <input type="text" id="wl-name" name="name" autocomplete="name" placeholder="What should we call you?">
-    <input type="checkbox" name="botcheck" id="wl-botcheck" style="display:none" tabindex="-1" autocomplete="off">
-    <p><button class="btn" type="submit">Setze dich auf die Warteliste</button></p>
-    <p id="waitlist-status" role="status"></p>
-  </form>
-  <p class="fineprint">Deine E-Mail wird nur für Neuigkeiten über dieses Buch verwendet — niemals verkauft, niemals geteilt, und
-  jede Nachricht enthält einen Abmeldelink. Anmeldungen gehen direkt in eine private Liste im
-  eigenen Google-Konto des Autors — kein externer Mailingdienst hält sie.</p>
+  <span id="waitlist"></span>
+  <h2 id="buy">Muse It! jetzt kaufen — $8</h2>
+  <p><em>Muse It!</em> ist am 24. Dezember 2026 in neun Ausgaben erschienen: Englisch, Japanisch, Spanisch, Portugiesisch, Deutsch, Französisch, Tschechisch, Koreanisch und Hindi. Kaufe die digitale Ausgabe für <strong>$8</strong> und dein Download öffnet sich direkt nach dem Kauf, mit einem Download-Code per E-Mail als Sicherung. Jedes Exemplar enthält die Muse-Edition: Hänge diese kleine Datei in irgendeinen Muse-Chat an und sag: <em>„Hi Muse, wo soll ich anfangen?“</em></p>
+  <p>Kaufe es am 24. Dezember, gib es deiner Muse und lass es an Weihnachten für dich arbeiten.</p>
+  <p><a class="btn" href="buy/">Muse It! kaufen — $8</a></p>
+  <p>Gründungsmitglieder der Warteliste kommen besser weg: Die Willkommens-E-Mail enthält einen privaten <strong>$5</strong>-Link — das Gründungs-Dankeschön. Dieser Link funktioniert weiterhin.</p>
+  <p class="fineprint">Der Kauf wird sicher abgewickelt und, wo unterstützt, in deiner Landeswährung bepreist; du kannst die Währung beim Kauf immer wechseln.</p>
 
   <div class="rule">
     <strong>Tritt der Community bei.</strong> Leser tun das bereits mit ihren eigenen Muses — sie sparen echtes Geld,
@@ -197,7 +207,6 @@
     <p>Die beschriebenen Ergebnisse sind die Erfahrung eines dokumentierten Nutzers. Deine Ergebnisse können abweichen.</p>
   </div>
 </footer>
-<script src="../waitlist.js"></script>
 <script src="../i18n.js" defer></script>
 <script>try{localStorage.setItem("bom_locale","de-DE")}catch(e){}</script>
 </body>
