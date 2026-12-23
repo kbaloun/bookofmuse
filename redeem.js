@@ -70,6 +70,22 @@ async function postRedeem(data) {
   return res.json();
 }
 
+
+/* Instagram/Meta in-app browsers append ?fbclid= to outbound
+ * links; on a GCS signed URL that breaks the signature
+ * (Saurabh, Dec 23, 2026). Route PDF downloads through our own
+ * dl.html with the signed URL encoded, so tracking params land
+ * on dl.html (ignored) and never touch the signed URL. */
+function wrapDownloadUrl(url) {
+  try {
+    var u = new URL(url);
+    if (u.protocol !== "https:") return url;
+    var b64 = btoa(unescape(encodeURIComponent(url)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return "dl.html?t=" + b64;
+  } catch (e) { return url; }
+}
+
 function renderFiles(box, files, autoClickFirst, tag, step) {
   // Step-numbered buttons (Karel, Dec 22, 2026): readers stopped
   // after the Muse file, not realizing PDFs followed. Every file
@@ -84,9 +100,9 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
     const a = document.createElement("a");
     if (f.downloadUrl) {
       // PDF leg: direct Drive URL, tapped by the reader. No base64.
-      a.href = f.downloadUrl;
+      a.href = wrapDownloadUrl(f.downloadUrl);
       a.target = "_self";
-      a.rel = "noopener";
+      a.rel = "noreferrer noopener";
     } else {
       // Muse edition only (small text file): base64 blob as before.
       const blob = base64ToBlob(f.base64, f.mimeType);
@@ -242,6 +258,10 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     status.appendChild(errReason);
     return;
   }
+
+  // Remember for return visits (Saurabh, Dec 23, 2026: reopening
+  // the page should not mean re-entering everything).
+  try { localStorage.setItem("bom_redeem", JSON.stringify({ code: data.code, name: data.name, email: data.email })); } catch (err) {}
 
   // Muse edition first: render + auto-start it, then fetch the PDFs.
   const firstFiles = Array.isArray(out.files) && out.files.length
@@ -405,8 +425,23 @@ document.getElementById("redeem-form").addEventListener("submit", async function
 // ?email=): one tap lands the buyer on a form already filled in.
 (function () {
   var q = new URLSearchParams(location.search);
-  var c = q.get("code"), e = q.get("email");
-  var ci = document.getElementById("r-code"), ei = document.getElementById("r-email");
+  // Strip Meta/Google tracking params Instagram etc. appended, so a
+  // copied/shared redeem link stays clean (Dec 23, 2026).
+  var dirty = false;
+  ["fbclid","gclid","dclid","msclkid","igshid"].forEach(function (k) {
+    if (q.has(k)) { q.delete(k); dirty = true; }
+  });
+  if (dirty && history.replaceState) {
+    var qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("bom_redeem") || "{}"); } catch (err) {}
+  var c = q.get("code") || saved.code, e = q.get("email") || saved.email,
+      n = q.get("name") || saved.name;
+  var ci = document.getElementById("r-code"), ei = document.getElementById("r-email"),
+      ni = document.getElementById("r-name");
   if (c && ci) ci.value = c.trim().toUpperCase();
   if (e && ei) ei.value = e.trim();
+  if (n && ni) ni.value = n.trim();
 })();

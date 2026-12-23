@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Your download — Muse It!</title>
+<style>body{font-family:Georgia,serif;max-width:34rem;margin:3rem auto;padding:0 1rem;line-height:1.5}a{font-weight:700}</style>
+</head>
+<body>
+<p id="msg">Starting your download…</p>
+<p><a id="manual" href="redeem.html" rel="noreferrer noopener">Tap here if the download does not start</a></p>
+<script>
+/* Download redirect (Dec 23, 2026, Saurabh/Instagram): Meta's
+ * in-app browser appends ?fbclid=… to outbound links. On a GCS
+ * V4 signed URL that extra query parameter breaks the signature
+ * (SignatureDoesNotMatch) because the canonical query string no
+ * longer matches what was signed. So PDF buttons link HERE, with
+ * the signed URL base64url-encoded in ?t= — fbclid lands on this
+ * page's URL, where it is ignored, and the inner signed URL is
+ * restored byte-for-byte (tracking params stripped if any ever
+ * got inside) before redirecting. Host allowlist: this page must
+ * never become an open redirector. */
+(function () {
+  var ALLOWED = {
+    "storage.googleapis.com": 1,
+    "drive.google.com": 1,
+    "drive.usercontent.google.com": 1
+  };
+  var TRACKING = ["fbclid","gclid","dclid","msclkid","igshid","mc_cid","mc_eid"];
+  function fail() {
+    document.getElementById("msg").textContent =
+      "That download link is not valid anymore. Please use the link in your email, or redeem your code again — it will not use another download to fetch the PDF.";
+    var a = document.getElementById("manual");
+    a.href = "redeem.html";
+    a.textContent = "Back to the download page";
+  }
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("t") || "";
+    if (!t) { fail(); return; }
+    var b64 = t.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var url = new URL(decodeURIComponent(escape(atob(b64))));
+    if (url.protocol !== "https:" || !ALLOWED[url.hostname]) { fail(); return; }
+    TRACKING.forEach(function (p) { url.searchParams.delete(p); });
+    Array.from(url.searchParams.keys()).forEach(function (p) {
+      if (p.indexOf("utm_") === 0) url.searchParams.delete(p);
+    });
+    var a = document.getElementById("manual");
+    a.href = url.toString();
+    location.replace(url.toString());
+  } catch (e) { fail(); }
+})();
+</script>
+</body>
+</html>

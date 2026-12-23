@@ -100,6 +100,20 @@
     _elapsed.textContent = ' \u00b7 ' + Math.round((Date.now() - _t0) / 1000) + 's';
   }, 1000);
 
+
+  /* Same fbclid guard as redeem.js (Dec 23, 2026): route signed
+   * PDF URLs through dl.html so Meta tracking params appended by
+   * in-app browsers cannot break the GCS signature. */
+  function wrapDownloadUrl(url) {
+    try {
+      var u = new URL(url);
+      if (u.protocol !== 'https:') return url;
+      var b64 = btoa(unescape(encodeURIComponent(url)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'dl.html?t=' + b64;
+    } catch (e) { return url; }
+  }
+
   function fail() {
     alertWhenReady(false);
     note.textContent = FALLBACK;
@@ -213,7 +227,7 @@
         b.style.display = 'block';
         b.style.margin = '0.5em 0';
         b.textContent = (window.BuyDownloads ? BuyDownloads.stepLabel(ed, i) : 'Download — ' + (cfg.EDITIONS[ed] || ed));
-        b.addEventListener('click', function () { if (files[ed].driveUrl) { window.location.href = files[ed].driveUrl; } else { download(files[ed]); } });
+        b.addEventListener('click', function () { if (files[ed].driveUrl) { window.location.href = wrapDownloadUrl(files[ed].driveUrl); } else { download(files[ed]); } });
         box.appendChild(b);
         if (ed === 'muse') {
           var hint = document.createElement('p');
