@@ -38,3 +38,14 @@ img.hero{border:6px solid #fffdf7;transform:rotate(-1deg)}
 .price{color:#a44a28!important}
 .inside{background:#faf6ee!important;border:1px solid #ddd2bf!important;transform:rotate(.3deg)}
 .caption{color:#5f7434!important}
+/* Top menu — clear pill menu items (Karel test feedback Dec 24) */
+header.site .wrap{gap:12px 20px;padding-top:14px;padding-bottom:14px}
+header.site nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header.site nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 15px;margin:0;background:#fffdf7;color:#2e4a6b;border:2px solid #ddd2bf;border-radius:999px;text-decoration:none;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:.95rem;font-weight:600;line-height:1.15;box-shadow:0 3px 0 #ddd2bf;transition:transform .15s,background .15s,color .15s,border-color .15s}
+header.site nav a:hover{background:#a44a28;border-color:#a44a28;color:#fff8ee;transform:translateY(-2px) rotate(-.5deg)}
+header.site nav a:focus-visible{outline:3px solid #a97c24;outline-offset:2px}
+header.site nav a.active{background:#2e4a6b;border-color:#2e4a6b;color:#fff8ee;box-shadow:0 3px 0 #a97c24}
+header.site nav a.gift{background:#5f7434;border-color:#5f7434;color:#fff8ee;box-shadow:0 3px 0 #a97c24}
+header.site nav a.gift:hover{background:#a44a28;border-color:#a44a28}
+@media (max-width:640px){header.site nav{gap:7px}header.site nav a{min-height:44px;padding:9px 13px;font-size:.92rem}}
+@media (prefers-reduced-motion:reduce){header.site nav a{transition:none}header.site nav a:hover{transform:none}}
