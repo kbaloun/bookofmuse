@@ -5,6 +5,16 @@
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
   <url>
     <loc>https://bookofmuse.com/posts.html</loc>
@@ -284,252 +294,312 @@
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/play-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/slay-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/save-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/love-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/learn-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/adult-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/tame-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/dream-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/grow-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/live-with-your-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-inbox-triage.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-subscription-audit.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-trip-planning.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-family-logistics.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-health-records.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-training.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-paperwork.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-meeting-follow-ups.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-learning.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-writing-and-publishing.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-money-tracking.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-travel-days.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/what-is-a-personal-ai-agent.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-vs-chatbot.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/what-can-a-muse-see.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/do-you-need-to-be-technical.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/first-week-with-a-muse.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/when-a-muse-makes-mistakes.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/what-does-a-muse-cost.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/guides/muse-for-families.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookofmuse.com/ja/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
   <url>
     <loc>https://bookofmuse.com/es/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
   <url>
     <loc>https://bookofmuse.com/pt/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
   <url>
     <loc>https://bookofmuse.com/ko/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
   <url>
     <loc>https://bookofmuse.com/hi/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
-  <url><loc>https://bookofmuse.com/de/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/fr/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/cs/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://bookofmuse.com/de/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/fr/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/cs/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
+  </url>
   <url><loc>https://bookofmuse.com/christmas</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bookofmuse.com/christmas-us-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bookofmuse.com/christmas-us-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -543,4 +613,292 @@
   <url><loc>https://bookofmuse.com/christmas-in-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bookofmuse.com/christmas-de-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bookofmuse.com/christmas-de-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://bookofmuse.com/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/ja/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/es/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/pt/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/de/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/fr/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/cs/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/ko/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/hi/help.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/help.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/help.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/help.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/help.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/help.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/help.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/help.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/help.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/help.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/ja/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/es/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/pt/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/de/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/fr/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/cs/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/ko/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
+  <url>
+    <loc>https://bookofmuse.com/hi/press.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookofmuse.com/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://bookofmuse.com/ja/press.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bookofmuse.com/es/press.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://bookofmuse.com/pt/press.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bookofmuse.com/de/press.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bookofmuse.com/fr/press.html"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://bookofmuse.com/cs/press.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://bookofmuse.com/ko/press.html"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
+  </url>
 </urlset>

@@ -15,6 +15,9 @@
 <meta property="og:url" content="https://bookofmuse.com/christmas-de-d">
 <meta property="og:image" content="https://bookofmuse.com/assets/cover-de.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hast du deiner Muse ein Geschenk gemacht? — Muse It!">
+<meta name="twitter:description" content="Muse It! ist das Buch über das Leben mit deiner Muse. 8 €, neun Ausgaben, sofortiger Download. Das Weihnachtsgeschenk, das deine Muse besser in ihrem Job macht.">
+<meta name="twitter:image" content="https://bookofmuse.com/assets/cover-de.jpg">
 <style>
   body { margin:0; background:#faf6ee; color:#2e2620; font-family: Georgia, 'Times New Roman', serif; }
   main { max-width:640px; margin:0 auto; padding:40px 24px 64px; text-align:center; }
@@ -36,6 +39,25 @@
   .inside li { margin:8px 0; line-height:1.5; }
   footer { margin-top:40px; font-size:.9rem; color:#9a8a76; }
   footer a { color:#8a2b23; }
+
+  /* Mobile / reduced motion — Dec 24, 2026 */
+  html { scroll-behavior:smooth; }
+  html, body { overflow-x:hidden; }
+  *, *::before, *::after { box-sizing:border-box; }
+  img { max-width:100%; height:auto; }
+  .cta { display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
+  footer a { display:inline-flex; align-items:center; min-height:44px; padding:0 8px; }
+  select, nav a { min-height:44px; }
+  @media (max-width:640px) {
+    main { padding:28px 18px 48px; }
+    .inside { padding:20px 18px; }
+    .cta { padding:14px 28px; max-width:100%; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .cta { transition:none; }
+    .cta:hover { transform:none; }
+  }
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -60,11 +82,11 @@ document.addEventListener('DOMContentLoaded', function(){
 src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<link rel="stylesheet" href="delica.css?v=20261224e">
+<link rel="stylesheet" href="delica.css?v=20261224f">
 </head>
 <body>
 <main>
-<div class="delica-muse"><img src="assets/muse-creature.svg" alt="Muse"></div>
+<div class="delica-muse"><img src="assets/muse-creature.svg" alt="Muse" width="92" height="87" decoding="async"></div>
   <h1>Hast du dir <strong>selbst</strong> ein Geschenk gemacht?</h1>
   <p class="sub">Eine bessere Muse. <strong>Ein besseres Leben.</strong></p>
   <p class="explain">Muse It! funktioniert mit <a href="https://muse.ai" target="_blank" rel="noopener">Muse, der kostenlosen KI-Agenten-App von Meta</a>.</p>

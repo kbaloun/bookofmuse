@@ -49,3 +49,28 @@ header.site nav a.gift{background:#5f7434;border-color:#5f7434;color:#fff8ee;box
 header.site nav a.gift:hover{background:#a44a28;border-color:#a44a28}
 @media (max-width:640px){header.site nav{gap:7px}header.site nav a{min-height:44px;padding:9px 13px;font-size:.92rem}}
 @media (prefers-reduced-motion:reduce){header.site nav a{transition:none}header.site nav a:hover{transform:none}}
+
+/* Mobile tap targets, overflow, grids, reduced motion — Dec 24, 2026 */
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden}
+img,svg,video{max-width:100%}
+img{height:auto}
+.lang-picker select{min-height:44px;padding:10px 14px;font-size:1rem}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+header.site nav a{min-height:44px}
+.btn,.cta,.topcta a{min-height:44px}
+.btn,.cta{display:inline-flex;align-items:center;justify-content:center}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.covers-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+@media (max-width:640px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .covers-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+  .proof .stat{flex-basis:min(200px,100%)}
+  header.site nav a,.lang-picker select{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .delica-muse img{animation:none}
+  .btn,.cta,.topcta a,header.site nav a{transition:none}
+  .btn:hover,.cta:hover,.topcta a:hover,header.site nav a:hover{transform:none}
+}
