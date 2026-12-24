@@ -94,3 +94,15 @@ footer a{color:#8a3b1f}
  .rule,.notice{background:#332a21;border-color:#a97c24}
  .lang-picker select{background:#332a21;color:#f1e7d6}
 }
+
+/* Print — Dec 25 QA */
+@media print{
+ @page{margin:18mm}
+ body{background:#fff!important;background-image:none!important;color:#000!important;font-size:11pt}
+ header.site,nav,.lang-picker,.topcta,.btn,.cta,.delica-muse,footer.site,footer{display:none!important}
+ main{max-width:none!important;padding:0!important}
+ h1,h2,h3{color:#000!important;break-after:avoid}
+ .card,.proof .stat,.inside{box-shadow:none!important;transform:none!important;border:1px solid #999!important;background:#fff!important;break-inside:avoid}
+ a{color:#000!important;text-decoration:none}
+ img{max-width:60%!important}
+}

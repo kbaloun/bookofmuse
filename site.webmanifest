@@ -1,0 +1,16 @@
+{
+ "name": "Muse It! · Book of Muse",
+ "short_name": "Muse It!",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#f6f1e7",
+ "theme_color": "#f6f1e7",
+ "icons": [
+  {
+   "src": "/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}
