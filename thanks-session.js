@@ -159,16 +159,34 @@
        * receiver response (out.ok), never on a bare thanks visit.
        * Once per payment proof: localStorage guard + eventID=proof
        * for Meta-side dedupe. Value is the actual charged amount +
-       * currency from the receiver (Dec 24, 2026); USD list price
-       * ($8 book, $5 gift) is only the fallback when absent. */
+       * currency from the receiver (Dec 24, 2026); the USD list price
+       * is only the fallback when the actual amount is absent:
+       * $3 translated-edition add-on, $5 gift / waitlist, else $8.
+       * Tier detection (Dec 24, 2026) reads whatever the receiver
+       * sends — out.tier / out.addon / out.amountCents, nested
+       * metadata — then a ?tier= on this page's URL; an add-on must
+       * never fall back to the $8 book price. */
       try {
         var _pk = 'bom-purchase-' + rail + '-' + proof;
         if (window.fbq && !localStorage.getItem(_pk)) {
+          var _meta = out.metadata || out.meta || {};
+          var _tier = String(out.tier || out.priceTier || _meta.tier ||
+            params.get('tier') || '').toLowerCase();
+          var _isAddon = out.addon === true || out.isAddon === true ||
+            _meta.addon === true || _tier === 'addon-3' ||
+            _tier === 'addon' || _tier === 'add-on' ||
+            out.amountCents === 300 || _meta.amountCents === 300;
+          var _actual = (typeof out.amount === 'number' && out.amount > 0)
+            ? out.amount
+            : ((typeof out.amountCents === 'number' && out.amountCents > 0)
+              ? out.amountCents / 100 : null);
           fbq('track', 'Purchase',
             { content_name: 'Muse It!', content_type: 'product',
-              value: (typeof out.amount === 'number' && out.amount > 0)
-                ? out.amount : (out.gift ? 5 : 8),
-              currency: out.currency || 'USD' },
+              value: _actual !== null ? _actual
+                : (_isAddon ? 3
+                  : ((out.gift || _tier === 'gift-5' || _tier === 'waitlist-5')
+                    ? 5 : 8)),
+              currency: out.currency || _meta.currency || 'USD' },
             { eventID: proof });
           localStorage.setItem(_pk, '1');
         }

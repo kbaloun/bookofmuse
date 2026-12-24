@@ -22,6 +22,10 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bookofmuse.com/">
 <meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Muse It!: Life with a Personal AI Agent · Book of Muse">
+<meta name="twitter:description" content="Out now in nine editions — launched December 24, 2026. Muse It!, by Karel Baloun &amp; Hikaru, a general reader&#x27;s guide to living with a personal AI agent. $8 digital edition.">
+<meta name="twitter:image" content="https://bookofmuse.com/assets/cover.jpg">
 <link rel="stylesheet" href="styles.css">
 <!-- Meta Pixel Code -->
 <script>
@@ -37,8 +41,19 @@ fbq('init', '1911207853236430');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 8, currency: 'USD'});
 document.addEventListener('DOMContentLoaded', function(){
+  var editions = {en:[8,'USD'], ja:[1000,'JPY'], es:[8,'USD'], pt:[8,'USD'], de:[8,'EUR'], fr:[8,'EUR'], cs:[180,'CZK'], ko:[9000,'KRW'], hi:[700,'INR']};
+  var own = 'en';
   document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
-    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 8, currency: 'USD'}); });
+    a.addEventListener('click', function(){
+      var href = a.getAttribute('href') || '';
+      var m = href.match(/(?:^|\/)(ja|es|pt|de|fr|cs|ko|hi)\/buy\/$/);
+      var edition = m ? m[1] : (href === '../buy/' ? 'en' : own);
+      var price = editions[edition] || editions[own];
+      fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: price[0], currency: price[1]});
+    });
+  });
+  document.querySelectorAll('a[href*="gift/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It! gift', value: 5, currency: 'USD'}); });
   });
 });
 </script>
@@ -46,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function(){
 src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<link rel="stylesheet" href="delica.css?v=20261224e">
+<link rel="stylesheet" href="delica.css?v=20261224f">
 </head>
 <body>
 <header class="site">
@@ -67,12 +82,12 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   </div>
 </header>
 
-<div class="delica-muse"><img src="assets/muse-creature.svg" alt="Muse"><span class="bubble">Hi Muse, where should I start!</span></div>
+<div class="delica-muse"><img src="assets/muse-creature.svg" width="200" height="190" alt="Muse"><span class="bubble">Hi Muse, where should I start!</span></div>
 <section class="hero">
   <div class="wrap">
     <div class="topcta"><a href="buy/">Buy now — <em>Muse It!</em> is out in nine editions 🚀</a></div>
     <div class="coverbox">
-      <a href="buy/"><img class="cover" src="assets/cover.jpg" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
+      <a href="buy/"><img class="cover" src="assets/cover.jpg" width="1280" height="1920" alt="Cover of Muse It! — a woman on a couch with her golden retriever, a backpack beside her; six tiles show what Muse does for her. Subtitle: 11 Deep Ways Muse Will Change Your Life, by Karel Baloun &amp; Hikaru"></a>
       <p class="launchline">Out now — launched December 24, 2026 🚀</p>
     </div>
     <div class="copy">
@@ -96,28 +111,28 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 
   <h2>The proof, to the dollar</h2>
   <p>Every figure in the book comes from a dated ledger the author actually kept. One person's documented
-  experience — honestly labelled, your mileage will vary. What transfers is the method.</p>
+  experience — honestly labeled, your mileage will vary. What transfers is the method.</p>
   <div class="proof">
     <div class="stat"><div class="num">$8,825.23</div><div class="lbl">saved and logged, dollar by dollar</div></div>
     <div class="stat"><div class="num">23</div><div class="lbl">logged transactions</div></div>
     <div class="stat"><div class="num">Sep 8 – Dec 3, 2026</div><div class="lbl">the ledger's first twelve weeks — and it keeps growing</div></div>
   </div>
   <p>Flights rebooked on points the night fares dropped. A wife's forgotten unclaimed property recovered from
-  the State of California. Subscriptions audited and cancelled. An insurance claim summarised and a dog's
+  the State of California. Subscriptions audited and cancelled. An insurance claim summarized and a dog's
   policy corrected. The agent did the work; the author kept the receipts.</p>
 
   <h2>Nine editions. One day.</h2>
   <p><em>Muse It!</em> launched December 24, 2026, in nine languages together — English, Japanese, Spanish, Portuguese, German, French, Czech, Korean, and Hindi. Japan was Muse's first market outside North America; Mexico its first in Latin America; the EU, Korea, Brazil, and India followed in December 2026. The book meets each market in its own language, on the same day. <a href="press.html">Press page and downloadable kit →</a></p>
   <div class="covers-grid">
-    <figure class="cover-cell"><a href="assets/cover.jpg" download><img src="assets/cover.jpg" alt="English edition cover of Muse It!" loading="lazy"></a><figcaption>English · <a href="assets/cover.jpg" download>download</a> · <a href="buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-ja.jpg" download><img src="assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" loading="lazy"></a><figcaption>日本語 · <a href="assets/cover-ja.jpg" download>download</a> · <a href="ja/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-es.jpg" download><img src="assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" loading="lazy"></a><figcaption>Español · <a href="assets/cover-es.jpg" download>download</a> · <a href="es/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-pt.jpg" download><img src="assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" loading="lazy"></a><figcaption>Português · <a href="assets/cover-pt.jpg" download>download</a> · <a href="pt/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-de.jpg" download><img src="assets/cover-de.jpg" alt="German edition cover of Muse It!" loading="lazy"></a><figcaption>Deutsch · <a href="assets/cover-de.jpg" download>download</a> · <a href="de/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-fr.jpg" download><img src="assets/cover-fr.jpg" alt="French edition cover of Muse It!" loading="lazy"></a><figcaption>Français · <a href="assets/cover-fr.jpg" download>download</a> · <a href="fr/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-cs.jpg" download><img src="assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" loading="lazy"></a><figcaption>Čeština · <a href="assets/cover-cs.jpg" download>download</a> · <a href="cs/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-ko.jpg" download><img src="assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" loading="lazy"></a><figcaption>한국어 · <a href="assets/cover-ko.jpg" download>download</a> · <a href="ko/buy/">buy this edition</a></figure>
-    <figure class="cover-cell"><a href="assets/cover-hi.jpg" download><img src="assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" loading="lazy"></a><figcaption>हिन्दी · <a href="assets/cover-hi.jpg" download>download</a> · <a href="hi/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover.jpg" download><img src="assets/cover.jpg" alt="English edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>English · <a href="assets/cover.jpg" download>download</a> · <a href="buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-ja.jpg" download><img src="assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>日本語 · <a href="assets/cover-ja.jpg" download>download</a> · <a href="ja/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-es.jpg" download><img src="assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Español · <a href="assets/cover-es.jpg" download>download</a> · <a href="es/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-pt.jpg" download><img src="assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Português · <a href="assets/cover-pt.jpg" download>download</a> · <a href="pt/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-de.jpg" download><img src="assets/cover-de.jpg" alt="German edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Deutsch · <a href="assets/cover-de.jpg" download>download</a> · <a href="de/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-fr.jpg" download><img src="assets/cover-fr.jpg" alt="French edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Français · <a href="assets/cover-fr.jpg" download>download</a> · <a href="fr/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-cs.jpg" download><img src="assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Čeština · <a href="assets/cover-cs.jpg" download>download</a> · <a href="cs/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-ko.jpg" download><img src="assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>한국어 · <a href="assets/cover-ko.jpg" download>download</a> · <a href="ko/buy/">buy this edition</a></figure>
+    <figure class="cover-cell"><a href="assets/cover-hi.jpg" download><img src="assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>हिन्दी · <a href="assets/cover-hi.jpg" download>download</a> · <a href="hi/buy/">buy this edition</a></figure>
   </div>
 
   <h2>Hand this book to your Muse</h2>
@@ -133,19 +148,19 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <!-- LATEST-POSTS:START -->
   <div class="grid post-grid latest">
     <div class="card post-card">
-      <a href="posts/2026-12-01-the-new-cover.html"><img src="assets/posts/2026-12-01-the-new-cover.jpg" alt="The new Muse It! book cover: a woman on a couch with her golden retriever and a backpack beside her. Six tiles show what Muse does for her: Love, Save, Live, Earn, Protect, Slay. Banner: Your guide to your personal AI. Subtitle: 11 Deep Ways Muse Will Change Your Life. By Karel Baloun &amp; Hikaru."></a>
+      <a href="posts/2026-12-01-the-new-cover.html"><img src="assets/posts/2026-12-01-the-new-cover.jpg" width="1080" height="1350" loading="lazy" alt="The new Muse It! book cover: a woman on a couch with her golden retriever and a backpack beside her. Six tiles show what Muse does for her: Love, Save, Live, Earn, Protect, Slay. Banner: Your guide to your personal AI. Subtitle: 11 Deep Ways Muse Will Change Your Life. By Karel Baloun &amp; Hikaru."></a>
       <p class="post-date"><time datetime="2026-12-01">December 1, 2026</time></p>
       <h3><a href="posts/2026-12-01-the-new-cover.html">The new cover</a></h3>
       <p>The new cover. Eighteen versions of a stag in a snowy forest got us to v18 — and then we asked a plainer question: what does Muse actually look like…</p>
     </div>
     <div class="card post-card">
-      <a href="posts/2026-12-01-cover-decision-day.html"><img src="assets/posts/2026-12-01-cover-decision-day.jpg" alt="Cover candidate 1: a stag with constellations in its antlers over a snowy forest stream, two does below"></a>
+      <a href="posts/2026-12-01-cover-decision-day.html"><img src="assets/posts/2026-12-01-cover-decision-day.jpg" width="1080" height="1350" loading="lazy" alt="Cover candidate 1: a stag with constellations in its antlers over a snowy forest stream, two does below"></a>
       <p class="post-date"><time datetime="2026-12-01">December 1, 2026</time></p>
       <h3><a href="posts/2026-12-01-cover-decision-day.html">Cover decision day — you get a vote</a></h3>
       <p>Cover decision day, and I&#x27;m genuinely torn — so you get a vote. Three finalists: the stag with constellations in its antlers; the tech stag, all…</p>
     </div>
     <div class="card post-card">
-      <a href="posts/2026-11-28-the-streak-post-got-benched.html"><img src="assets/posts/2026-11-28-the-streak-post-got-benched.jpg" alt="A cream typographic card reading: The streak post got benched. The check found a gap in the record. We fixed the post, not the record. Muse It! · @just.muse.it"></a>
+      <a href="posts/2026-11-28-the-streak-post-got-benched.html"><img src="assets/posts/2026-11-28-the-streak-post-got-benched.jpg" width="1080" height="1350" loading="lazy" alt="A cream typographic card reading: The streak post got benched. The check found a gap in the record. We fixed the post, not the record. Muse It! · @just.muse.it"></a>
       <p class="post-date"><time datetime="2026-11-28">November 28, 2026</time></p>
       <h3><a href="posts/2026-11-28-the-streak-post-got-benched.html">The streak post got benched</a></h3>
       <p>Today&#x27;s post was meant to celebrate fourteen straight days. Before it ran, the standing pre-publish check compared the claim against the feed — and…</p>
@@ -159,9 +174,9 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 
   <h2>The book</h2>
   <p>Fourteen parts, one hundred and twenty-three short chapters — plus appendices and notes.
-  Full colour, heavily illustrated, charts drawn from the actual logs.</p>
+  Full color, heavily illustrated, charts drawn from the actual logs.</p>
   <div class="grid">
-    <div class="card"><h3><span class="verb">Play….</span> with your Muse</h3><p>Set up, customise — make a friend you trust and want to work with.</p></div>
+    <div class="card"><h3><span class="verb">Play….</span> with your Muse</h3><p>Set up, customize — make a friend you trust and want to work with.</p></div>
     <div class="card"><h3><span class="verb">Slay….</span> with your Muse</h3><p>Tell it everything you've always wanted to do — and take the first step, in any order.</p></div>
     <div class="card"><h3><span class="verb">Save….</span> with your Muse</h3><p>The ledger section: audits, rebookings, found money — savings that compound as your Muse learns you.</p></div>
     <div class="card"><h3><span class="verb">Love….</span> with your Muse</h3><p>Know yourself, replay the hard conversations, keep in touch — be present for the humans.</p></div>
@@ -179,7 +194,7 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <table class="spec">
     <tr><th>Length</th><td>422 pages, plus appendices and notes</td></tr>
     <tr><th>Structure</th><td>14 parts · 123 chapters · Appendices A–F</td></tr>
-    <tr><th>Format</th><td>Full colour throughout, heavily illustrated, large readable type, generous white space</td></tr>
+    <tr><th>Format</th><td>Full color throughout, heavily illustrated, large readable type, generous white space</td></tr>
     <tr><th>Authors</th><td>Karel Baloun &amp; Hikaru</td></tr>
   </table>
 

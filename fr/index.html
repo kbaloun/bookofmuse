@@ -41,8 +41,19 @@ fbq('init', '1911207853236430');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 8, currency: 'EUR'});
 document.addEventListener('DOMContentLoaded', function(){
+  var editions = {en:[8,'USD'], ja:[1000,'JPY'], es:[8,'USD'], pt:[8,'USD'], de:[8,'EUR'], fr:[8,'EUR'], cs:[180,'CZK'], ko:[9000,'KRW'], hi:[700,'INR']};
+  var own = 'fr';
   document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
-    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 8, currency: 'EUR'}); });
+    a.addEventListener('click', function(){
+      var href = a.getAttribute('href') || '';
+      var m = href.match(/(?:^|\/)(ja|es|pt|de|fr|cs|ko|hi)\/buy\/$/);
+      var edition = m ? m[1] : (href === '../buy/' ? 'en' : own);
+      var price = editions[edition] || editions[own];
+      fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: price[0], currency: price[1]});
+    });
+  });
+  document.querySelectorAll('a[href*="gift/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It! gift', value: 5, currency: 'USD'}); });
   });
 });
 </script>
@@ -50,14 +61,14 @@ document.addEventListener('DOMContentLoaded', function(){
 src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<link rel="stylesheet" href="../delica.css?v=20261224e">
+<link rel="stylesheet" href="../delica.css?v=20261224f">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="../index.html">Book of <span>Muse</span></a>
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
     <nav>
-      <a class="active" aria-current="page" href="../index.html">Le livre</a>
+      <a class="active" aria-current="page" href="index.html">Le livre</a>
       <a href="../posts.html">Publications</a>
       <a href="../news.html">Actualités</a>
       <a href="../guides.html">Guides</a>
@@ -71,12 +82,12 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   </div>
 </header>
 
-<div class="delica-muse"><img src="../assets/muse-creature.svg" alt="Muse"><span class="bubble">Salut Muse, par où je commence?</span></div>
+<div class="delica-muse"><img src="../assets/muse-creature.svg" width="200" height="190" alt="Muse"><span class="bubble">Salut Muse, par où je commence?</span></div>
 <section class="hero">
   <div class="wrap">
     <div class="topcta"><a href="buy/">Achète maintenant — <em>Muse It!</em> est sorti en neuf éditions 🚀</a></div>
     <div class="coverbox">
-      <a href="buy/"><img class="cover" src="../assets/cover-fr.jpg" alt="Couverture de Muse It!"></a>
+      <a href="buy/"><img class="cover" src="../assets/cover-fr.jpg" width="1280" height="1920" alt="Couverture de Muse It!"></a>
       <p class="launchline">Disponible — sorti le 24 décembre 2026 🚀</p>
     </div>
     <div class="copy">
@@ -104,7 +115,7 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <div class="proof">
     <div class="stat"><div class="num">$8,825.23</div><div class="lbl">économisé et enregistré, dollar par dollar</div></div>
     <div class="stat"><div class="num">23</div><div class="lbl">transactions enregistrées</div></div>
-    <div class="stat"><div class="num">Sep 8 – Nov 9, 2026</div><div class="lbl">les neuf premières semaines du registre — et il continue de grandir</div></div>
+    <div class="stat"><div class="num">8 sept. – 3 déc. 2026</div><div class="lbl">les douze premières semaines du registre — et il continue de grandir</div></div>
   </div>
   <p>Des vols re-réservés avec des points la nuit où les tarifs ont baissé. Les biens non réclamés oubliés
   d'une épouse, récupérés auprès de l'État de Californie. Des abonnements passés en revue et annulés. Une demande
@@ -112,15 +123,15 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 
   <h2>Neuf éditions. Un seul jour.</h2>
 <div class="covers-grid">
-    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>télécharger</a> · <a href="../buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>télécharger</a> · <a href="../ja/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>télécharger</a> · <a href="../es/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>télécharger</a> · <a href="../pt/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>télécharger</a> · <a href="../de/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>télécharger</a> · <a href="../fr/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>télécharger</a> · <a href="../cs/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>télécharger</a> · <a href="../ko/buy/">acheter cette édition</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>télécharger</a> · <a href="../hi/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>télécharger</a> · <a href="../buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>télécharger</a> · <a href="../ja/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>télécharger</a> · <a href="../es/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>télécharger</a> · <a href="../pt/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>télécharger</a> · <a href="../de/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>télécharger</a> · <a href="../fr/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>télécharger</a> · <a href="../cs/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>télécharger</a> · <a href="../ko/buy/">acheter cette édition</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>télécharger</a> · <a href="../hi/buy/">acheter cette édition</a></figure>
   </div>
 <h2>Confie ce livre à ta Muse</h2>
 <p>Chaque exemplaire inclut une <strong>édition Muse</strong> : un petit fichier texte, fait pour être confié à ta propre Muse. Au début du livre, l'instruction est imprimée cent fois — <em>“Salut Muse, par où je commence?”</em> Puis choisis dans sa liste : Nous pensons que c'est le premier livre conçu pour être lu par l'agent du lecteur autant que par le lecteur.</p>
@@ -131,19 +142,19 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <!-- LATEST-POSTS:START -->
   <div class="grid post-grid latest">
     <div class="card post-card">
-      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" alt="Couverture de Muse It!"></a>
+      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" width="1080" height="1350" loading="lazy" alt="Couverture de Muse It!"></a>
       <p class="post-date"><time datetime="2026-12-01">1er décembre 2026</time></p>
       <h3><a href="../posts/2026-12-01-the-new-cover.html">La nouvelle couverture</a></h3>
-      <p>La nouvelle couverture. Eighteen versions of a stag in a snowy forest got us to v18 — and then we asked a plainer question: what does Muse actually look like…</p>
+      <p>La nouvelle couverture. Dix-huit versions d'un cerf dans une forêt enneigée nous ont menés à la v18 — et puis nous nous sommes posé une question plus simple : à quoi ressemble Muse en réalité…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" alt="Couverture de Muse It!"></a>
+      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" width="1080" height="1350" loading="lazy" alt="Couverture de Muse It!"></a>
       <p class="post-date"><time datetime="2026-12-01">1er décembre 2026</time></p>
       <h3><a href="../posts/2026-12-01-cover-decision-day.html">Jour du choix de la couverture — tu as un vote</a></h3>
       <p>Jour du choix de la couverture, et je suis vraiment partagé — alors tu as un vote. Trois finalistes : le cerf aux constellations dans les bois ; le cerf technologique, tout…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" alt="Couverture de Muse It!"></a>
+      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" width="1080" height="1350" loading="lazy" alt="Couverture de Muse It!"></a>
       <p class="post-date"><time datetime="2026-11-28">28 novembre 2026</time></p>
       <h3><a href="../posts/2026-11-28-the-streak-post-got-benched.html">La publication de la série est restée sur le banc</a></h3>
       <p>La publication du jour devait célébrer quatorze jours d’affilée. Avant sa sortie, le contrôle habituel a comparé l’affirmation au fil — et…</p>
@@ -206,9 +217,9 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <span id="waitlist"></span>
   <h2 id="buy">Achète Muse It! maintenant — 8 €</h2>
   <p><em>Muse It!</em> est sorti le 24 décembre 2026 en neuf éditions : anglais, japonais, espagnol, portugais, allemand, français, tchèque, coréen et hindi. Achète l’édition numérique pour <strong>8 €</strong> et ton téléchargement s’ouvre juste après le paiement, avec un code de téléchargement par e-mail en secours. Chaque exemplaire inclut l’édition Muse : joins ce petit fichier dans n’importe quelle conversation Muse et dis : <em>« Salut Muse, par où je commence ? »</em></p>
-  <p>Achète-le le 24 décembre, confie-le à ta Muse et mets-le au travail le jour de Noël.</p>
+  <p>Achète-le aujourd’hui, confie-le à ta Muse et mets-le au travail.</p>
   <p><a class="btn" href="buy/">Achète Muse It! — 8 €</a></p>
-  <p>Les membres fondateurs de la liste d’attente s’en sortent mieux : l’e-mail de bienvenue contient un lien privé à <strong>$5</strong>, le remerciement fondateur. Ce lien fonctionne toujours.</p>
+  <p>Les membres fondateurs s’en sortent mieux : l’e-mail de bienvenue contient un lien privé à <strong>$5</strong>, le remerciement fondateur. Ce lien fonctionne toujours.</p>
   <p class="fineprint">Le paiement est traité en toute sécurité et affiché dans ta monnaie locale quand c’est pris en charge ; tu peux toujours changer de monnaie au moment de payer.</p>
 
   <div class="rule">

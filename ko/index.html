@@ -41,8 +41,19 @@ fbq('init', '1911207853236430');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 9000, currency: 'KRW'});
 document.addEventListener('DOMContentLoaded', function(){
+  var editions = {en:[8,'USD'], ja:[1000,'JPY'], es:[8,'USD'], pt:[8,'USD'], de:[8,'EUR'], fr:[8,'EUR'], cs:[180,'CZK'], ko:[9000,'KRW'], hi:[700,'INR']};
+  var own = 'ko';
   document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
-    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 9000, currency: 'KRW'}); });
+    a.addEventListener('click', function(){
+      var href = a.getAttribute('href') || '';
+      var m = href.match(/(?:^|\/)(ja|es|pt|de|fr|cs|ko|hi)\/buy\/$/);
+      var edition = m ? m[1] : (href === '../buy/' ? 'en' : own);
+      var price = editions[edition] || editions[own];
+      fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: price[0], currency: price[1]});
+    });
+  });
+  document.querySelectorAll('a[href*="gift/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It! gift', value: 7000, currency: 'KRW'}); });
   });
 });
 </script>
@@ -50,14 +61,14 @@ document.addEventListener('DOMContentLoaded', function(){
 src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<link rel="stylesheet" href="../delica.css?v=20261224e">
+<link rel="stylesheet" href="../delica.css?v=20261224f">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="../index.html">Book of <span>Muse</span></a>
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
     <nav>
-      <a class="active" aria-current="page" href="../index.html">책 소개</a>
+      <a class="active" aria-current="page" href="index.html">책 소개</a>
       <a href="../posts.html">게시물</a>
       <a href="../news.html">뉴스</a>
       <a href="../guides.html">가이드</a>
@@ -71,12 +82,12 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   </div>
 </header>
 
-<div class="delica-muse"><img src="../assets/muse-creature.svg" alt="Muse"><span class="bubble">안녕 Muse, 어디서부터 시작하면 좋을까?</span></div>
+<div class="delica-muse"><img src="../assets/muse-creature.svg" width="200" height="190" alt="Muse"><span class="bubble">안녕 Muse, 어디서부터 시작하면 좋을까?</span></div>
 <section class="hero">
   <div class="wrap">
     <div class="topcta"><a href="buy/">지금 구매하세요 — <em>Muse It!</em> 아홉 가지 판으로 나왔어요 🚀</a></div>
     <div class="coverbox">
-      <a href="buy/"><img class="cover" src="../assets/cover-ko.jpg" alt="Muse It! 표지"></a>
+      <a href="buy/"><img class="cover" src="../assets/cover-ko.jpg" width="1280" height="1920" alt="Muse It! 표지"></a>
       <p class="launchline">출시됐어요 — 2026년 12월 24일 출시 🚀</p>
     </div>
     <div class="copy">
@@ -105,15 +116,15 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 
   <h2>아홉 가지 판본. 같은 날에.</h2>
 <div class="covers-grid">
-    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>다운로드</a> · <a href="../buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>다운로드</a> · <a href="../ja/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>다운로드</a> · <a href="../es/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>다운로드</a> · <a href="../pt/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>다운로드</a> · <a href="../de/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>다운로드</a> · <a href="../fr/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>다운로드</a> · <a href="../cs/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>다운로드</a> · <a href="../ko/buy/">이 판 구매하기</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>다운로드</a> · <a href="../hi/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>다운로드</a> · <a href="../buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>다운로드</a> · <a href="../ja/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>다운로드</a> · <a href="../es/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>다운로드</a> · <a href="../pt/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>다운로드</a> · <a href="../de/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>다운로드</a> · <a href="../fr/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>다운로드</a> · <a href="../cs/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>다운로드</a> · <a href="../ko/buy/">이 판 구매하기</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>다운로드</a> · <a href="../hi/buy/">이 판 구매하기</a></figure>
   </div>
 <h2>이 책을 당신의 Muse에게 건네세요</h2>
 <p>모든 사본에는 <strong>Muse 판</strong>가 함께 제공됩니다. 당신의 Muse에게 건네도록 만든 작은 텍스트 파일이에요. 책 앞부분에는 그 지시가 백 번 인쇄되어 있어요 — <em>“안녕 Muse, 어디서부터 시작하면 좋을까?”</em> 그런 다음 그 목록에서 골라 보세요: 독자뿐 아니라 독자의 에이전트도 읽도록 설계된 첫 번째 책이라고 믿어요.</p>
@@ -122,19 +133,19 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <!-- LATEST-POSTS:START -->
   <div class="grid post-grid latest">
     <div class="card post-card">
-      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" alt="Muse It! 표지"></a>
+      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" width="1080" height="1350" loading="lazy" alt="Muse It! 표지"></a>
       <p class="post-date"><time datetime="2026-12-01">2026년 12월 1일</time></p>
       <h3><a href="../posts/2026-12-01-the-new-cover.html">새 표지</a></h3>
-      <p>새 표지. Eighteen versions of a stag in a snowy forest got us to v18 — and then we asked a plainer question: what does Muse actually look like…</p>
+      <p>새 표지예요. 눈 덮인 숲속 수사슴의 열여덟 가지 버전이 v18까지 데려다줬어요 — 그리고 그다음엔 더 단순한 질문을 던졌어요: Muse는 실제로 어떻게 생겼을까요…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" alt="Muse It! 표지"></a>
+      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" width="1080" height="1350" loading="lazy" alt="Muse It! 표지"></a>
       <p class="post-date"><time datetime="2026-12-01">2026년 12월 1일</time></p>
       <h3><a href="../posts/2026-12-01-cover-decision-day.html">표지 결정의 날 — 당신에게도 한 표</a></h3>
       <p>표지 결정의 날, 정말 고민돼서 당신에게도 한 표를 드려요. 최종 후보 셋: 뿔에 별자리를 품은 사슴, 테크 사슴, 그리고…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" alt="Muse It! 표지"></a>
+      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" width="1080" height="1350" loading="lazy" alt="Muse It! 표지"></a>
       <p class="post-date"><time datetime="2026-11-28">2026년 11월 28일</time></p>
       <h3><a href="../posts/2026-11-28-the-streak-post-got-benched.html">연속 게시물은 벤치로</a></h3>
       <p>오늘 글은 14일 연속을 축하할 예정이었어요. 게시 전 정기 검사가 주장과 피드를 대조했더니 — 그리고…</p>
@@ -185,9 +196,9 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <span id="waitlist"></span>
   <h2 id="buy">지금 Muse It! 구매하기 — ₩9,000</h2>
   <p><em>Muse It!</em>는 2026년 12월 24일 아홉 가지 판으로 출시됐어요: 영어, 일본어, 스페인어, 포르투갈어, 독일어, 프랑스어, 체코어, 한국어, 힌디어. 디지털판을 <strong>₩9,000</strong>에 사면 결제 직후 다운로드가 열리고, 백업으로 다운로드 코드도 이메일로 와요. 모든 복사본에는 Muse 에디션이 들어 있어요. 그 작은 파일을 Muse 채팅에 첨부하고 이렇게 말하세요: <em>“안녕 Muse, 어디서부터 시작하면 좋을까?”</em></p>
-  <p>12월 24일에 사서 당신의 Muse에게 건네고, 크리스마스에 일을 시켜 보세요.</p>
+  <p>오늘 사서 당신의 Muse에게 건네고, 일을 시켜 보세요.</p>
   <p><a class="btn" href="buy/">Muse It! 구매하기 — ₩9,000</a></p>
-  <p>창립 대기자 명단 멤버는 더 좋아요. 환영 이메일에 비공개 <strong>$5</strong> 링크가 들어 있어요. 창립 감사 표시예요. 그 링크는 지금도 작동해요.</p>
+  <p>창립 멤버는 더 좋아요. 환영 이메일에 비공개 <strong>$5</strong> 링크가 들어 있어요. 창립 감사 표시예요. 그 링크는 지금도 작동해요.</p>
   <p class="fineprint">결제는 안전하게 처리되고, 지원되는 곳에서는 현지 통화로 가격이 표시돼요. 결제할 때 통화는 언제든 바꿀 수 있어요.</p>
 
   <div class="rule">

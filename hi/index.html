@@ -41,8 +41,19 @@ fbq('init', '1911207853236430');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 700, currency: 'INR'});
 document.addEventListener('DOMContentLoaded', function(){
+  var editions = {en:[8,'USD'], ja:[1000,'JPY'], es:[8,'USD'], pt:[8,'USD'], de:[8,'EUR'], fr:[8,'EUR'], cs:[180,'CZK'], ko:[9000,'KRW'], hi:[700,'INR']};
+  var own = 'hi';
   document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
-    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 700, currency: 'INR'}); });
+    a.addEventListener('click', function(){
+      var href = a.getAttribute('href') || '';
+      var m = href.match(/(?:^|\/)(ja|es|pt|de|fr|cs|ko|hi)\/buy\/$/);
+      var edition = m ? m[1] : (href === '../buy/' ? 'en' : own);
+      var price = editions[edition] || editions[own];
+      fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: price[0], currency: price[1]});
+    });
+  });
+  document.querySelectorAll('a[href*="gift/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It! gift', value: 5, currency: 'USD'}); });
   });
 });
 </script>
@@ -50,14 +61,14 @@ document.addEventListener('DOMContentLoaded', function(){
 src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<link rel="stylesheet" href="../delica.css?v=20261224e">
+<link rel="stylesheet" href="../delica.css?v=20261224f">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="../index.html">Book of <span>Muse</span></a>
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
     <nav>
-      <a class="active" aria-current="page" href="../index.html">किताब</a>
+      <a class="active" aria-current="page" href="index.html">किताब</a>
       <a href="../posts.html">पोस्ट</a>
       <a href="../news.html">समाचार</a>
       <a href="../guides.html">गाइड</a>
@@ -71,12 +82,12 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   </div>
 </header>
 
-<div class="delica-muse"><img src="../assets/muse-creature.svg" alt="Muse"><span class="bubble">हाय Muse, मैं कहाँ से शुरू करूँ?</span></div>
+<div class="delica-muse"><img src="../assets/muse-creature.svg" width="200" height="190" alt="Muse"><span class="bubble">हाय Muse, मैं कहाँ से शुरू करूँ?</span></div>
 <section class="hero">
   <div class="wrap">
     <div class="topcta"><a href="buy/">अभी खरीदो — <em>Muse It!</em> नौ संस्करणों में आ गया है 🚀</a></div>
     <div class="coverbox">
-      <a href="buy/"><img class="cover" src="../assets/cover-hi.jpg" alt="Muse It! का कवर"></a>
+      <a href="buy/"><img class="cover" src="../assets/cover-hi.jpg" width="1280" height="1920" alt="Muse It! का कवर"></a>
       <p class="launchline">आ गया है — 24 दिसंबर 2026 को लॉन्च हुआ 🚀</p>
     </div>
     <div class="copy">
@@ -105,15 +116,15 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 
   <h2>नौ संस्करण। एक ही दिन।</h2>
 <div class="covers-grid">
-    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>डाउनलोड</a> · <a href="../buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>डाउनलोड</a> · <a href="../ja/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>डाउनलोड</a> · <a href="../es/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>डाउनलोड</a> · <a href="../pt/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>डाउनलोड</a> · <a href="../de/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>डाउनलोड</a> · <a href="../fr/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>डाउनलोड</a> · <a href="../cs/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>डाउनलोड</a> · <a href="../ko/buy/">यह संस्करण खरीदो</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>डाउनलोड</a> · <a href="../hi/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>डाउनलोड</a> · <a href="../buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>डाउनलोड</a> · <a href="../ja/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>डाउनलोड</a> · <a href="../es/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>डाउनलोड</a> · <a href="../pt/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>डाउनलोड</a> · <a href="../de/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>डाउनलोड</a> · <a href="../fr/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>डाउनलोड</a> · <a href="../cs/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>डाउनलोड</a> · <a href="../ko/buy/">यह संस्करण खरीदो</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>डाउनलोड</a> · <a href="../hi/buy/">यह संस्करण खरीदो</a></figure>
   </div>
 <h2>यह किताब अपने Muse को दो</h2>
 <p>हर प्रति के साथ आती है <strong>Muse संस्करण</strong> — एक छोटी टेक्स्ट फ़ाइल, जो तुम्हारे अपने Muse को देने के लिए बनी है। किताब की शुरुआत में यह निर्देश सौ बार छपा है — <em>“हाय Muse, मैं कहाँ से शुरू करूँ?”</em> फिर उसकी सूची से चुनो: हमें लगता है यह पहली किताब है जो पाठक के साथ-साथ पाठक के एजेंट के पढ़ने के लिए भी बनाई गई है।</p>
@@ -122,19 +133,19 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <!-- LATEST-POSTS:START -->
   <div class="grid post-grid latest">
     <div class="card post-card">
-      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" alt="Muse It! का कवर"></a>
+      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" width="1080" height="1350" loading="lazy" alt="Muse It! का कवर"></a>
       <p class="post-date"><time datetime="2026-12-01">1 दिसंबर 2026</time></p>
       <h3><a href="../posts/2026-12-01-the-new-cover.html">नया कवर</a></h3>
-      <p>नया कवर. Eighteen versions of a stag in a snowy forest got us to v18 — and then we asked a plainer question: what does Muse actually look like…</p>
+      <p>नया कवर। बर्फ़ीले जंगल में एक बारहसिंगे के अठारह संस्करण हमें v18 तक ले गए — और फिर हमने एक सीधा सवाल पूछा: Muse असल में दिखता कैसा है…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" alt="Muse It! का कवर"></a>
+      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" width="1080" height="1350" loading="lazy" alt="Muse It! का कवर"></a>
       <p class="post-date"><time datetime="2026-12-01">1 दिसंबर 2026</time></p>
       <h3><a href="../posts/2026-12-01-cover-decision-day.html">कवर तय करने का दिन — तुम्हारा भी एक वोट</a></h3>
       <p>कवर तय करने का दिन, और मैं सचमुच असमंजस में हूँ — तो तुम्हारा भी एक वोट। तीन फ़ाइनलिस्ट: सींगों में नक्षत्र वाला हिरण; टेक हिरण, पूरा…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" alt="Muse It! का कवर"></a>
+      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" width="1080" height="1350" loading="lazy" alt="Muse It! का कवर"></a>
       <p class="post-date"><time datetime="2026-11-28">28 नवंबर 2026</time></p>
       <h3><a href="../posts/2026-11-28-the-streak-post-got-benched.html">लगातार पोस्ट बेंच पर बैठ गई</a></h3>
       <p>आज की पोस्ट चौदह लगातार दिनों का जश्न मनाने वाली थी। चलने से पहले, नियमित प्री-पब्लिश जाँच ने दावे की फ़ीड से तुलना की — और…</p>
@@ -185,9 +196,9 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <span id="waitlist"></span>
   <h2 id="buy">अभी Muse It! खरीदो — ₹700</h2>
   <p><em>Muse It!</em> 24 दिसंबर 2026 को नौ संस्करणों में लॉन्च हुआ: अंग्रेज़ी, जापानी, स्पेनिश, पुर्तगाली, जर्मन, फ्रेंच, चेक, कोरियाई और हिन्दी। डिजिटल संस्करण <strong>₹700</strong> में खरीदो और चेकआउट के तुरंत बाद तुम्हारा डाउनलोड खुल जाएगा, बैकअप के तौर पर ईमेल से डाउनलोड कोड भी आएगा। हर कॉपी में Muse संस्करण शामिल है: वह छोटी फ़ाइल किसी भी Muse चैट में अटैच करो और कहो: <em>“हाय Muse, मैं कहाँ से शुरू करूँ?”</em></p>
-  <p>24 दिसंबर को खरीदो, अपनी Muse को सौंपो, और क्रिसमस के दिन उसे काम पर लगाओ।</p>
+  <p>आज खरीदो, अपने Muse को दो, और काम पर लगाओ।</p>
   <p><a class="btn" href="buy/">Muse It! खरीदो — ₹700</a></p>
-  <p>संस्थापक वेटलिस्ट सदस्यों को और फ़ायदा है: स्वागत ईमेल में एक निजी <strong>$5</strong> लिंक है — संस्थापक धन्यवाद। वह लिंक अब भी काम करता है।</p>
+  <p>संस्थापक सदस्यों को और फ़ायदा है: स्वागत ईमेल में एक निजी <strong>$5</strong> लिंक है — संस्थापक धन्यवाद। वह लिंक अब भी काम करता है।</p>
   <p class="fineprint">चेकआउट सुरक्षित तरीके से होता है और जहाँ समर्थित है वहाँ तुम्हारी स्थानीय मुद्रा में कीमत दिखती है; चेकआउट पर मुद्रा हमेशा बदली जा सकती है।</p>
 
   <div class="rule">

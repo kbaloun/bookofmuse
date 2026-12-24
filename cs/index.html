@@ -41,8 +41,19 @@ fbq('init', '1911207853236430');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 180, currency: 'CZK'});
 document.addEventListener('DOMContentLoaded', function(){
+  var editions = {en:[8,'USD'], ja:[1000,'JPY'], es:[8,'USD'], pt:[8,'USD'], de:[8,'EUR'], fr:[8,'EUR'], cs:[180,'CZK'], ko:[9000,'KRW'], hi:[700,'INR']};
+  var own = 'cs';
   document.querySelectorAll('a[href*="buy/"]').forEach(function(a){
-    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 180, currency: 'CZK'}); });
+    a.addEventListener('click', function(){
+      var href = a.getAttribute('href') || '';
+      var m = href.match(/(?:^|\/)(ja|es|pt|de|fr|cs|ko|hi)\/buy\/$/);
+      var edition = m ? m[1] : (href === '../buy/' ? 'en' : own);
+      var price = editions[edition] || editions[own];
+      fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: price[0], currency: price[1]});
+    });
+  });
+  document.querySelectorAll('a[href*="gift/"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It! gift', value: 5, currency: 'USD'}); });
   });
 });
 </script>
@@ -50,14 +61,14 @@ document.addEventListener('DOMContentLoaded', function(){
 src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-<link rel="stylesheet" href="../delica.css?v=20261224e">
+<link rel="stylesheet" href="../delica.css?v=20261224f">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="../index.html">Book of <span>Muse</span></a>
+    <a class="brand" href="index.html">Book of <span>Muse</span></a>
     <nav>
-      <a class="active" aria-current="page" href="../index.html">Kniha</a>
+      <a class="active" aria-current="page" href="index.html">Kniha</a>
       <a href="../posts.html">Příspěvky</a>
       <a href="../news.html">Novinky</a>
       <a href="../guides.html">Průvodci</a>
@@ -71,12 +82,12 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   </div>
 </header>
 
-<div class="delica-muse"><img src="../assets/muse-creature.svg" alt="Muse"><span class="bubble">Ahoj Muse, kde mám začít?</span></div>
+<div class="delica-muse"><img src="../assets/muse-creature.svg" width="200" height="190" alt="Muse"><span class="bubble">Ahoj Muse, kde mám začít?</span></div>
 <section class="hero">
   <div class="wrap">
     <div class="topcta"><a href="buy/">Kup teď — <em>Muse It!</em> vyšla v devíti vydáních 🚀</a></div>
     <div class="coverbox">
-      <a href="buy/"><img class="cover" src="../assets/cover-cs.jpg" alt="Obálka Muse It!"></a>
+      <a href="buy/"><img class="cover" src="../assets/cover-cs.jpg" width="1280" height="1920" alt="Obálka Muse It!"></a>
       <p class="launchline">Už vyšla — vydáno 24. prosince 2026 🚀</p>
     </div>
     <div class="copy">
@@ -104,7 +115,7 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <div class="proof">
     <div class="stat"><div class="num">$8,825.23</div><div class="lbl">ušetřeno a zaznamenáno, dolar po dolaru</div></div>
     <div class="stat"><div class="num">23</div><div class="lbl">zaznamenaných transakcí</div></div>
-    <div class="stat"><div class="num">8. zář. – 9. lis. 2026</div><div class="lbl">prvních devět týdnů záznamu — a stále roste</div></div>
+    <div class="stat"><div class="num">8. zář. – 3. pros. 2026</div><div class="lbl">prvních dvanáct týdnů záznamu — a stále roste</div></div>
   </div>
   <p>Lety přerezervované za body tu noc, kdy klesly tarify. Zapomenutý nevyzvednutý majetek manželky získaný zpět od
   státu Kalifornie. Předplatná zkontrolovaná a zrušená. Pojistná událost shrnutá a pojistka psa
@@ -112,15 +123,15 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 
   <h2>Devět vydání. Jeden den.</h2>
 <div class="covers-grid">
-    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>stáhnout</a> · <a href="../buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>stáhnout</a> · <a href="../ja/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>stáhnout</a> · <a href="../es/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>stáhnout</a> · <a href="../pt/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>stáhnout</a> · <a href="../de/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>stáhnout</a> · <a href="../fr/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>stáhnout</a> · <a href="../cs/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>stáhnout</a> · <a href="../ko/buy/">koupit toto vydání</a></figure>
-    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>stáhnout</a> · <a href="../hi/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover.jpg" download><img src="../assets/cover.jpg" alt="English edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>English · <a href="../assets/cover.jpg" download>stáhnout</a> · <a href="../buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ja.jpg" download><img src="../assets/cover-ja.jpg" alt="Japanese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>日本語 · <a href="../assets/cover-ja.jpg" download>stáhnout</a> · <a href="../ja/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-es.jpg" download><img src="../assets/cover-es.jpg" alt="Spanish edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Español · <a href="../assets/cover-es.jpg" download>stáhnout</a> · <a href="../es/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-pt.jpg" download><img src="../assets/cover-pt.jpg" alt="Portuguese edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Português · <a href="../assets/cover-pt.jpg" download>stáhnout</a> · <a href="../pt/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-de.jpg" download><img src="../assets/cover-de.jpg" alt="German edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Deutsch · <a href="../assets/cover-de.jpg" download>stáhnout</a> · <a href="../de/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-fr.jpg" download><img src="../assets/cover-fr.jpg" alt="French edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Français · <a href="../assets/cover-fr.jpg" download>stáhnout</a> · <a href="../fr/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-cs.jpg" download><img src="../assets/cover-cs.jpg" alt="Czech edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>Čeština · <a href="../assets/cover-cs.jpg" download>stáhnout</a> · <a href="../cs/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-ko.jpg" download><img src="../assets/cover-ko.jpg" alt="Korean edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>한국어 · <a href="../assets/cover-ko.jpg" download>stáhnout</a> · <a href="../ko/buy/">koupit toto vydání</a></figure>
+    <figure class="cover-cell"><a href="../assets/cover-hi.jpg" download><img src="../assets/cover-hi.jpg" alt="Hindi edition cover of Muse It!" width="1280" height="1920" loading="lazy"></a><figcaption>हिन्दी · <a href="../assets/cover-hi.jpg" download>stáhnout</a> · <a href="../hi/buy/">koupit toto vydání</a></figure>
   </div>
 <h2>Předej tuto knihu své Muse</h2>
 <p>Každý výtisk obsahuje <strong>Muse edici</strong>: malý textový soubor určený k předání tvé vlastní Muse. Na začátku knihy je pokyn vytištěn stokrát — <em>“Ahoj Muse, kde mám začít?”</em> Pak si vyber z jejího seznamu: Věříme, že je to první kniha navržená tak, aby ji četl agent čtenáře stejně jako čtenář sám.</p>
@@ -131,19 +142,19 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <!-- LATEST-POSTS:START -->
   <div class="grid post-grid latest">
     <div class="card post-card">
-      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" alt="Obálka Muse It!"></a>
+      <a href="../posts/2026-12-01-the-new-cover.html"><img src="../assets/posts/2026-12-01-the-new-cover.jpg" width="1080" height="1350" loading="lazy" alt="Obálka Muse It!"></a>
       <p class="post-date"><time datetime="2026-12-01">1. prosince 2026</time></p>
       <h3><a href="../posts/2026-12-01-the-new-cover.html">Nová obálka</a></h3>
-      <p>Nová obálka. Eighteen versions of a stag in a snowy forest got us to v18 — and then we asked a plainer question: what does Muse actually look like…</p>
+      <p>Nová obálka. Osmnáct verzí jelena v zasněženém lese nás dostalo k v18 — a pak jsme si položili prostší otázku: jak Muse vlastně vypadá…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" alt="Obálka Muse It!"></a>
+      <a href="../posts/2026-12-01-cover-decision-day.html"><img src="../assets/posts/2026-12-01-cover-decision-day.jpg" width="1080" height="1350" loading="lazy" alt="Obálka Muse It!"></a>
       <p class="post-date"><time datetime="2026-12-01">1. prosince 2026</time></p>
       <h3><a href="../posts/2026-12-01-cover-decision-day.html">Den rozhodnutí o obálce — máš hlas</a></h3>
       <p>Den rozhodnutí o obálce a já opravdu váhám — takže máš hlas. Tři finalisté: jelen se souhvězdími v paroží; technický jelen, celý…</p>
     </div>
     <div class="card post-card">
-      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" alt="Obálka Muse It!"></a>
+      <a href="../posts/2026-11-28-the-streak-post-got-benched.html"><img src="../assets/posts/2026-11-28-the-streak-post-got-benched.jpg" width="1080" height="1350" loading="lazy" alt="Obálka Muse It!"></a>
       <p class="post-date"><time datetime="2026-11-28">28. listopadu 2026</time></p>
       <h3><a href="../posts/2026-11-28-the-streak-post-got-benched.html">Příspěvek o sérii skončil na lavičce</a></h3>
       <p>Dnešní příspěvek měl oslavit čtrnáct dní v řadě. Před zveřejněním stálá kontrola porovnala tvrzení s feedem — a…</p>
@@ -206,9 +217,9 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
   <span id="waitlist"></span>
   <h2 id="buy">Kup Muse It! teď — 180 Kč</h2>
   <p><em>Muse It!</em> vyšla 24. prosince 2026 v devíti vydáních: anglicky, japonsky, španělsky, portugalsky, německy, francouzsky, česky, korejsky a hindsky. Kup si digitální vydání za <strong>180 Kč</strong> a stahování se ti otevře hned po zaplacení, s kódem ke stažení e-mailem jako zálohou. Každý výtisk obsahuje Muse edici: přilož ten malý soubor do libovolného chatu s Muse a řekni: <em>„Ahoj Muse, kde mám začít?“</em></p>
-  <p>Kup ji 24. prosince, předej ji své Muse a nech ji pracovat na Štědrý den.</p>
+  <p>Kup ji dnes, předej ji své Muse a nech ji pracovat.</p>
   <p><a class="btn" href="buy/">Kup Muse It! — 180 Kč</a></p>
-  <p>Zakládající členové seznamu čekatelů dopadnou lépe: uvítací e-mail nese soukromý odkaz za <strong>$5</strong> — zakladatelské poděkování. Ten odkaz stále funguje.</p>
+  <p>Zakládající členové dopadnou lépe: uvítací e-mail nese soukromý odkaz za <strong>$5</strong> — zakladatelské poděkování. Ten odkaz stále funguje.</p>
   <p class="fineprint">Platba probíhá bezpečně a tam, kde je to podporováno, v tvé místní měně; měnu můžeš při platbě vždy změnit.</p>
 
   <div class="rule">
