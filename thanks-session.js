@@ -114,6 +114,18 @@
     } catch (e) { return url; }
   }
 
+  // Download-click beacon (Dec 24, 2026): fire-and-forget tap log
+  // to the download receiver; failure never blocks the download.
+  function clickBeacon(edition, code, email) {
+    try {
+      var payload = JSON.stringify({ action: 'download-click', edition: edition,
+        path: 'thanks', code: code || '', email: email || '' });
+      var url = 'https://script.google.com/macros/s/AKfycbwhM4uR3Sp6j4a6fRQiRCjy2ohl0Q8muXvijaQf_0pT5AGPJKHulb0lMSJSt4JCFMFj/exec';
+      if (navigator.sendBeacon) navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+      else fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+
   function fail() {
     alertWhenReady(false);
     note.textContent = FALLBACK;
@@ -246,7 +258,7 @@
         b.style.display = 'block';
         b.style.margin = '0.5em 0';
         b.textContent = (window.BuyDownloads ? BuyDownloads.stepLabel(ed, i) : 'Download — ' + (cfg.EDITIONS[ed] || ed));
-        b.addEventListener('click', function () { if (files[ed].driveUrl) { window.location.href = wrapDownloadUrl(files[ed].driveUrl); } else { download(files[ed]); } });
+        b.addEventListener('click', function () { clickBeacon(ed, out.code, out.email); if (files[ed].driveUrl) { window.location.href = wrapDownloadUrl(files[ed].driveUrl); } else { download(files[ed]); } });
         box.appendChild(b);
         if (ed === 'muse') {
           var hint = document.createElement('p');

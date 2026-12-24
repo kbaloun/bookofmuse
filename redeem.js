@@ -86,6 +86,18 @@ function wrapDownloadUrl(url) {
   } catch (e) { return url; }
 }
 
+// Download-click beacon (Dec 24, 2026): fire-and-forget tap log;
+// identity read from the form fields the reader already filled in.
+function clickBeacon(edition) {
+  try {
+    var v = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    var payload = JSON.stringify({ action: 'download-click', edition: edition,
+      path: 'redeem', code: v('r-code').toUpperCase(), name: v('r-name'), email: v('r-email') });
+    if (navigator.sendBeacon) navigator.sendBeacon(REDEEM_ENDPOINT, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+    else fetch(REDEEM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {}
+}
+
 function renderFiles(box, files, autoClickFirst, tag, step) {
   // Step-numbered buttons (Karel, Dec 22, 2026): readers stopped
   // after the Muse file, not realizing PDFs followed. Every file
@@ -122,6 +134,7 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
       a.style.padding = "0.9rem 1rem";
       a.style.textAlign = "center";
     }
+    a.addEventListener("click", function () { clickBeacon(f.edition || "en"); });
     a.textContent = labels[f.edition] || ("Download the book (" + (f.edition || "en").toUpperCase() + " PDF)");
     box.appendChild(a);
     // Desktop keeps the convenience auto-start; iOS Safari blocks
