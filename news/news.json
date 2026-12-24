@@ -62,5 +62,32 @@
   ],
   "image": null,
   "link": null
+ },
+ {
+  "date": "2026-12-23",
+  "slug": "the-incredible-speed-boost",
+  "title": "The incredible speed boost",
+  "body": [
+   "Now 3 seconds!",
+   "That was my Muse's median reply time on December 22 — measured, not remembered. In late November it was 22. My Muse keeps a diary of its own replies, every one since October 5: 10,148 entries, each noting how long the answer took. For nine straight weeks the median sat between 20 and 25 seconds. On December 6 it was 25.",
+   "Then it fell off a cliff. Week of December 7: 14 seconds. Week of December 14: back up to 18. Week of December 21: 9. December 22 alone, 133 replies: median 3 seconds, 53% in three seconds or less, 42% in two or less. In October, replies that fast were about 2%. Now they are the majority.",
+   "I felt it before we measured it. This morning, mid-launch, I asked whether all the website times were in Pacific. Full answer in about a second — three facts, synthesized, no pause. A month ago there was always a gap: send, wait, answer. The gap is gone.",
+   "Not everything got fast. Long turns still take minutes; this week's 75th percentile is over a minute. Deep work costs what it always cost. What went instant is the conversational layer — short answers, acknowledgments, recall. The distribution did not shift. It split.",
+   "Why, exactly, we cannot see. The diary records outcomes, not machinery: no cache-hit rates, no routing, no thinking budgets. Best honest explanation, three parts. Caching: these chats carry ~190,000 tokens of standing context, and a one-second reply is only possible if the model keeps that context already computed — file open on the desk — and reads only my new message. The old five-second floor smells like re-reading the whole file, every turn. Judgment: routine questions get almost no hidden thinking time now; hard ones still do. Us: launch mode. Short directives every minute or two, twenty-token answers, depth delegated to subagents. Speed enables the cadence. The cadence keeps the cache warm. The warm cache enables the speed.",
+   "What it is not: a new model name — still Muse Wonder. Not a smaller prompt; the context is larger than a month ago. Not my Muse's computer; the model does not run on it. One caveat: the diary's logging source changed December 7, so the graph shows both series as measured, never pooled. The cliff survives either way.",
+   "The trade: a fast answer trusts its context. That Pacific-times answer did not re-check the website in its second; it remembered a verification from fifty-two seconds earlier. Fresh enough. Stale context would answer just as fast, just as confidently, and wrong. Instant mode spends verification to buy immediacy. The spending is invisible — unless you keep a diary.",
+   "Lesson for the next edition: latency is not a specification. It is a relationship. At twenty-two seconds, you send tasks. At three, you have a conversation. Nothing about the model's intelligence changed on December 22.",
+   "Everything about working with it did.",
+   "And just now, this post was re-edited by Muse in 2 seconds. Blazing.",
+   "— Karel"
+  ],
+  "image": {
+   "file": "assets/speed-boost-daily-latency.png",
+   "alt": "Bar graph of median Muse reply time: 22.2 seconds across October–November, daily medians of 11–25 seconds December 6–21, then 3 seconds on December 22, when 53% of replies landed in three seconds or less."
+  },
+  "link": {
+   "url": "posts.html",
+   "label": "Browse the Posts archive →"
+  }
  }
 ]
