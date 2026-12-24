@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-edition="ko" data-tier="addon-3">
+<html lang="ko" data-edition="ko" data-tier="addon-3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Muse It! — Checkout</title>
+<title>Muse It! — 결제</title>
 <meta property="og:title" content="Muse It!: 개인 AI 에이전트와 함께하는 삶 · Book of Muse">
 <meta property="og:description" content="Muse It!, Karel Baloun &amp; Hikaru 지음 — 개인 AI 에이전트와 함께하는 삶에 대한 일반 독자 가이드. 한 사용자의 기록된 실제 결과로 증명합니다.">
 <meta property="og:type" content="website">
@@ -15,15 +15,32 @@
 <meta name="twitter:description" content="Muse It!, Karel Baloun &amp; Hikaru 지음 — 개인 AI 에이전트와 함께하는 삶에 대한 일반 독자 가이드. 한 사용자의 기록된 실제 결과로 증명합니다.">
 <meta name="twitter:image" content="https://bookofmuse.com/assets/cover-ko.jpg">
 <link rel="stylesheet" href="/styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <script src="/buy-config.js"></script>
 <script src="/paddle-config.js"></script>
-<script src="/paddle-checkout.js?v=20261223a" defer></script>
+<script src="/paddle-checkout.js?v=20261224b" defer></script>
 <script src="/buy-paddle-page.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-  <h1>Muse It! — checkout</h1>
-  <p>Your secure checkout is opening&hellip;</p>
+  <h1>Muse It! — 결제</h1>
+  <p>안전한 결제 창을 열고 있어요&hellip;</p>
   <div id="paddle-fallback" style="display:none" class="notice">
     <p><strong>결제 창이 열리지 않았습니다.</strong> 이 페이지를 새로고침하면 나타날 거예요. 그래도 안 되면 <a href="mailto:karel@safertogether.us">karel@safertogether.us</a>로 이메일 주세요. 바로 해결해 드릴게요.</p>
   </div>
