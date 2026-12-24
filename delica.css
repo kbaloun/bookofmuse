@@ -1,0 +1,40 @@
+/* Delica playful style — Dec 24, 2026. Warm paper, persimmon/indigo/matcha/gold. */
+:root{--paper:#f6f1e7;--card:#faf6ee;--ink:#2c2620;--muted:#5d554a;--line:#ddd2bf;--blue:#2e4a6b;--amber:#a97c24;--persimmon:#a44a28;--indigo:#2e4a6b;--matcha:#5f7434;--gold:#a97c24}
+body{background:#f6f1e7;background-image:radial-gradient(circle,#e8d9bd 1.2px,transparent 1.3px),radial-gradient(circle,#d9e0c8 1px,transparent 1.1px);background-size:46px 46px,64px 64px;background-position:0 0,22px 30px;color:#2c2620;font-family:Georgia,'Hiragino Mincho ProN','Yu Mincho',serif}
+h1,h2,h3{font-family:'Shippori Mincho B1',Georgia,'Hiragino Mincho ProN',serif;font-weight:600;color:#2e4a6b}
+h2{text-decoration:underline wavy #a44a28 2px;text-underline-offset:8px}
+a{color:#a44a28}
+header.site{background:#f6f1e7;color:#2c2620;border-bottom:2px wavy #ddd2bf}
+.brand{color:#2e4a6b;font-family:Georgia,serif}.brand span{color:#a44a28}
+nav a{color:#2c2620}nav a:hover{color:#a44a28}
+.lang-picker select{background:#faf6ee;color:#2c2620;border-color:#a97c24}
+.hero{background:linear-gradient(160deg,#efe7d8,#f6f1e7 60%);border-bottom:3px wavy #a97c24}
+.topcta a{background:#a44a28;color:#fff8ee;border-radius:999px;box-shadow:0 5px 0 #a97c24;transition:transform .15s}
+.topcta a:hover{background:#2e4a6b;transform:translateY(-3px) rotate(-.5deg)}
+.hero img.cover{border-radius:16px;transform:rotate(-1.5deg);box-shadow:0 14px 34px rgba(90,60,30,.28);border:6px solid #fffdf7}
+.tagline{color:#a44a28}
+.btn{background:#2e4a6b;border-radius:999px;box-shadow:0 4px 0 #a97c24;transition:transform .15s}
+.btn.amber{background:#5f7434;color:#fff8ee}
+.btn:hover{transform:translateY(-3px) rotate(-1deg);filter:none;background:#a44a28;color:#fff8ee}
+.card,.proof .stat{background:#faf6ee;border:1px solid #ddd2bf;border-radius:18px}
+.card:nth-child(odd){transform:rotate(-.4deg)}.card:nth-child(even){transform:rotate(.4deg)}
+.proof .stat{border-top:6px solid #a44a28}.proof .stat:nth-child(2){border-top-color:#5f7434}.proof .stat:nth-child(3){border-top-color:#a97c24}
+.stat .num{color:#2e4a6b}.proof .stat:nth-child(2) .num{color:#a44a28}.proof .stat:nth-child(3) .num{color:#5f7434}
+.rule{background:#efe7d8;border:2px dashed #a97c24}
+.notice{background:#efe7d8;border-color:#a44a28}
+footer.site{border-top:2px wavy #ddd2bf}
+/* Muse creature badge */
+.delica-muse{display:flex;align-items:center;gap:14px;justify-content:center;padding:18px 20px 0}
+.delica-muse img{width:92px;height:auto;animation:delica-bob 3.6s ease-in-out infinite}
+.delica-muse .bubble{background:#fffdf7;border:2px solid #ddd2bf;border-radius:18px;padding:10px 16px;font-style:italic;color:#2e4a6b;position:relative;transform:rotate(-1deg)}
+@keyframes delica-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.delica-muse img{animation:none}.btn,.topcta a{transition:none}}
+/* Christmas landings */
+main h1{font-family:'Shippori Mincho B1',Georgia,serif;color:#2e4a6b}
+main h1 strong{color:#a44a28;font-style:italic}
+img.hero{border:6px solid #fffdf7;transform:rotate(-1deg)}
+.cta{background:#a44a28!important;box-shadow:0 5px 0 #a97c24!important;transition:transform .15s}
+.cta:hover{background:#2e4a6b!important;transform:translateY(-3px) rotate(-1deg)}
+.price{color:#a44a28!important}
+.inside{background:#faf6ee!important;border:1px solid #ddd2bf!important;transform:rotate(.3deg)}
+.caption{color:#5f7434!important}
