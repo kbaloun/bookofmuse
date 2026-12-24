@@ -1,7 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Noto+Serif+Devanagari:wght@600;800&display=swap');
 /* Delica playful style — Dec 24, 2026. Warm paper, persimmon/indigo/matcha/gold. */
 :root{--paper:#f6f1e7;--card:#faf6ee;--ink:#2c2620;--muted:#5d554a;--line:#ddd2bf;--blue:#2e4a6b;--amber:#a97c24;--persimmon:#a44a28;--indigo:#2e4a6b;--matcha:#5f7434;--gold:#a97c24}
-body{background:#f6f1e7;background-image:radial-gradient(circle,#e8d9bd 1.2px,transparent 1.3px),radial-gradient(circle,#d9e0c8 1px,transparent 1.1px);background-size:46px 46px,64px 64px;background-position:0 0,22px 30px;color:#2c2620;font-family:Georgia,'Hiragino Mincho ProN','Yu Mincho',serif}
-h1,h2,h3{font-family:'Shippori Mincho B1',Georgia,'Hiragino Mincho ProN',serif;font-weight:600;color:#2e4a6b}
+body{background:#f6f1e7;background-image:radial-gradient(circle,#e8d9bd 1.2px,transparent 1.3px),radial-gradient(circle,#d9e0c8 1px,transparent 1.1px);background-size:46px 46px,64px 64px;background-position:0 0,22px 30px;color:#2c2620;font-family:Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif Devanagari',serif}
+h1,h2,h3{font-family:'Shippori Mincho B1',Georgia,'Hiragino Mincho ProN','Noto Serif Devanagari',serif;font-weight:600;color:#2e4a6b}
 h2{text-decoration:underline wavy #a44a28 2px;text-underline-offset:8px}
 a{color:#a44a28}
 header.site{background:#f6f1e7;color:#2c2620;border-bottom:2px wavy #ddd2bf}
@@ -30,7 +31,7 @@ footer.site{border-top:2px wavy #ddd2bf}
 @keyframes delica-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.delica-muse img{animation:none}.btn,.topcta a{transition:none}}
 /* Christmas landings */
-main h1{font-family:'Shippori Mincho B1',Georgia,serif;color:#2e4a6b}
+main h1{font-family:'Shippori Mincho B1',Georgia,'Noto Serif Devanagari',serif;color:#2e4a6b}
 main h1 strong{color:#a44a28;font-style:italic}
 img.hero{border:6px solid #fffdf7;transform:rotate(-1deg)}
 .cta{background:#a44a28!important;box-shadow:0 5px 0 #a97c24!important;transition:transform .15s}
@@ -73,4 +74,23 @@ header.site nav a{min-height:44px}
   .delica-muse img{animation:none}
   .btn,.cta,.topcta a,header.site nav a{transition:none}
   .btn:hover,.cta:hover,.topcta a:hover,header.site nav a:hover{transform:none}
+}
+
+/* QA fixes Dec 24 late: AA verbs/hover, footer, dark mode */
+.card .verb{color:#a44a28!important}
+.post-card a:hover,.posts a:hover{color:#a44a28!important}
+footer,footer.site{color:#5d554a}
+footer a{color:#8a3b1f}
+.fineprint{opacity:1!important;color:#5d554a}
+@media (prefers-color-scheme:dark){
+ body{background:#241e18;background-image:none;color:#f1e7d6}
+ h1,h2,h3,main h1{color:#e8d5ae}
+ .card,.proof .stat,.inside,.delica-muse .bubble{background:#332a21!important;color:#f1e7d6;border-color:#57493a!important}
+ header.site,.hero{background:#2b231c;color:#f1e7d6}
+ .brand,nav a,header.site nav a{color:#f1e7d6}
+ header.site nav a{background:#332a21;border-color:#57493a}
+ .muted,.byline,footer,footer.site,.fineprint{color:#cbbfa9}
+ a{color:#f0a37e}.tagline,.price{color:#f0a37e!important}
+ .rule,.notice{background:#332a21;border-color:#a97c24}
+ .lang-picker select{background:#332a21;color:#f1e7d6}
 }

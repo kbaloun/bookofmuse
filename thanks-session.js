@@ -186,7 +186,7 @@
                 : (_isAddon ? 3
                   : ((out.gift || _tier === 'gift-5' || _tier === 'waitlist-5')
                     ? 5 : 8)),
-              currency: out.currency || _meta.currency || 'USD' },
+              currency: _actual !== null ? (out.currency || _meta.currency || 'USD') : 'USD' },
             { eventID: proof });
           localStorage.setItem(_pk, '1');
         }

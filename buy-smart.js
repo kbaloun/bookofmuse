@@ -105,5 +105,10 @@
   try { tier = new URLSearchParams(window.location.search).get('tier'); } catch (e) {}
   if (!tier) tier = document.documentElement.getAttribute('data-tier');
   var url = tier === 'waitlist-5' ? cfg.STRIPE_WAITLIST_5 : tier === 'addon-3' ? cfg.STRIPE_ADDON_3 : cfg.STRIPE_PUBLIC_8;
+  try {
+    var q = new URLSearchParams(window.location.search), u = new URL(url);
+    q.forEach(function (v, k) { if (/^utm_/.test(k) || k === 'ref') u.searchParams.set(k, v); });
+    url = u.toString();
+  } catch (e) {}
   window.location.replace(url);
 })();
