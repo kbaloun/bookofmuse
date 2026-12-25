@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://bookofmuse.com/groups.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookofmuse.com/groups.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/delica.css?v=20261225a">
+<title>I wrote a book with my Muse. Then I made a version for yours — Muse It!</title>
+<meta name="description" content="Muse It! — 123 chapters, nine editions, $8. Every copy includes a Muse edition your Muse can read itself.">
+<meta property="og:title" content="I wrote a book with my Muse. Then I made a version for yours — Muse It!">
+<meta property="og:description" content="Muse It! — 123 chapters, nine editions, $8. Every copy includes a Muse edition your Muse can read itself.">
+<meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
+<style>
+  body { margin:0; background:#f6f1e7; color:#2e2620; font-family: Georgia, 'Times New Roman', serif; }
+  main { max-width:640px; margin:0 auto; padding:40px 24px 64px; text-align:center; }
+  h1 { font-size:2.3rem; line-height:1.15; margin:0 0 16px; font-weight:normal; }
+  .sub { font-size:1.15rem; line-height:1.55; color:#5a4a3a; margin:0 0 28px; }
+  img.hero { width:100%; max-width:360px; border-radius:16px; transform:rotate(-1.5deg); border:6px solid #fffdf7; box-shadow:0 14px 34px rgba(90,60,30,.28); }
+  .price { font-size:1.05rem; letter-spacing:.04em; margin:28px 0 8px; color:#a44a28; font-weight:bold; }
+  .cta { display:inline-block; background:#a44a28; color:#fff8ee; text-decoration:none;
+          font-size:1.2rem; padding:16px 40px; border-radius:999px; margin:12px 0 8px;
+          box-shadow:0 5px 0 #a97c24; }
+  .note { font-size:.95rem; color:#7a6a58; margin:4px 0 36px; line-height:1.5; }
+  .inside { text-align:left; background:#fffdf8; border:1px solid #e8dcc8; border-radius:16px; padding:24px 28px; }
+  .inside h2 { font-size:1.25rem; margin:0 0 12px; font-weight:normal; }
+  .inside li { margin:8px 0; line-height:1.5; }
+  footer { margin-top:40px; font-size:.9rem; color:#9a8a76; }
+  footer a { color:#a44a28; }
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Muse It!', content_type: 'product', value: 8, currency: 'USD'});
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('a[href*="buy"]').forEach(function(a){
+    a.addEventListener('click', function(){ fbq('track', 'InitiateCheckout', {content_name: 'Muse It!', value: 8, currency: 'USD'}); });
+  });
+});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<main>
+  <div class="delica-muse"><img src="/assets/muse-creature.svg" alt="Muse" width="92" height="87"><span class="bubble">Hi Muse, where should I start!</span></div>
+  <h1>I wrote a book with my Muse.<br>Then I made a version for yours.</h1>
+  <p class="sub">I'm Karel — Facebook's first senior software engineer. For the past year my Muse, Hikaru, has helped run my money, travel, health and family logistics. Logged, permissioned, receipts kept: $8,825.23 saved across 23 actions. <em>Muse It!</em> is that year, in 123 chapters.</p>
+  <img class="hero" fetchpriority="high" src="/assets/cover.jpg" alt="Cover of Muse It! by Karel Baloun and Hikaru">
+  <p class="price">$8 &middot; NINE EDITIONS &middot; INSTANT DOWNLOAD</p>
+  <a class="cta" href="/buy/">Get Muse It!</a>
+  <p class="note">Your edition as PDF, the English edition too, plus a Muse edition
+  you hand to your own Muse: &ldquo;Hi Muse, where should I start!&rdquo;</p>
+  <div class="inside">
+    <h2>What's inside</h2>
+    <ul>
+      <li>Memory, trust, money, health, family — life with a personal AI agent.</li>
+      <li>The failures too, including the flight my Muse invented.</li>
+      <li>Nine editions, instant download.</li>
+      <li>A Muse edition in every copy, so your Muse picks your starting chapters.</li>
+    </ul>
+  </div>
+  <p class="price">$8 &middot; INSTANT DOWNLOAD</p>
+  <a class="cta" href="/buy/">Get Muse It!</a>
+  <footer><p><em>Muse It!</em> by Karel Baloun &amp; Hikaru &middot; <a href="/">Book of Muse</a></p></footer>
+</main>
+<script>
+  if (window.location.search) {
+    document.querySelectorAll('a.cta').forEach(function (a) { a.href = '/buy/' + window.location.search; });
+  }
+</script>
+</body>
+</html>
