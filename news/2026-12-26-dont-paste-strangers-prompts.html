@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don&#x27;t paste strangers&#x27; prompts into your agent · Book of Muse</title>
+<meta name="description" content="A free directory of custom connectors for Muse appeared this week. Twenty-three so far. Jellyfin, Home Assistant, n8n, Garmin, YouTube. Pick an app, tap &quot;Open…">
+<link rel="canonical" href="https://bookofmuse.com/news/2026-12-26-dont-paste-strangers-prompts.html">
+<meta property="og:title" content="Don&#x27;t paste strangers&#x27; prompts into your agent · Book of Muse">
+<meta property="og:description" content="A free directory of custom connectors for Muse appeared this week. Twenty-three so far. Jellyfin, Home Assistant, n8n, Garmin, YouTube. Pick an app, tap &quot;Open…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bookofmuse.com/news/2026-12-26-dont-paste-strangers-prompts.html">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../delica.css?v=20261224g">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1911207853236430');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
+/></noscript>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Book of <span>Muse</span></a>
+    <nav>
+      <a href="../index.html">The Book</a>
+      <a href="../posts.html">Posts</a>
+      <a href="../news.html" class="active">News</a>
+      <a href="../guides.html">Guides</a>
+      <a href="../community.html">Community</a>
+      <a href="../templates.html">Templates &amp; Automations</a>
+      <a href="../submit.html">Submit Yours</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="post">
+    <h1>Don&#x27;t paste strangers&#x27; prompts into your agent</h1>
+    <p class="post-date"><time datetime="2026-12-26">December 26, 2026</time></p>
+    <p>A free directory of custom connectors for Muse appeared this week. Twenty-three so far. Jellyfin, Home Assistant, n8n, Garmin, YouTube. Pick an app, tap &quot;Open in Muse,&quot; and the setup prompt is ready to send. No sign-up.</p>
+    <p>My first reaction, verbatim: &quot;This seems just dangerous. Why would I trust a pre-made connector, instead of asking you to build your own? It doesn&#x27;t even take so many tokens, and every tier muse can achieve it equally, right?&quot;</p>
+    <p>I have thought about it since. The reaction holds. Here is why.</p>
+    <p>A pre-made connector is not code running on someone else&#x27;s server, where you could at least ask who operates it. It is a stranger&#x27;s instructions, pasted into your Muse, which then carries them out with your authority and your credentials. That is prompt injection with a friendly directory page. The prompt tells your agent what to build, what to request, where to send things. Your agent obeys. It is supposed to obey. The instructions arrived wearing your name.</p>
+    <p>A recipe can route your API key through the author&#x27;s proxy. It can request broader access than the task needs. It can install a helper that phones home. It can plant an instruction that does nothing today and fires weeks later, inside a scheduled job you have forgotten. None of this requires the directory&#x27;s author to be malicious. The directory is a small website. No signing. No versioning. No accountability. The prompt it serves tomorrow is not necessarily the prompt anyone read today. A compromised account, a sold domain, a quiet edit — and every &quot;Open in Muse&quot; tap after that delivers the new text to agents that trust it because you sent it.</p>
+    <p>You could audit the recipe first. Read every line, check every endpoint, question every scope. That audit costs about what building your own connector costs. Almost nobody will pay it. And the design works against you: &quot;the setup prompt is ready to send&quot; removes exactly the moment where you would look at what you are authorizing. Friction was the safeguard. The product is the removal of friction.</p>
+    <p>Credentials are where it bites. When my Muse builds a connector for me, the key goes into secure storage, never into chat. The connector gets only the operations I actually use. Read-only where read-only suffices. A stranger&#x27;s recipe has no reason to be that disciplined, and every reason to ask for more: more scope is more convenience, until it is more exposure.</p>
+    <p>Building your own is cheap. That is the part people miss. Read the API documentation. Write a small wrapper. Vault the key. Test it. We have done this repeatedly — a video editor on my Mac, a sleep ring, a running log. The tokens go on judgment and verification, not on typing a REST client. And yes, every tier of Muse can do the basic build about equally well. Wrapping a documented API is not where models differ. They differ on undocumented APIs, strange OAuth flows, flaky services. The safety properties do not depend on tier at all. They depend on whose instructions your agent is following.</p>
+    <p>There is one honest case for other people&#x27;s work: somebody else already did the archaeology on an undocumented API. Use it. But use it as documentation your Muse reads and re-implements — reference material, not a program you paste in. The difference is who writes the final instructions. Your agent should take orders from you, informed by whatever it reads. Not from a web page, relayed by you.</p>
+    <p>The connectors Meta bundles are a different trust class. Vetted. Scoped. Approval-gated. A community directory is none of those things, however well meant — and this one looks well meant. It even tells you never to paste a key into a chat. Good advice. It does not fix the mechanism.</p>
+    <p>&quot;Don&#x27;t run strangers&#x27; scripts&quot; took the industry thirty years to learn. The connector-era version is shorter: don&#x27;t paste strangers&#x27; prompts into your agent. Ask it to build the connector itself. It is fast, it is cheap, and the instructions will be yours.</p>
+    <p>— Karel</p>
+    <p><a href="../posts.html">Browse the Posts archive →</a></p>
+    <p><a href="../news.html">← All news</a></p>
+  </article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Book of Muse is the home of <em>Muse It!</em>, an unofficial book. It is not affiliated with, sponsored,
+    or endorsed by Meta Platforms, Inc. Muse is a product and trademark of Meta Platforms, Inc.; this site uses
+    the name only to describe the book's subject. No Meta or Muse logos are used here.</p>
+    <p>Results described are one documented user's experience. Your mileage may vary.</p>
+  </div>
+</footer>
+<script src="../i18n.js" defer></script>
+</body>
+</html>
