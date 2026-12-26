@@ -276,12 +276,12 @@
         b.style.display = 'block';
         b.style.margin = '0.5em 0';
         b.textContent = (window.BuyDownloads ? BuyDownloads.stepLabel(ed, i) : 'Download — ' + (cfg.EDITIONS[ed] || ed));
-        b.addEventListener('click', function () { clickBeacon(ed, out.code, out.email); if (files[ed].driveUrl) { window.location.href = wrapDownloadUrl(files[ed].driveUrl); } else { download(files[ed]); } });
+        b.addEventListener('click', function () { clickBeacon(ed, out.code, out.email); if (files[ed].driveUrl) { window.open(wrapDownloadUrl(files[ed].driveUrl),'_blank','noopener'); } else { download(files[ed]); } });
         box.appendChild(b);
         if (ed === 'muse') {
           var hint = document.createElement('p');
           hint.className = 'muse-hint';
-          hint.textContent = 'Download, then attach this file in any Muse chat and say: \u201cHi Muse, where should I start!\u201d';
+          hint.textContent = 'Paste your private Muse link from your email into Muse, or download then attach this file in any Muse chat and say: \u201cHi Muse, where should I start!\u201d';
           box.appendChild(hint);
         }
       });

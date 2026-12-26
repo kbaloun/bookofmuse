@@ -113,7 +113,7 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
     if (f.downloadUrl) {
       // PDF leg: direct Drive URL, tapped by the reader. No base64.
       a.href = wrapDownloadUrl(f.downloadUrl);
-      a.target = "_self";
+      a.target = "_blank"; a.rel="noopener"; a.download=f.fileName||"muse-it.pdf";
       a.rel = "noreferrer noopener";
     } else {
       // Muse edition only (small text file): base64 blob as before.
@@ -310,7 +310,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   const panelHead = document.createElement("strong");
   panelHead.textContent = "Start with your Muse — right now";
   const panelBody = document.createElement("p");
-  panelBody.textContent = "The Muse edition is saved. While your PDF downloads, attach that small file in any Muse chat and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
+  panelBody.textContent = "The Muse edition is saved. While your PDF downloads, paste your private Muse link (shown after redeeming) into any Muse chat, or attach that small file and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
   panel.appendChild(panelHead);
   panel.appendChild(panelBody);
   box.appendChild(panel);
