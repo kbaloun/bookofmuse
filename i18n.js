@@ -57,7 +57,7 @@
   var urlLocale = urlLang && LOCALES.filter(function (l) {
     return l.file === urlLang || l.lang === urlLang || l.code.toLowerCase() === String(urlLang).toLowerCase();
   })[0];
-  var locale = urlLocale || LOCALES.filter(function (l) { return l.code === (saved || detectLocale()); })[0] || LOCALES[0];
+  var locale = urlLocale || LOCALES.filter(function (l) { return l.code === saved; })[0] || LOCALES[0]; /* QA: no nav/timezone auto-switch; picker/url only */
 
   function buildPicker() {
     var header = document.querySelector('header.site .wrap');

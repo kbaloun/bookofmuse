@@ -106,3 +106,11 @@ footer a{color:#8a3b1f}
  a{color:#000!important;text-decoration:none}
  img{max-width:60%!important}
 }
+
+/* QA Dec 27 fixes */
+.notice{color:#2e2620}.notice a{color:#7a2d12}
+#gift-form label{display:block;margin:1em 0;font-weight:600}
+#gift-form input,#gift-form select,#gift-form textarea{display:block;width:100%;min-height:44px;margin-top:.35em;padding:.6em;font:inherit;box-sizing:border-box}
+#gift-form button[type=submit]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.8em 1.6em;border:0;border-radius:999px;background:#2e4a6b;color:#fff8ee;font:inherit;font-weight:700;cursor:pointer}
+.cover-cell figcaption a{display:inline-flex;align-items:center;min-height:44px;padding:0 .35em}
+@media(prefers-color-scheme:dark){.notice{color:#f6f1e7}.notice a{color:#ffd9a8}#gift-form input,#gift-form select,#gift-form textarea{background:#fffdf8;color:#2e2620}}
