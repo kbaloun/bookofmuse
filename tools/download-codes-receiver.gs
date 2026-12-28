@@ -111,7 +111,8 @@ function doGet(e){
  if(!code) return ContentService.createTextOutput('Muse It! private Muse link: add ?code=YOUR-CODE').setMimeType(ContentService.MimeType.TEXT);
  var ss=SpreadsheetApp.openById(SPREADSHEET_ID); var rows=ss.getSheetByName(CODES_SHEET).getDataRange().getValues();
  for(var i=1;i<rows.length;i++){ if(normalizeCode_(rows[i][0])!==code) continue;
-  var status=String(rows[i][4]||'').toLowerCase(); if(status==='revoked'||status==='held') break;
+  var status=String(rows[i][4]||'').toLowerCase();
+  if(status==='revoked'||status==='held'){ log_(ss.getSheetByName(LOG_SHEET),code,'',String(p.email||''),status==='revoked'?'revoked':'held-not-released',p.pdf?'email-download-page':'private-link'); break; }
   // Stable PDF link (Dec 28, 2026): email links to /download/ forever;
   // this mints a FRESH signed URL on tap. No code burn, no count,
   // status/redeemed_at untouched. Bound email must match.
@@ -120,8 +121,9 @@ function doGet(e){
    var bound=String(rows[i][2]||'').trim();
    var rowLang=String(rows[i][6]||EDITION).split('-')[0].toLowerCase();
    var entitled=(want==='en'||want===rowLang)&&EDITION_FILE_IDS.hasOwnProperty(want);
-   if(!entitled||(bound&&bound.toLowerCase()!==email.toLowerCase()))
-     return HtmlService.createHtmlOutput('<p>That download link is not valid for this code. Please use the link in your email, or reply to it and we will sort it out.</p>');
+   if(!entitled||(bound&&bound.toLowerCase()!==email.toLowerCase())){
+     log_(ss.getSheetByName(LOG_SHEET),code,'',email,'pdf-link-invalid','email-download-page');
+     return HtmlService.createHtmlOutput('<p>That download link is not valid for this code. Please use the link in your email, or reply to it and we will sort it out.</p>'); }
    var fresh=gcsSignedUrl_(want)||('https://drive.google.com/uc?export=download&id='+EDITION_FILE_IDS[want]);
    ss.getSheetByName(LOG_SHEET).appendRow([new Date(),code,'',email,want,'pdf-link-served:'+want,'email-download-page']);
    return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><main style="font-family:Georgia,serif;max-width:34rem;margin:3rem auto;padding:0 1rem;line-height:1.5"><h1>Your Muse It! PDF</h1><p>Tap below — this link was made fresh just now. It saves to your Downloads folder.</p><p><a style="display:block;text-align:center;font-weight:700;font-size:1.15rem;padding:1rem;border:2px solid #333;border-radius:12px;color:#111;text-decoration:none" href="'+escHtml_(fresh)+'">Download the book ('+escHtml_(want.toUpperCase())+' PDF)</a></p><p>Starting with Muse instead? Paste your private Muse link from your email into Muse and say: &ldquo;Hi Muse, where should I start!&rdquo;</p></main>');
@@ -398,7 +400,7 @@ function log_(logSheet, code, name, email, result, source) {
   // bogus codes never alert (probing would spam him). Dedupe marker is
   // a 'failure-alert-sent' log row for the code; if the email throws,
   // no marker is written and the next failure retries the alert.
-  var failure = /^(revoked|email-mismatch|already-redeemed|held-not-released|bad-status:|rest-without-redemption|edition-not-entitled:|file-fetch-failed)/.test(String(result));
+  var failure = /^(revoked|email-mismatch|already-redeemed|held-not-released|bad-status:|rest-without-redemption|edition-not-entitled:|file-fetch-failed|pdf-link-invalid)/.test(String(result));
   var alreadyAlerted = false;
   if (failure) {
     var prior = logSheet.getDataRange().getValues();
