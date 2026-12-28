@@ -6,8 +6,8 @@ and can diverge — record every live deploy here.
 
 | File | Project | Live version |
 |---|---|---|
-| download-codes-receiver.gs | Book of Muse — Download Codes Receiver | v21 (Dec 28, 2026) |
-| paid-fulfillment-receiver.gs | Muse It! — Paid Fulfillment | v16 (Dec 28, 2026) |
+| download-codes-receiver.gs | Book of Muse — Download Codes Receiver | v22 (Dec 28, 2026; alert deploy pending) |
+| paid-fulfillment-receiver.gs | Muse It! — Paid Fulfillment | v17 (Dec 28, 2026) |
 | submissions-receiver.gs | (submissions) | — |
 
 ## Known divergence (Dec 28, 2026, audit)
@@ -16,9 +16,11 @@ Live v21/v16 were implemented "functionally equivalently" in the
 editor, NOT pasted verbatim from this source, and diverged:
 paid HTML email stripped (missing code/redeem/steps/sign-off,
 gift loses sender/message), plain part still old, raw Muse URL
-as link text, HTML English in localized email. Fix in progress:
-paste source helpers verbatim, retest buyer+gift, then bump
-versions above. Live v20 variable spelled `idepotentReissue`.
+as link text, HTML English in localized email. P1 fix deployed
+paid v17 / download v22 Dec 28, buyer+gift verified all 9
+languages; repo sync after v22/v17 still to check, so live may
+differ from this source — deploy new changes as verbatim hunks,
+never whole-file overwrite, until sync is verified.
 
 Rule: edit source here first, paste verbatim to editor, deploy new
 version on same deployment, update table above in same commit.
