@@ -216,13 +216,17 @@ function offerNotifyButton(anchor) {
   anchor.after(btn);
 }
 
+let redeemInFlight = false;
 document.getElementById("redeem-form").addEventListener("submit", async function (ev) {
   ev.preventDefault();
+  if (redeemInFlight) return; // double-click/Enter: one redemption leg only
+  redeemInFlight = true;
   const status = document.getElementById("form-status");
   const form = ev.target;
   const reassurance = document.getElementById("redeem-reassurance");
 
   if (!form.checkValidity()) {
+    redeemInFlight = false;
     status.textContent = "Please complete all three fields.";
     form.reportValidity();
     return;
@@ -250,12 +254,14 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   try {
     out = await postRedeem(Object.assign({}, data, { part: "first" }));
   } catch (err) {
+    redeemInFlight = false;
     if (reassurance) reassurance.hidden = true;
     status.textContent =
       "That didn't go through — please try again in a moment. Your code has not been used.";
     return;
   }
   if (!out.ok) {
+    redeemInFlight = false;
     if (reassurance) reassurance.hidden = true;
     // Prefix and reason as separate exact-key text nodes, so the
     // i18n dictionary translates each (a composite string matches
