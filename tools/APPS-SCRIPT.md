@@ -23,3 +23,16 @@ versions above. Live v20 variable spelled `idepotentReissue`.
 Rule: edit source here first, paste verbatim to editor, deploy new
 version on same deployment, update table above in same commit.
 Secrets live in Script Properties only, never in these files.
+
+## Pending deploy (Dec 29, 2026)
+
+Download receiver: first-failure alert email to Karel — real-code
+failures (revoked/mismatch/already-redeemed/held/bad-status/
+rest-without-redemption/edition-not-entitled/file-fetch-failed)
+alert once per code (dedupe marker `failure-alert-sent` in
+Redemptions log), code masked to last 4, reason + UTC time +
+name/email/source; unknown/bogus codes never alert. Replaces the
+old unmasked every-time already-redeemed alert. Source committed
+first; deploy verbatim (alert hunks only if live diverged),
+new version same deployment, then bump table + test
+revoked/mismatch alert, repeat deduped, bogus silent.

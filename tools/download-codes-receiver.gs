@@ -283,7 +283,6 @@ function doPostInner_(e) {
           // fall through: bound email = entitlement, reissue links
         } else {
           log_(log, code, name, email, 'already-redeemed', source);
-          try{MailApp.sendEmail(NOTIFY_EMAIL,'[Book of Muse] already-redeemed alert: '+code,code+' '+email);}catch(e){}
           return json_({ ok: false, error: 'this code has already been used three times — use the email it was issued to, or contact us' });
         }
       }
@@ -391,7 +390,46 @@ function doPostInner_(e) {
 }
 
 function log_(logSheet, code, name, email, result, source) {
+  // First-failure alert (Dec 29, 2026, Karel): a REAL code failing
+  // (revoked / email-mismatch / already-redeemed / held / bad-status /
+  // rest-without-redemption / edition-not-entitled / file-fetch-failed)
+  // emails Karel once per code, code masked, reason + time included,
+  // so a stuck buyer is rescued instead of silently lost. Unknown /
+  // bogus codes never alert (probing would spam him). Dedupe marker is
+  // a 'failure-alert-sent' log row for the code; if the email throws,
+  // no marker is written and the next failure retries the alert.
+  var failure = /^(revoked|email-mismatch|already-redeemed|held-not-released|bad-status:|rest-without-redemption|edition-not-entitled:|file-fetch-failed)/.test(String(result));
+  var alreadyAlerted = false;
+  if (failure) {
+    var prior = logSheet.getDataRange().getValues();
+    for (var i = 1; i < prior.length; i++) {
+      if (normalizeCode_(prior[i][1]) === code &&
+          String(prior[i][5]) === 'failure-alert-sent') { alreadyAlerted = true; break; }
+    }
+  }
   logSheet.appendRow([new Date(), code, name, email, EDITION, result, source]);
+  if (!failure || alreadyAlerted) return;
+  var now = new Date();
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL,
+      '[Book of Muse] Download failed: ' + result + ' (' + maskCode_(code) + ')',
+      'A real Muse It! download code just failed. First failure for ' +
+      'this code; further failures for it will not alert again ' +
+      '(check the log).\n\n' +
+      'Reason: ' + result + '\n' +
+      'When: ' + now.toISOString() + ' (UTC)\n' +
+      'Code: ' + maskCode_(code) + ' (masked; full code in the log)\n' +
+      'Name: ' + name + '\n' +
+      'Email used: ' + email + '\n' +
+      'Source: ' + source + '\n' +
+      'Log: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit');
+    logSheet.appendRow([now, code, name, email, EDITION, 'failure-alert-sent', source]);
+  } catch (e) { /* no marker: next failure retries the alert */ }
+}
+
+function maskCode_(code) {
+  var c = normalizeCode_(code);
+  return c.length > 4 ? 'MUSEIT-\u2026' + c.slice(-4) : 'MUSEIT-\u2026';
 }
 
 function normalizeCode_(c) {
