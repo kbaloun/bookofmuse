@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Your download — Muse It!</title><link rel="stylesheet" href="/delica.css"></head>
+<body><main style="max-width:640px;margin:3rem auto;padding:1rem;line-height:1.55">
+<h1>Your Muse It! download</h1>
+<p><strong>Start with Muse (easiest).</strong> Copy your private link, paste it into Muse, and say: “Hi Muse, where should I start!”</p>
+<p><a id="muse" href="#">Your private Muse link</a></p>
+<p id="muse-raw" style="font-family:monospace;font-size:13px;word-break:break-all;background:#f6f1e7;padding:10px;border-radius:8px"></p>
+<p><strong>Or download the PDF</strong> — saves to your Downloads folder. This page link stays good; each tap makes a fresh download. Viewing this page uses nothing.</p>
+<p><a id="pdf" class="btn" style="display:block;text-align:center;font-weight:700;font-size:1.15rem;padding:1rem" href="#">Download the book (PDF)</a></p>
+<p id="alt"></p>
+<p>Trouble? <a id="redeem" href="/redeem.html">Open the download page with your code</a>, or reply to your email and we will sort it out.</p>
+</main><script>
+var q=new URLSearchParams(location.search),c=q.get("code")||"",e=q.get("email")||"",ed=(q.get("edition")||"en").toLowerCase();
+var exec="https://script.google.com/macros/s/AKfycbwhM4uR3Sp6j4a6fRQiRCjy2ohl0Q8muXvijaQf_0pT5AGPJKHulb0lMSJSt4JCFMFj/exec";
+var ml=exec+"?code="+encodeURIComponent(c);
+document.getElementById("muse").href=ml;document.getElementById("muse-raw").textContent=ml;
+var pdf=document.getElementById("pdf");
+pdf.href=exec+"?code="+encodeURIComponent(c)+"&email="+encodeURIComponent(e)+"&pdf="+encodeURIComponent(ed);
+pdf.textContent="Download the book ("+ed.toUpperCase()+" PDF)";
+if(ed!=="en"){var a=document.createElement("a");a.href=exec+"?code="+encodeURIComponent(c)+"&email="+encodeURIComponent(e)+"&pdf=en";a.textContent="Download the English PDF too";document.getElementById("alt").appendChild(a);}
+document.getElementById("redeem").href="/redeem.html?code="+encodeURIComponent(c)+"&email="+encodeURIComponent(e);
+</script></body></html>
