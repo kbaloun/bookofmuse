@@ -143,7 +143,12 @@
     if (data.name === 'checkout.closed' || data.name === 'checkout.error') {
       checkoutOpen = false;
       clearWatchdog();
-      try { window.dispatchEvent(new Event('bom-paddle-' + data.name.split('.')[1])); } catch (e) {}
+      if (data.name === 'checkout.error' && window.console) {
+        console.error('BomPaddle: checkout.error', data);
+      }
+      try {
+        window.dispatchEvent(new CustomEvent('bom-paddle-' + data.name.split('.')[1], { detail: data }));
+      } catch (e) {}
       return;
     }
     if (data.name === 'checkout.completed') {
@@ -187,6 +192,17 @@
        still on the homepage and can try again. */
   }
 
+  /* Paddle Checkout locales are a fixed allowlist (en, ja, ko, es, pt,
+     de, fr, ...): there is no Czech (cs) or Hindi (hi) checkout locale,
+     and passing one can make Checkout.open fail with checkout.error.
+     Map unsupported editions to English checkout copy; the edition in
+     customData still drives fulfillment language. */
+  function paddleLocale(ed) {
+    var supported = { en: 'en', ja: 'ja', ko: 'ko', es: 'es', pt: 'pt-BR',
+                      de: 'de', fr: 'fr' };
+    return supported[ed] || 'en';
+  }
+
   function openCheckout(tier, extra) {
     if (checkoutOpen) return Promise.resolve(true);
     tier = tier || tierFromUrl();
@@ -213,22 +229,16 @@
       lastCheckout = Object.assign({ tier: tier, edition: ed2 }, extra || {});
       var opts = {
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
-        settings: { displayMode: 'overlay', locale: ed2 },
+        settings: { displayMode: 'overlay', locale: paddleLocale(ed2) },
         customData: Object.assign({ tier: tier, source: location.hostname, edition: ed2 }, utm, extra || {})
       };
-      /* Edition pages price in local currency (ja ¥1,000 / gift ¥800):
-         prefill the edition's home country so Paddle shows local
-         pricing, not USD, even for an en-US browser. Buyer can still
-         change country at checkout. */
-      var COUNTRY_BY_EDITION = { ja: 'JP', cs: 'CZ', de: 'DE', fr: 'FR',
-                                 hi: 'IN', ko: 'KR', es: 'ES', pt: 'BR' };
-      if (COUNTRY_BY_EDITION[ed2]) {
-        opts.customer = { address: { countryCode: COUNTRY_BY_EDITION[ed2] } };
-      }
+      /* No customer country prefill: countryCode without a customer
+         email is rejected by Paddle and the overlay never opens
+         (checkout.error). Paddle collects/detects country itself. */
       dispatchStatus('opening');
       checkoutOpen = true;
       try { window.Paddle.Checkout.open(opts); }
-      catch (e) { checkoutOpen = false; throw e; }
+      catch (e) { checkoutOpen = false; if (window.console) console.error('BomPaddle: Checkout.open threw', e); throw e; }
       /* Open watchdog: Checkout.open() returning is not proof the
          overlay appeared. If no loaded/closed/error/completed
          event arrives, unstick checkoutOpen and tell the page, so
