@@ -314,7 +314,7 @@
   function localizeBuyPrice() {
     if (document.getElementById('gift-form')) return; /* gift.js owns it */
     if (/thanks|redeem|download/.test(location.pathname)) return;
-    var TOKEN = /\$8(?!\d|,\d|\.\d)|8\s*\u20ac|\u20ac\s*8(?!\d|,\d|\.\d)|\u00a51,?000|1,?000\s*\u5186|\u20a99,?000|\u20b9700|180\s*K\u010d|\u2026/g;
+    var TOKEN = /\$8(?!\d|,\d|\.\d)|8\s*\u20ac|\u20ac\s*8(?!\d|,\d|\.\d)|\u00a51,?000|1,?000\s*\u5186|\u20a99,?000|\u20b9700|180\s*K\u010d|\u00a36(?!\d|,\d|\.\d)|\u2026/g;
     var nodes = [];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
