@@ -146,7 +146,7 @@ function expiryText() {
   return EXPIRY_STRINGS[lang] || EXPIRY_STRINGS.en;
 }
 function isSignedDownload(f) {
-  if (!f || !f.downloadUrl) return false;
+  if (!f || typeof f.downloadUrl !== "string" || !f.downloadUrl) return false;
   if (f.downloadUrlExpiresInSeconds) return true;
   return f.downloadUrl.indexOf("storage.googleapis.com") !== -1 &&
     /X-Goog-(Expires|Signature)=/.test(f.downloadUrl);
@@ -162,9 +162,18 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
   ["en","ja","es","pt","cs","fr","de","ko","hi"].forEach(function (ed) {
     labels[ed] = "Step " + (step || 2) + " — Download the book (" + ed.toUpperCase() + " PDF)";
   });
+  /* Render guard: a malformed receiver payload (non-array, null
+     entries, non-string URLs/editions, missing base64) must not
+     throw and strand the reader with no buttons at all. */
+  if (!Array.isArray(files)) return;
+  files = files.filter(function (f) {
+    return f && typeof f === "object" &&
+      ((typeof f.downloadUrl === "string" && f.downloadUrl) ||
+       (typeof f.base64 === "string" && f.base64));
+  });
   files.forEach(function (f, idx) {
     const a = document.createElement("a");
-    if (f.downloadUrl) {
+    if (typeof f.downloadUrl === "string" && f.downloadUrl) {
       // PDF leg: direct Drive URL, tapped by the reader. No base64.
       a.href = wrapDownloadUrl(f.downloadUrl);
       a.target = "_blank"; a.rel="noopener"; a.download=f.fileName||"muse-it.pdf";
@@ -189,7 +198,7 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
       a.style.textAlign = "center";
     }
     a.addEventListener("click", function () { clickBeacon(f.edition || "en"); });
-    a.textContent = labels[f.edition] || ("Download the book (" + (f.edition || "en").toUpperCase() + " PDF)");
+    a.textContent = labels[f.edition] || ("Download the book (" + String(f.edition || "en").toUpperCase() + " PDF)");
     box.appendChild(a);
     // Desktop keeps the convenience auto-start; iOS Safari blocks
     // gesture-less blob downloads, so there the button waits for a tap.

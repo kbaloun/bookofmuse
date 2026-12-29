@@ -12,6 +12,44 @@
 (function () {
   var cfg = window.BOM_BUY;
   var edition = document.documentElement.getAttribute('data-edition') || 'en';
+  var VALID_LANGS = ['en','ja','ko','es','pt','cs','de','fr','hi'];
+  function validLang(x) {
+    var l = String(x || '').toLowerCase().split('-')[0];
+    if (l === 'jp') l = 'ja';
+    return VALID_LANGS.indexOf(l) !== -1 ? l : null;
+  }
+  /* Bare /buy, /buy5, /add follow the buyer's language, decided
+     BEFORE the rail: a valid ?lang= wins, then saved locale, then
+     navigator.language, then timezone. An invalid ?lang= is
+     ignored and the fallback chain still runs (it used to block
+     it). The chosen language is the purchased edition on either
+     rail, so ?lang=ja means the Japanese edition (and, via
+     decideRail, the Paddle rail) even for a US browser, unless
+     ?rail= explicitly pins Stripe. An explicit /<lang>/ path
+     keeps its own edition. */
+  var bare = /^\/(buy|buy5|add)\/?$/.test(window.location.pathname);
+  var bareWant = null;
+  if (bare) {
+    try { bareWant = validLang(new URLSearchParams(window.location.search).get('lang')); } catch (e) {}
+    if (!bareWant) {
+      var savedLoc = null;
+      try { savedLoc = localStorage.getItem('bom_locale'); } catch (e) {}
+      bareWant = validLang(savedLoc);
+    }
+    if (!bareWant) {
+      var navLang = validLang(navigator.language);
+      if (navLang && navLang !== 'en') bareWant = navLang;
+    }
+    if (!bareWant) {
+      /* English-language browser physically in a localized market
+         (e.g. en-US iPhone in Japan): timezone picks the edition. */
+      var tz2 = '';
+      try { tz2 = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var TZLANG = { 'Asia/Tokyo':'ja','Asia/Seoul':'ko','Europe/Prague':'cs','Europe/Berlin':'de','Europe/Vienna':'de','Europe/Zurich':'de','Europe/Paris':'fr','Europe/Madrid':'es','America/Mexico_City':'es','America/Sao_Paulo':'pt','Asia/Kolkata':'hi','Asia/Calcutta':'hi' };
+      bareWant = TZLANG[tz2] || null;
+    }
+    if (bareWant) edition = bareWant;
+  }
   try { localStorage.setItem(cfg.EDITION_KEY, edition); } catch (e) {}
 
   /* Region, decided the same way i18n.js picks a first-visit language —
@@ -83,34 +121,8 @@
 
   if (decideRail() === 'paddle') {
     var path = window.location.pathname;
-    /* Bare /buy (no language prefix) follows the buyer's language:
-       saved locale, then navigator.language, then timezone — a buyer
-       in Japan lands on /p/ja/buy/, not the English stub. An explicit
-       /<lang>/buy path or ?lang= always wins. */
-    var bare = /^\/(buy|buy5|add)\/?$/.test(path);
-    if (bare) {
-      var want = null;
-      try { want = new URLSearchParams(window.location.search).get('lang'); } catch (e) {}
-      if (!want) {
-        var savedLoc = null;
-        try { savedLoc = localStorage.getItem('bom_locale'); } catch (e) {}
-        if (savedLoc) want = savedLoc.split('-')[0];
-      }
-      if (!want) {
-        var navLang = (navigator.language || '').toLowerCase().split('-')[0];
-        if (navLang && navLang !== 'en') want = navLang;
-      }
-      if (!want) {
-        /* English-language browser physically in a localized market
-           (e.g. en-US iPhone in Japan): timezone picks the edition. */
-        var tz2 = '';
-        try { tz2 = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-        var TZLANG = { 'Asia/Tokyo':'ja','Asia/Seoul':'ko','Europe/Prague':'cs','Europe/Berlin':'de','Europe/Vienna':'de','Europe/Zurich':'de','Europe/Paris':'fr','Europe/Madrid':'es','America/Mexico_City':'es','America/Sao_Paulo':'pt','Asia/Kolkata':'hi','Asia/Calcutta':'hi' };
-        want = TZLANG[tz2] || effectiveLocale().split('-')[0];
-      }
-      if (['ja','ko','es','pt','cs','de','fr','hi'].indexOf(want) !== -1) {
-        path = '/' + want + path;
-      }
+    if (bare && bareWant && bareWant !== 'en') {
+      path = '/' + bareWant + path;
     }
     destination = '/p' + path.replace(/^\/ja2\//, '/ja/') + window.location.search; /* ja2 has no /p/ja2 stubs */
     window.location.replace(destination);
@@ -125,6 +137,7 @@
   try {
     var q = new URLSearchParams(window.location.search), u = new URL(url);
     q.forEach(function (v, k) { if (/^utm_/.test(k) || k === 'ref') u.searchParams.set(k, v); });
+    if (bare && bareWant) u.searchParams.set('locale', bareWant);
     url = u.toString();
   } catch (e) {}
   destination = url;

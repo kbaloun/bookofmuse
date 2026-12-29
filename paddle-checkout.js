@@ -28,12 +28,13 @@
       var lang = nav.split('-')[0];
       var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
       if (byLang[lang]) return byLang[lang];
-      if (lang !== 'en') return 'en-US'; /* unknown language: stay on the default rail */
+      if (lang !== 'en') return 'en-GB'; /* unknown non-English locale: Paddle MoR, not Stripe (same as buy-smart.js) */
       var region = nav.split('-')[1];
       if (region === 'gb') return 'en-GB';
       if (region === 'ca') return 'en-CA';
       if (region === 'au') return 'en-AU';
       if (region === 'sg') return 'en-SG';
+      if (region && region !== 'us') return 'en-GB';
       return 'en-US';
     }
     var tz = '';
@@ -51,6 +52,32 @@
     return 'en-US';
   }
   function region() { return effectiveLocale() === 'en-US' ? 'US' : 'NON-US'; }
+
+  /* One rail decision, identical to buy-smart.js / gift.js:
+     forced family first (data-rail, /p/... , /s/...), then
+     ?rail= pin, Japanese edition, remembered pin, then region.
+     Price display (localizeBuyPrice) and the homepage button
+     (wire) both use this, so the price shown is the price the
+     rail that actually opens will charge. */
+  function decideRail() {
+    var forced = document.documentElement.getAttribute('data-rail');
+    if (forced === 'stripe' || forced === 'paddle') return forced;
+    if (/^\/p\//.test(location.pathname)) return 'paddle';
+    if (/^\/s\//.test(location.pathname)) return 'stripe';
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('rail'); } catch (e) {}
+    if (fromUrl === 'stripe' || fromUrl === 'paddle') {
+      try { localStorage.setItem('bom-rail', fromUrl); } catch (e) {}
+      return fromUrl;
+    }
+    var ed = (document.documentElement.getAttribute('data-edition') ||
+      document.documentElement.lang || 'en').split('-')[0].toLowerCase();
+    if (ed === 'ja') return 'paddle';
+    var pin = null;
+    try { pin = localStorage.getItem('bom-rail'); } catch (e) {}
+    if (pin === 'stripe' || pin === 'paddle') return pin;
+    return region() === 'US' ? 'stripe' : 'paddle';
+  }
 
   function tierFromUrl() {
     try {
@@ -314,7 +341,10 @@
   function localizeBuyPrice() {
     if (document.getElementById('gift-form')) return; /* gift.js owns it */
     if (/thanks|redeem|download/.test(location.pathname)) return;
-    var TOKEN = /\$8(?!\d|,\d|\.\d)|8\s*\u20ac|\u20ac\s*8(?!\d|,\d|\.\d)|\u00a51,?000|1,?000\s*\u5186|\u20a99,?000|\u20b9700|180\s*K\u010d|\u00a36(?!\d|,\d|\.\d)|\u2026/g;
+    /* Placeholder is ellipsis + a private-use marker, and only
+       that exact sequence is a token: a bare ellipsis in the copy
+       ("Opening secure checkout…", prose) must never be eaten. */
+    var TOKEN = /\$8(?!\d|,\d|\.\d)|8\s*\u20ac|\u20ac\s*8(?!\d|,\d|\.\d)|\u00a51,?000|1,?000\s*\u5186|\u20a99,?000|\u20b9700|180\s*K\u010d|\u00a36(?!\d|,\d|\.\d)|\u2026\uE001/g;
     var nodes = [];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
@@ -342,22 +372,10 @@
       }
       TOKEN.lastIndex = 0;
     }
-    var ed = (document.documentElement.getAttribute('data-edition') ||
-      document.documentElement.lang || 'en').split('-')[0].toLowerCase();
-    var rail = null;
-    try { rail = new URLSearchParams(location.search).get('rail'); } catch (e) {}
-    if (rail !== 'stripe' && rail !== 'paddle') {
-      if (ed === 'ja') rail = 'paddle';
-      else {
-        try { rail = localStorage.getItem('bom-rail'); } catch (e) {}
-        if (rail !== 'stripe' && rail !== 'paddle') {
-          rail = region() === 'US' ? 'stripe' : 'paddle';
-        }
-      }
-    }
+    var rail = decideRail();
     if (rail === 'stripe') { swapAll('$8'); }
     else {
-      swapAll('\u2026');
+      swapAll('\u2026\uE001');
       previewPrice('public-8').then(function (formatted) {
         swapAll(formatted ? formatted.replace(/\.00$/, '') : '');
       });
@@ -365,7 +383,7 @@
     /* Founding/waitlist price on the same page ($5 / \u00a5800 / \u20a97,000 /
        \u20b9450 / 120 K\u010d / 5 \u20ac) has the identical cross-country
        mismatch; localize it against the waitlist price too. */
-    var FTOKEN = /\$5(?!\d|,\d|\.\d)|5\s*\u20ac|\u20ac\s*5(?!\d|,\d|\.\d)|\u00a5800|800\s*\u5186|\u20a97,?000|\u20b9450|120\s*K\u010d|\u22ef/g;
+    var FTOKEN = /US\$\s*5(?!\d)|\$5(?!\d|,\d|\.\d)|5\s*\$(?!\d)|5\s*-\s*\u20ac|5\s*\u20ac|\u20ac\s*5(?!\d|,\d|\.\d)|\u00a5800|800\s*\u5186|5\s*\u30c9\u30eb|\u20a97,?000|\u20b9450|120\s*K\u010d|\u22ef\uE002/g;
     var fnodes = [];
     var fwalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
@@ -388,7 +406,7 @@
       FTOKEN.lastIndex = 0;
     }
     if (rail === 'stripe') { fswap('$5'); return; }
-    fswap('\u22ef'); /* distinct from buy placeholder: both may share a text node */
+    fswap('\u22ef\uE002'); /* distinct marked placeholder: both may share a text node, and a bare \u22ef in copy is never eaten */
     previewPrice('waitlist-5').then(function (formatted) {
       fswap(formatted ? formatted.replace(/\.00$/, '') : '');
     });
@@ -400,7 +418,7 @@
      Paddle.js cannot load, the click falls back to the Stripe link so
      no buyer is ever stranded. */
   function wire() {
-    if (region() !== 'NON-US') return;
+    if (decideRail() !== 'paddle') return;
     var btn = document.querySelector('a[href*="buy.stripe.com"]');
     if (!btn) return;
     var status = document.createElement('p');

@@ -9,6 +9,20 @@
   var form = document.getElementById('gift-form');
   if (!form) return;
   var pageLang = (document.documentElement.lang || 'en').split('-')[0].toLowerCase();
+  var VALID_LANGS = ['en','ja','ko','es','pt','cs','de','fr','hi'];
+  function validLang(x) {
+    var l = String(x || '').toLowerCase().split('-')[0];
+    if (l === 'jp') l = 'ja';
+    return VALID_LANGS.indexOf(l) !== -1 ? l : null;
+  }
+  /* Root /gift/?lang=ja: the recipient-language default (the
+     sender page itself stays in its own language). Invalid
+     values are ignored. */
+  var queryLang = null;
+  if (/^\/gift\/?$/.test(location.pathname)) {
+    try { queryLang = validLang(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+  }
+  var recipientDefault = queryLang || pageLang;
   var STRINGS = {
     en: { note: 'At checkout, the email asked for is yours — the sender. The recipient is the address entered above; the book goes to them.', stripe: 'Stripe will ask again for the recipient email, their language, and your message — please enter the same details there. That checkout entry is what sends the gift.', bad: 'Please enter a valid recipient email.', soon: 'Gift checkout could not open — please try again in a moment.', long: 'For Stripe checkout, please shorten the gift message to 255 characters or less.', confirm: 'Please check before paying: the book will be sent to {email}.', typo: 'Did you mean {suggestion}? Fix it above, or press the gift button again to send to {email} exactly as typed.', opening: 'Opening secure checkout…' },
     ja: { note: '決済時に聞かれるメールアドレスは、送り主であるあなたのものです。受取人は上に入力したアドレスで、本はその人に届きます。', stripe: 'Stripeでも受取人のメールアドレス、言語、メッセージを聞かれます。同じ内容を入力してください。ギフトはその入力で送られます。', bad: '受取人の有効なメールアドレスを入力してください。', soon: 'ギフトの決済を開けませんでした。しばらくしてからもう一度お試しください。', long: 'Stripe決済では、ギフトメッセージを255文字以内に短くしてください。', confirm: 'お支払いの前にご確認ください。本は {email} に送られます。', typo: '{suggestion} の間違いではありませんか？上で直すか、もう一度ボタンを押すと {email} にそのまま送られます。', opening: '安全な決済を開いています…' },
@@ -23,24 +37,53 @@
   var t = STRINGS[pageLang] || STRINGS.en;
   function storageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function storageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* One rail decision, identical to buy-smart.js /
+     paddle-checkout.js: forced family (data-rail) first, then
+     ?rail= pin, Japanese edition, remembered pin, then region
+     from the same effectiveLocale() logic. */
+  function effectiveLocale() {
+    var saved = null;
+    try { saved = localStorage.getItem('bom_locale'); } catch (e) {}
+    if (saved) return saved;
+    var nav = (navigator.language || '').toLowerCase();
+    if (nav) {
+      if (nav === 'en-us') return 'en-US';
+      var lang = nav.split('-')[0];
+      var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
+      if (byLang[lang]) return byLang[lang];
+      if (lang !== 'en') return 'en-GB'; /* unknown non-English locale: Paddle MoR, not Stripe */
+      var region = nav.split('-')[1];
+      if (region === 'gb') return 'en-GB';
+      if (region === 'ca') return 'en-CA';
+      if (region === 'au') return 'en-AU';
+      if (region === 'sg') return 'en-SG';
+      if (region && region !== 'us') return 'en-GB';
+      return 'en-US';
+    }
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var TZ = {
+      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
+      'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
+      'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
+      'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
+      'Europe/London': 'en-GB'
+    };
+    if (TZ[tz]) return TZ[tz];
+    if (/^Australia\//.test(tz)) return 'en-AU';
+    if (/^America\/(Toronto|Vancouver|Winnipeg|Halifax|St_Johns|Edmonton|Regina|Whitehorse|Yellowknife)$/.test(tz)) return 'en-CA';
+    return 'en-US';
+  }
   function decideRail() {
-    var rail = document.documentElement.getAttribute('data-rail');
-    if (rail === 'stripe' || rail === 'paddle') return rail;
-    if (document.documentElement.getAttribute('data-edition') === 'ja') return 'paddle';
+    var forced = document.documentElement.getAttribute('data-rail');
+    if (forced === 'stripe' || forced === 'paddle') return forced;
     var pin = null;
     try { pin = new URLSearchParams(location.search).get('rail'); } catch (e) {}
     if (pin === 'stripe' || pin === 'paddle') { storageSet('bom-rail', pin); return pin; }
+    if (document.documentElement.getAttribute('data-edition') === 'ja') return 'paddle';
     pin = storageGet('bom-rail');
     if (pin === 'stripe' || pin === 'paddle') return pin;
-    var loc = (storageGet('bom_locale') || navigator.language || '').toLowerCase();
-    if (loc === 'en-us') return 'stripe';
-    if (/^(ja|ko|es|pt|cs|fr|de|hi)(-|$)/.test(loc)) return 'paddle';
-    if (/^en-(gb|ca|au|sg|ie|nz|in)(-|$)/.test(loc)) return 'paddle';
-    var tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    if (/^(America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage)|Pacific\/Honolulu)/.test(tz)) return 'stripe';
-    if (tz && !/^America\//.test(tz)) return 'paddle';
-    return loc ? 'paddle' : 'stripe';
+    return effectiveLocale() === 'en-US' ? 'stripe' : 'paddle';
   }
   var rail = decideRail();
   var note = document.getElementById('gift-checkout-email-note');
@@ -139,14 +182,18 @@
        to Japanese (Dec 29). Reset to the page default first; only
        a draft saved on this same page language may override it
        (that was the buyer's own recipient-language choice here). */
-    if (langInput && !userEdited['gift-lang'] &&
-        langInput.querySelector('option[value="' + pageLang + '"]')) {
-      langInput.value = pageLang;
+    if (langInput && !userEdited['gift-lang'] && validLang(recipientDefault)) {
+      langInput.value = recipientDefault;
     }
     var d = null;
     try { d = JSON.parse(storageGet('bom-gift') || 'null'); } catch (e) {}
-    if (!d) return;
-    if (d.ts && Date.now() - d.ts > 24 * 60 * 60 * 1000) { clearDraft(); return; }
+    /* A poisoned/corrupt draft (hand-edited localStorage, another
+       tool) must never break the form: only a plain object with
+       string fields and a known recipient edition is restored.
+       In particular recipient_edition is checked against the
+       language list, never interpolated into a selector. */
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+    if (typeof d.ts === 'number' && Date.now() - d.ts > 24 * 60 * 60 * 1000) { clearDraft(); return; }
     /* A draft from a different page language is a different gift
        context: restore nothing from it here. It stays stored, so
        returning to that page within the day still restores it. */
@@ -156,14 +203,16 @@
        block language/message restore entirely. Legacy drafts (no
        page_lang, saved before scoping) restore email/message but
        never the language — page language wins. */
-    if (emailInput && !emailInput.value && !userEdited['gift-email'] && d.recipient_email) {
+    if (emailInput && !emailInput.value && !userEdited['gift-email'] &&
+        typeof d.recipient_email === 'string' && d.recipient_email) {
       emailInput.value = d.recipient_email;
     }
-    if (d.page_lang === pageLang && langInput && !userEdited['gift-lang'] && d.recipient_edition &&
-        langInput.querySelector('option[value="' + d.recipient_edition + '"]')) {
-      langInput.value = d.recipient_edition;
+    if (!queryLang && d.page_lang === pageLang && langInput && !userEdited['gift-lang'] &&
+        validLang(d.recipient_edition)) {
+      langInput.value = validLang(d.recipient_edition);
     }
-    if (msgInput && !msgInput.value && !userEdited['gift-msg'] && d.message) {
+    if (msgInput && !msgInput.value && !userEdited['gift-msg'] &&
+        typeof d.message === 'string' && d.message) {
       msgInput.value = d.message;
     }
     updateConfirm();
@@ -180,7 +229,10 @@
      static $5 — that Payment Link really charges $5. */
   (function localizePrice() {
     if (rail !== 'paddle') return;
-    var TOKEN = /\$5(?:\.00)?|¥800|800\s*円|…/g; /* … = our placeholder */
+    /* Placeholder is ellipsis + a private-use marker, and only
+       that exact sequence is a token: a bare ellipsis in the copy
+       must never be eaten. */
+    var TOKEN = /\$5(?:\.00)?|¥800|800\s*円|…\uE003/g;
     var targets = [];
     var h1 = document.querySelector('h1');
     if (h1) targets.push(h1);
@@ -209,7 +261,7 @@
     }
     /* Placeholder first: never leave a possibly-wrong price up
        while the preview loads. */
-    swapAll('…');
+    swapAll('…\uE003');
     var tries = 0;
     (function attempt() {
       /* paddle-checkout.js is deferred, so BomPaddle may not exist

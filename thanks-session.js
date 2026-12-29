@@ -391,8 +391,10 @@
 
       /* Meta Pixel Purchase (Dec 24, 2026): fires ONLY on a verified
        * receiver response (out.ok), never on a bare thanks visit.
-       * Once per payment proof: localStorage guard + eventID=proof
-       * for Meta-side dedupe. Value is the actual charged amount +
+       * Once per payment proof: localStorage guard + a hashed
+       * eventID for Meta-side dedupe. The raw proof (a bearer
+       * session/transaction id) is never persisted in storage or
+       * sent to Meta — only its hash. Value is the actual charged amount +
        * currency from the receiver (Dec 24, 2026); the USD list price
        * is only the fallback when the actual amount is absent:
        * $3 translated-edition add-on, $5 gift / waitlist, else $8.
@@ -401,7 +403,12 @@
        * metadata — then a ?tier= on this page's URL; an add-on must
        * never fall back to the $8 book price. */
       try {
-        var _pk = 'bom-purchase-' + rail + '-' + proof;
+        var _ph = 5381;
+        for (var _pi = 0; _pi < proof.length; _pi++) {
+          _ph = ((_ph << 5) + _ph + proof.charCodeAt(_pi)) >>> 0;
+        }
+        var _proofHash = _ph.toString(36) + '-' + proof.length;
+        var _pk = 'bom-purchase-' + rail + '-' + _proofHash;
         if (window.fbq && !localStorage.getItem(_pk)) {
           var _meta = out.metadata || out.meta || {};
           var _tier = String(out.tier || out.priceTier || _meta.tier ||
@@ -421,7 +428,7 @@
                   : ((out.gift || _tier === 'gift-5' || _tier === 'waitlist-5')
                     ? 5 : 8)),
               currency: _actual !== null ? (out.currency || _meta.currency || 'USD') : 'USD' },
-            { eventID: proof });
+            { eventID: 'bom-' + rail + '-' + _proofHash });
           localStorage.setItem(_pk, '1');
         }
       } catch (e) {}
