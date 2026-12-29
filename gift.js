@@ -104,10 +104,15 @@
     confirmLine.textContent = t.confirm.replace('{email}', em) +
       (sug ? ' ' + t.typo.replace('{suggestion}', sug).replace('{email}', em) : '');
   }
+  var userEdited = {};
   [emailInput, langInput, msgInput].forEach(function (el) {
     if (!el) return;
-    el.addEventListener('input', function () { typoConfirmedFor = ''; updateConfirm(); });
-    el.addEventListener('change', updateConfirm);
+    el.addEventListener('input', function () {
+      typoConfirmedFor = ''; userEdited[el.id] = true; saveDraft(); updateConfirm();
+    });
+    el.addEventListener('change', function () {
+      userEdited[el.id] = true; saveDraft(); updateConfirm();
+    });
   });
   /* Draft restore: a buyer bounced back from Stripe/Paddle (or a
      reload mid-checkout) should not retype the recipient. Only
@@ -116,15 +121,34 @@
      on completion (paddle event here; thanks-session.js clears
      the Stripe path when the gift is confirmed). */
   function clearDraft() { try { localStorage.removeItem('bom-gift'); } catch (e) {} }
+  /* Persist as they type, not only on submit: a Paddle open failure,
+     reload, or back-navigation before submit must not lose the
+     recipient/language/message prefill (ja gift, Dec 29). */
+  function saveDraft() {
+    storageSet('bom-gift', JSON.stringify({
+      recipient_email: emailInput ? emailInput.value.trim().toLowerCase() : '',
+      recipient_edition: langInput ? langInput.value : pageLang,
+      message: msgInput ? msgInput.value : '',
+      ts: Date.now()
+    }));
+  }
   function restoreDraft() {
     var d = null;
     try { d = JSON.parse(storageGet('bom-gift') || 'null'); } catch (e) {}
-    if (!d || !d.recipient_email) return;
+    if (!d) return;
     if (d.ts && Date.now() - d.ts > 24 * 60 * 60 * 1000) { clearDraft(); return; }
-    if (emailInput && !emailInput.value) {
+    /* Each field independently, never over a field the buyer has
+       touched this visit — browser autofill of the email used to
+       block language/message restore entirely. */
+    if (emailInput && !emailInput.value && !userEdited['gift-email'] && d.recipient_email) {
       emailInput.value = d.recipient_email;
-      if (langInput && d.recipient_edition) langInput.value = d.recipient_edition;
-      if (msgInput && !msgInput.value && d.message) msgInput.value = d.message;
+    }
+    if (langInput && !userEdited['gift-lang'] && d.recipient_edition &&
+        langInput.querySelector('option[value="' + d.recipient_edition + '"]')) {
+      langInput.value = d.recipient_edition;
+    }
+    if (msgInput && !msgInput.value && !userEdited['gift-msg'] && d.message) {
+      msgInput.value = d.message;
     }
     updateConfirm();
   }
@@ -143,8 +167,12 @@
       st.textContent = '';
     }
   }
-  window.addEventListener('bom-paddle-closed', function () { setBusy(false); clearOpening(); });
-  window.addEventListener('bom-paddle-error', function () { setBusy(false); clearOpening(); });
+  window.addEventListener('bom-paddle-closed', function () { setBusy(false); clearOpening(); restoreDraft(); });
+  window.addEventListener('bom-paddle-error', function () {
+    setBusy(false); clearOpening(); restoreDraft();
+    var st = document.getElementById('gift-note');
+    if (st) { st.setAttribute('role', 'alert'); st.textContent = t.soon; }
+  });
   window.addEventListener('bom-paddle-completed', function () { clearDraft(); setBusy(false); });
   window.addEventListener('bom-paddle-status', function () {
     var st = document.getElementById('gift-note');

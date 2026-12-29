@@ -108,6 +108,7 @@
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        if (s.parentNode) s.parentNode.removeChild(s);
         reject(new Error('Paddle.js failed to load'));
       };
       document.head.appendChild(s);
@@ -242,7 +243,7 @@
         var el = document.getElementById('gift-note') ||
           document.querySelector('[data-paddle-status]');
         if (el) el.textContent = 'Checkout is taking a long time to open — please try again.';
-      }, 20000);
+      }, 12000);
       return true;
     });
   }
