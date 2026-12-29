@@ -128,11 +128,17 @@
         window.Paddle.Initialize({ token: cfg.CLIENT_TOKEN, eventCallback: onPaddleEvent });
         initialized = true;
       }
-      window.Paddle.Checkout.open({
+      var ed2 = document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0];
+      var opts = {
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
-        settings: { displayMode: 'overlay', /* no successUrl: it raced the checkout.completed redirect below and landed buyers on thanks.html with no ?txn= (Dec 23, 2026) */ locale: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) },
-        customData: Object.assign({ tier: tier, source: 'bookofmuse-homepage', edition: (document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0]) }, extra || {})
-      });
+        settings: { displayMode: 'overlay', locale: ed2 },
+        customData: Object.assign({ tier: tier, source: 'bookofmuse-homepage', edition: ed2 }, extra || {})
+      };
+      /* Japanese pages price in yen (gift ¥800): prefill JP so Paddle
+         shows yen, not USD, even for an en-US browser. Buyer can still
+         change country at checkout. */
+      if (ed2 === 'ja') opts.customer = { address: { countryCode: 'JP' } };
+      window.Paddle.Checkout.open(opts);
       return true;
     });
   }
