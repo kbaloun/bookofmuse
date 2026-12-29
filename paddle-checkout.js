@@ -71,13 +71,22 @@
     return null; /* fail closed: unknown tier never falls back to $8 */
   }
 
+  function openingText() {
+    var ed = (document.documentElement.getAttribute('data-edition') ||
+      document.documentElement.lang || 'en').split('-')[0].toLowerCase();
+    var m = { en: 'Opening secure checkout…', ja: '安全な決済を開いています…',
+      ko: '안전한 결제를 여는 중…', es: 'Abriendo el pago seguro…',
+      pt: 'Abrindo o pagamento seguro…', cs: 'Otevírám bezpečnou platbu…',
+      fr: 'Ouverture du paiement sécurisé…', de: 'Sichere Kasse wird geöffnet…',
+      hi: 'सुरक्षित चेकआउट खुल रहा है…' };
+    return m[ed] || m.en;
+  }
   function dispatchStatus(phase) {
     try {
       window.dispatchEvent(new CustomEvent('bom-paddle-status', { detail: { phase: phase } }));
     } catch (e) {}
-    var el = document.getElementById('gift-note') ||
-      document.querySelector('[data-paddle-status]');
-    if (el && phase === 'loading') el.textContent = 'Opening secure checkout…';
+    var el = document.querySelector('[data-paddle-status]');
+    if (el && phase === 'loading') el.textContent = openingText();
   }
 
   var paddleLoading = null;
@@ -250,8 +259,7 @@
         if (!checkoutOpen) return;
         checkoutOpen = false;
         try { window.dispatchEvent(new Event('bom-paddle-error')); } catch (e) {}
-        var el = document.getElementById('gift-note') ||
-          document.querySelector('[data-paddle-status]');
+        var el = document.querySelector('[data-paddle-status]');
         if (el) el.textContent = 'Checkout is taking a long time to open — please try again.';
       }, 12000);
       return true;
@@ -280,7 +288,7 @@
       ev.preventDefault();
       if (wireBusy) return;
       wireBusy = true;
-      status.textContent = 'Opening secure checkout…';
+      status.textContent = openingText();
       openCheckout(tierFromUrl()).then(function (opened) {
         if (!opened) { wireBusy = false; window.location.href = btn.href; }
       }).catch(function () {

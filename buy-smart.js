@@ -112,7 +112,7 @@
         path = '/' + want + path;
       }
     }
-    destination = '/p' + path + window.location.search;
+    destination = '/p' + path.replace(/^\/ja2\//, '/ja/') + window.location.search; /* ja2 has no /p/ja2 stubs */
     window.location.replace(destination);
     return;
   }

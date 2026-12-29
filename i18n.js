@@ -19,8 +19,8 @@
     { code: 'en-GB', flag: '🇬🇧', label: 'Proper British', file: 'en-GB', lang: 'en-GB' }
   ];
   var KEY = 'bom_locale';
-  var script = document.querySelector('script[src$="i18n.js"]');
-  var base = script ? script.getAttribute('src').replace(/i18n\.js$/, '') : '';
+  var script = document.querySelector('script[src*="i18n.js"]');
+  var base = script ? script.getAttribute('src').replace(/i18n\.js(\?.*)?$/, '') : '';
   /* First visit: default to the visitor's region — browser language first,
      then timezone (a static site has no server to read the IP, and we run no
      trackers). A language the reader picks always wins and is remembered. */
@@ -54,8 +54,11 @@
      browser. */
   var urlLang = null;
   try { urlLang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var urlLangNorm = urlLang && String(urlLang).trim().toLowerCase().split(/[-_]/)[0];
+  if (urlLangNorm === 'jp') urlLangNorm = 'ja';
   var urlLocale = urlLang && LOCALES.filter(function (l) {
-    return l.file === urlLang || l.lang === urlLang || l.code.toLowerCase() === String(urlLang).toLowerCase();
+    return l.file === urlLangNorm || l.lang.toLowerCase() === urlLangNorm ||
+      l.code.toLowerCase() === String(urlLang).trim().toLowerCase();
   })[0];
   var locale = urlLocale || LOCALES.filter(function (l) { return l.code === saved; })[0] || LOCALES[0]; /* QA: no nav/timezone auto-switch; picker/url only */
 
