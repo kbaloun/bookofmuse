@@ -55,9 +55,25 @@
   // empty redeem form. A gift sender gets gift wording instead —
   // they have no download code of their own to look for, and this
   // page must not claim the gift was sent before verification.
-  var FALLBACK = isGift
-    ? 'We could not confirm your gift on this page yet, so we cannot say it was sent. Please check your inbox (and spam folder) for your receipt, and ask your recipient whether Muse It! arrived. If nothing arrives, reply to that email or write to karel@safertogether.us and we will sort it out. Please do not buy the gift again.'
-    : 'Your download code and prefilled download link are on their way by email — please check your inbox (and spam folder) and use the link there.';
+  var GIFT_FALLBACK = 'We could not confirm your gift on this page yet, so we cannot say it was sent. Please check your inbox (and spam folder) for your receipt, and ask your recipient whether Muse It! arrived. If nothing arrives, reply to that email or write to karel@safertogether.us and we will sort it out. Please do not buy the gift again.';
+  /* Non-gift failure (QA Dec 29): never a bare "check email" — the
+     buyer needs the spam check, a support address, and an explicit
+     do-not-rebuy, in their language where we have it. */
+  var DOWNLOAD_FALLBACK = {
+    en: 'We could not confirm your download on this page yet. Please check your inbox (and spam folder) for your download code and prefilled download link, and use the link there. If nothing arrives, email karel@safertogether.us and we will sort it out. Please do not buy again.',
+    ja: '\u3053\u306e\u30da\u30fc\u30b8\u3067\u306f\u307e\u3060\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3092\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u53d7\u4fe1\u7bb1\uff08\u8ff7\u60d1\u30e1\u30fc\u30eb\u30d5\u30a9\u30eb\u30c0\u3082\uff09\u3067\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30b3\u30fc\u30c9\u3068\u5165\u529b\u6e08\u307f\u30ea\u30f3\u30af\u3092\u3054\u78ba\u8a8d\u306e\u3046\u3048\u3001\u305d\u306e\u30ea\u30f3\u30af\u3092\u3054\u5229\u7528\u304f\u3060\u3055\u3044\u3002\u5c4a\u3044\u3066\u3044\u306a\u3044\u5834\u5408\u306f karel@safertogether.us \u307e\u3067\u30e1\u30fc\u30eb\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u5bfe\u5fdc\u3057\u307e\u3059\u3002\u3082\u3046\u4e00\u5ea6\u8cfc\u5165\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002',
+    ko: '\uc774 \ud398\uc774\uc9c0\uc5d0\uc11c\ub294 \uc544\uc9c1 \ub2e4\uc6b4\ub85c\ub4dc\ub97c \ud655\uc778\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \ubc1b\uc740\ud3b8\uc9c0\ud568(\uc2a4\ud338\ud568\ub3c4)\uc5d0\uc11c \ub2e4\uc6b4\ub85c\ub4dc \ucf54\ub4dc\uc640 \ub9c1\ud06c\ub97c \ud655\uc778\ud574 \uadf8 \ub9c1\ud06c\ub97c \uc0ac\uc6a9\ud574 \uc8fc\uc138\uc694. \ub3c4\ucc29\ud558\uc9c0 \uc54a\uc73c\uba74 karel@safertogether.us\ub85c \uc774\uba54\uc77c \uc8fc\uc138\uc694. \ud574\uacb0\ud574 \ub4dc\ub9b4\uac8c\uc694. \ub2e4\uc2dc \uad6c\ub9e4\ud558\uc9c0 \ub9c8\uc138\uc694.',
+    es: 'A\u00fan no pudimos confirmar tu descarga en esta p\u00e1gina. Revisa tu bandeja de entrada (y la carpeta de spam) para ver tu c\u00f3digo de descarga y tu enlace ya completado, y usa ese enlace. Si no llega nada, escribe a karel@safertogether.us y lo resolvemos. No vuelvas a comprar.',
+    pt: 'Ainda n\u00e3o conseguimos confirmar seu download nesta p\u00e1gina. Verifique sua caixa de entrada (e a pasta de spam) para ver seu c\u00f3digo de download e seu link j\u00e1 preenchido, e use esse link. Se nada chegar, envie um e-mail para karel@safertogether.us e resolvemos. N\u00e3o compre de novo.',
+    cs: 'Va\u0161e sta\u017een\u00ed se na t\u00e9to str\u00e1nce zat\u00edm nepoda\u0159ilo potvrdit. Zkontrolujte pros\u00edm svou schr\u00e1nku (i slo\u017eku se spamem), zda tam je v\u00e1\u0161 k\u00f3d ke sta\u017een\u00ed a p\u0159edvypln\u011bn\u00fd odkaz, a pou\u017eijte ten odkaz. Pokud nic nep\u0159ijde, napi\u0161te na karel@safertogether.us a vy\u0159e\u0161\u00edme to. Pros\u00edm nekupujte znovu.',
+    fr: "Nous n'avons pas encore pu confirmer votre t\u00e9l\u00e9chargement sur cette page. V\u00e9rifiez votre bo\u00eete de r\u00e9ception (et le dossier spam) pour votre code de t\u00e9l\u00e9chargement et votre lien d\u00e9j\u00e0 rempli, et utilisez ce lien. Si rien n'arrive, \u00e9crivez \u00e0 karel@safertogether.us et nous r\u00e9glerons cela. N'achetez pas \u00e0 nouveau.",
+    de: 'Wir konnten deinen Download auf dieser Seite noch nicht best\u00e4tigen. Bitte pr\u00fcfe deinen Posteingang (und den Spam-Ordner) auf deinen Downloadcode und deinen vorausgef\u00fcllten Download-Link und nutze den Link dort. Wenn nichts ankommt, schreib an karel@safertogether.us, dann kl\u00e4ren wir es. Bitte kaufe nicht noch einmal.',
+    hi: '\u0907\u0938 \u092a\u0947\u091c \u092a\u0930 \u0939\u092e \u0905\u092d\u0940 \u0906\u092a\u0915\u093e \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0915\u094d\u0915\u093e \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0947\u0964 \u0915\u0943\u092a\u092f\u093e \u0905\u092a\u0928\u0947 \u0907\u0928\u092c\u0949\u0915\u094d\u0938 (\u0914\u0930 \u0938\u094d\u092a\u0948\u092e \u092b\u094b\u0932\u094d\u0921\u0930) \u092e\u0947\u0902 \u0905\u092a\u0928\u093e \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u094b\u0921 \u0914\u0930 \u092a\u0939\u0932\u0947 \u0938\u0947 \u092d\u0930\u093e \u0932\u093f\u0902\u0915 \u0926\u0947\u0916\u0947\u0902, \u0914\u0930 \u0935\u0939\u0940 \u0932\u093f\u0902\u0915 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0947\u0902\u0964 \u0905\u0917\u0930 \u0915\u0941\u091b \u0928 \u0906\u090f, \u0924\u094b karel@safertogether.us \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902, \u0939\u092e \u0920\u0940\u0915 \u0915\u0930 \u0926\u0947\u0902\u0917\u0947\u0964 \u0915\u0943\u092a\u092f\u093e \u0926\u094b\u092c\u093e\u0930\u093e \u0928 \u0916\u0930\u0940\u0926\u0947\u0902\u0964'
+  };
+  function fallbackText() {
+    if (isGift) return GIFT_FALLBACK;
+    return DOWNLOAD_FALLBACK[pickLang()] || DOWNLOAD_FALLBACK.en;
+  }
   function fallback(text) {
     if (isGift) {
       hideGiftSections();
@@ -71,11 +87,15 @@
         if (h1 && h1.parentNode) h1.parentNode.insertBefore(note, h1.nextSibling);
         else main.insertBefore(note, main.firstChild);
       }
-      if (note) note.textContent = text || FALLBACK;
+      if (note) note.textContent = text || fallbackText();
       return;
     }
+    /* Terminal failure: the disabled static Step buttons carry no
+       code and can never work here — hide the dead controls. */
+    var dead = host.querySelectorAll('a[data-static-download], :scope > .muse-hint');
+    for (var di = 0; di < dead.length; di++) dead[di].style.display = 'none';
     var loading = document.getElementById('downloads-loading');
-    if (loading) loading.textContent = text || FALLBACK;
+    if (loading) loading.textContent = text || fallbackText();
   }
 
   /* Page language for the strings below: receiver's buyerLang first,
@@ -172,7 +192,7 @@
     banner.id = 'gift-not-sent-banner';
     banner.setAttribute('role', 'alert');
     banner.textContent = text;
-    banner.style.cssText = 'background:#fde8e8;color:#7a1f1f;font-weight:700;font-size:1.1em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;';
+    banner.style.cssText = 'background:#fde8e8;color:#7a1f1f;font-weight:700;font-size:1.1em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;overflow-wrap:anywhere;';
     var main = document.querySelector('main');
     var h1 = main ? main.querySelector('h1') : null;
     if (h1 && h1.parentNode) h1.parentNode.insertBefore(banner, h1.nextSibling);
@@ -239,6 +259,9 @@
   }
   var _t0 = Date.now();
   var _elapsed = document.createElement('span');
+  /* Inside the aria-live note, a per-second tick would be announced
+     every second — keep the elapsed counter visual only. */
+  _elapsed.setAttribute('aria-hidden', 'true');
   _elapsed.textContent = ' \u00b7 0s';
   note.appendChild(_elapsed);
   var _tick = setInterval(function () {
@@ -279,8 +302,10 @@
   function fail() {
     alertWhenReady(false);
     if (isGift) { note.remove(); fallback(); return; }
-    note.textContent = FALLBACK;
+    note.textContent = fallbackText();
     fallback();
+    var loadingEl = document.getElementById('downloads-loading');
+    if (loadingEl) loadingEl.remove();
   }
 
   // Same base64 -> Blob -> download hand-off as redeem.js.
@@ -307,7 +332,18 @@
       body: JSON.stringify({ action: 'verifySession', rail: rail, proof: proof,
         edition: (params.get('edition') || (function () { try { return localStorage.getItem(cfg.EDITION_KEY) || ''; } catch (e) { return ''; } })()),
         lang: params.get('lang') || '', gift: params.get('gift') === '1' })
-    }).then(function (res) { return res.json(); })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (out) {
+        /* A definitive HTTP answer (bad/unknown/expired proof) will
+           not change on retry; transient statuses still retry. */
+        if (!res.ok && [400, 401, 403, 404, 410, 422].indexOf(res.status) !== -1) {
+          out = (out && typeof out === 'object') ? out : {};
+          out.ok = false;
+          out.definitive = true;
+        }
+        return out;
+      });
+    })
       .then(function (out) { if (timer) clearTimeout(timer); return out; },
             function (err) { if (timer) clearTimeout(timer); throw err; });
   }
@@ -315,6 +351,11 @@
     return verifyOnce().then(function (out) {
       if (out && out.ok) return out;
       if (out && out.emailFailed) return out;
+      /* Definitive verified errors: the receiver has already
+         verified what it can verify — retrying only delays the
+         fallback the buyer needs to see. */
+      if (out && (out.definitive === true || out.retryable === false ||
+                  out.verified === true || out.giftConfirmed === false)) return out;
       if (attempt >= 4) return out;
       return new Promise(function (resolve) {
         setTimeout(function () { resolve(verifyWithRetry(attempt + 1)); },
@@ -397,7 +438,7 @@
         banner.setAttribute('role', 'status');
         banner.textContent = gs[0].replace('{email}', out.recipientEmail || gs[1]);
         if (out.hasMessage === false) banner.textContent = banner.textContent.replace(/, with your message|、あなたのメッセージと一緒に|와 함께|con tu mensaje|com a sua mensagem|i s vaší zprávou|avec votre message|zusammen mit deiner Nachricht|संदेश सहित/, '');
-        banner.style.cssText = 'background:#ffcf3f;color:#1a1a1a;font-weight:700;font-size:1.15em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;';
+        banner.style.cssText = 'background:#ffcf3f;color:#1a1a1a;font-weight:700;font-size:1.15em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;overflow-wrap:anywhere;';
         var main = document.querySelector('main');
         var h1 = main ? main.querySelector('h1') : null;
         if (h1 && h1.parentNode) h1.parentNode.insertBefore(banner, h1.nextSibling);
@@ -467,7 +508,12 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'buy-button download-button';
-        b.style.display = 'block';
+        b.style.display = 'flex';
+        b.style.alignItems = 'center';
+        b.style.justifyContent = 'center';
+        b.style.minHeight = '48px';
+        b.style.width = '100%';
+        b.style.boxSizing = 'border-box';
         b.style.margin = '0.5em 0';
         b.textContent = (window.BuyDownloads ? BuyDownloads.stepLabel(ed, i) : 'Download — ' + (cfg.EDITIONS[ed] || ed));
         b.addEventListener('click', function () { clickBeacon(ed, out.code, out.email); var safe = files[ed].driveUrl ? wrapDownloadUrl(files[ed].driveUrl) : '#'; if (safe !== '#') { window.open(safe,'_blank','noopener'); } else if (files[ed].base64) { download(files[ed]); } });

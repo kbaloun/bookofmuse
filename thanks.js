@@ -20,8 +20,10 @@ const GOODREADS_URL = ""; // <-- set at launch wiring to the Goodreads book page
 const form = document.getElementById("thanks-form");
 const status = document.getElementById("form-status");
 
+let reviewInFlight = false;
 form.addEventListener("submit", async function (ev) {
   ev.preventDefault();
+  if (reviewInFlight) return;
 
   if (!form.checkValidity()) {
     status.textContent = "Please complete the required fields, including the permission checkbox.";
@@ -45,20 +47,32 @@ form.addEventListener("submit", async function (ev) {
     submitted_from: "bookofmuse.com/thanks",
   };
 
+  const submitBtn = form.querySelector('button[type="submit"]');
+  reviewInFlight = true;
+  if (submitBtn) submitBtn.disabled = true;
   status.textContent = "Sending…";
   try {
     // Same Apps Script pattern as submit.js: no-cors + text/plain makes
     // this a "simple request" (no preflight). The response is opaque —
     // a resolved fetch means "sent," not "confirmed received," and the
     // copy below is honest about that.
-    await fetch(REVIEW_ENDPOINT, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(data),
-    });
+    const ctrl = ("AbortController" in window) ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    try {
+      await fetch(REVIEW_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        signal: ctrl ? ctrl.signal : undefined,
+        body: JSON.stringify(data),
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    /* Opaque no-cors response: "sent from this page" is all we can
+       honestly claim — not that it is posted and visible. */
     status.textContent =
-      "Thank you — your review is posted on the Reviews page now, exactly as you wrote it.";
+      "Thank you — your review was sent. It should appear on the Reviews page shortly, exactly as you wrote it; if it doesn't, email karel@safertogether.us and we will sort it out.";
 
     // Reveal the Goodreads step with the reader's own words.
     const step = document.getElementById("goodreads-step");
@@ -69,13 +83,17 @@ form.addEventListener("submit", async function (ev) {
     } else {
       link.hidden = true;
       document.getElementById("gr-status").textContent =
-        "The book's Goodreads page opens at launch — hold on to your words above until then, or find the link on the Reviews page once it's live.";
+        "Hold on to your words above — you can paste them wherever you review books.";
     }
     step.hidden = false;
     step.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
-    status.textContent =
-      "That didn't go through — please try again in a moment. Nothing was recorded.";
+    status.textContent = (err && err.name === "AbortError")
+      ? "That took too long and timed out — please try again in a moment. If your review then appears twice, email karel@safertogether.us and we will remove the duplicate."
+      : "That didn't go through — please try again in a moment.";
+  } finally {
+    reviewInFlight = false;
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 

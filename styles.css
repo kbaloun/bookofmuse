@@ -144,3 +144,19 @@ article.post figure img{width:100%;height:auto;border-radius:10px}
 .cover-cell{margin:0;text-align:center}
 .cover-cell img{width:100%;height:auto;border-radius:8px;display:block;box-shadow:0 4px 14px rgba(28,36,48,.18)}
 .cover-cell figcaption{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:.9rem;color:var(--muted);margin-top:8px}
+
+/* QA Dec 29: buy/download buttons are real full-width tap targets. */
+.buy-button,.download-btn,.download-button{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:48px;box-sizing:border-box;
+  padding:14px 20px;margin:8px 0;border:0;border-radius:999px;
+  background:var(--blue);color:#fff;text-decoration:none;
+  font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  font-weight:700;font-size:1.05rem;line-height:1.25;text-align:center;
+  cursor:pointer;overflow-wrap:anywhere;
+}
+.buy-button:hover,.download-btn:hover,.download-button:hover{filter:brightness(1.08);color:#fff}
+.buy-button:focus-visible,.download-btn:focus-visible,.download-button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.buy-button[aria-disabled="true"],.download-btn[aria-disabled="true"],.download-button[aria-disabled="true"]{cursor:default}
+.btn{min-height:48px}
+#gift-confirm,#gift-sent-banner,#gift-not-sent-banner,#gift-fallback-note,.session-note{overflow-wrap:anywhere}

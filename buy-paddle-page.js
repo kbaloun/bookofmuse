@@ -96,7 +96,13 @@
 
   function go() {
     if (busy) return;
-    var t0 = (new URLSearchParams(window.location.search).get('tier') || document.documentElement.getAttribute('data-tier'));
+    /* Unknown ?tier= fails closed to the stub's own data-tier
+       (mirrors buy-smart.js) — never silently the $8 public tier. */
+    var t0 = null;
+    try { t0 = new URLSearchParams(window.location.search).get('tier'); } catch (e) {}
+    if (['public-8', 'waitlist-5', 'addon-3'].indexOf(t0) === -1) {
+      t0 = document.documentElement.getAttribute('data-tier');
+    }
     var tier = t0 === 'waitlist-5' ? 'waitlist-5' : t0 === 'addon-3' ? 'addon-3' : 'public-8';
     if (!window.BomPaddle) { fallback(); return; }
     busy = true;

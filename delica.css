@@ -114,3 +114,20 @@ footer a{color:#8a3b1f}
 #gift-form button[type=submit]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.8em 1.6em;border:0;border-radius:999px;background:#2e4a6b;color:#fff8ee;font:inherit;font-weight:700;cursor:pointer}
 .cover-cell figcaption a{display:inline-flex;align-items:center;min-height:44px;padding:0 .35em}
 @media(prefers-color-scheme:dark){.notice{color:#f6f1e7}.notice a{color:#ffd9a8}#gift-form input,#gift-form select,#gift-form textarea{background:#fffdf8;color:#2e2620}}
+
+/* QA Dec 29: 48px buy/download tap targets, overflow, raw-link contrast. */
+.buy-button,.download-btn,.download-button{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:48px;box-sizing:border-box;
+  padding:14px 20px;margin:8px 0;border:0;border-radius:999px;
+  background:#2e4a6b;color:#fff8ee;text-decoration:none;
+  font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  font-weight:700;font-size:1.05rem;line-height:1.25;text-align:center;
+  cursor:pointer;box-shadow:0 4px 0 #a97c24;overflow-wrap:anywhere;
+}
+.buy-button:hover,.download-btn:hover,.download-button:hover{background:#a44a28;color:#fff8ee}
+.buy-button:focus-visible,.download-btn:focus-visible,.download-button:focus-visible{outline:3px solid #a97c24;outline-offset:2px}
+.btn,.cta,.topcta a{min-height:48px}
+#gift-confirm,#gift-sent-banner,#gift-not-sent-banner,#gift-fallback-note,.session-note{overflow-wrap:anywhere}
+#muse-raw{color:#2e2620;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){#muse-raw{background:#f6f1e7;color:#2e2620}}

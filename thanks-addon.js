@@ -18,7 +18,12 @@
     a.href = '/' + code + '/add';
     a.className = 'download-btn addon-btn';
     a.textContent = 'Add: ' + (cfg.EDITIONS[code] || code) + ' — $3';
-    a.style.display = 'block';
+    a.style.display = 'flex';
+    a.style.alignItems = 'center';
+    a.style.justifyContent = 'center';
+    a.style.minHeight = '48px';
+    a.style.width = '100%';
+    a.style.boxSizing = 'border-box';
     a.style.margin = '0.4em 0';
     host.appendChild(a);
   });

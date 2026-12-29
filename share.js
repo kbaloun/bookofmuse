@@ -114,10 +114,50 @@
     setTimeout(function () { b.innerHTML = old; }, 2500);
   }
 
-  function copyLink(done) {
+  /* Copy status: failure must be visible and recoverable, never a
+     checkmark for a copy that did not happen. The URL itself is
+     shown selectable so long-press / Ctrl+C can finish the job. */
+  var copyStatus = document.createElement('p');
+  copyStatus.setAttribute('role', 'status');
+  copyStatus.setAttribute('aria-live', 'polite');
+  copyStatus.style.cssText = 'flex:1 1 100%;margin:0;overflow-wrap:anywhere;';
+  function showCopyFailure() {
+    copyStatus.textContent = '';
+    copyStatus.appendChild(document.createTextNode(
+      "Copy didn't work here — select and copy this link: "));
+    var urlSpan = document.createElement('span');
+    urlSpan.textContent = SHARE_URL;
+    urlSpan.style.userSelect = 'all';
+    copyStatus.appendChild(urlSpan);
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(urlSpan);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+  function copyLink(onOk) {
+    function fallbackCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = SHARE_URL;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      if (ok) { copyStatus.textContent = ''; onOk(); }
+      else showCopyFailure();
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(SHARE_URL).then(done, done);
-    } else { done(); }
+      navigator.clipboard.writeText(SHARE_URL).then(
+        function () { copyStatus.textContent = ''; onOk(); },
+        fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   }
 
   linkButton('facebook', 'Share on Facebook',
@@ -142,4 +182,5 @@
   actionButton('link', 'Copy link', function (b) {
     copyLink(function () { flash(b); });
   });
+  host.appendChild(copyStatus);
 })();

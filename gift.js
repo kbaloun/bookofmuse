@@ -47,7 +47,7 @@
   if (!note) {
     note = document.createElement('p');
     note.id = 'gift-checkout-email-note';
-    note.style.cssText = 'background:#fff3c4;color:#2e2620;border-left:4px solid #ffcf3f;padding:0.6em 0.8em;margin:1em 0;';
+    note.style.cssText = 'background:#fff3c4;color:#2e2620;border-left:4px solid #ffcf3f;padding:0.6em 0.8em;margin:1em 0;overflow-wrap:anywhere;';
     var btn0 = form.querySelector('button[type="submit"]');
     if (btn0) form.insertBefore(note, btn0); else form.appendChild(note);
   }
@@ -71,11 +71,14 @@
   if (!confirmLine) {
     confirmLine = document.createElement('p');
     confirmLine.id = 'gift-confirm';
-    confirmLine.setAttribute('aria-live', 'polite');
-    confirmLine.style.cssText = 'font-weight:700;margin:0.8em 0;';
+    /* No aria-live here: it updates on every keystroke, which a
+       screen reader would announce character by character. */
+    confirmLine.removeAttribute('aria-live');
+    confirmLine.style.cssText = 'font-weight:700;margin:0.8em 0;overflow-wrap:anywhere;';
     var btn1 = form.querySelector('button[type="submit"]');
     if (btn1) form.insertBefore(confirmLine, btn1); else form.appendChild(confirmLine);
   }
+  confirmLine.removeAttribute('aria-live');
   var typoConfirmedFor = '';
   function typoSuggestion(em) {
     var parts = String(em || '').split('@');
@@ -133,8 +136,15 @@
     if (btn) btn.disabled = busy;
     form.setAttribute('aria-busy', busy ? 'true' : 'false');
   }
-  window.addEventListener('bom-paddle-closed', function () { setBusy(false); });
-  window.addEventListener('bom-paddle-error', function () { setBusy(false); });
+  function clearOpening() {
+    var st = document.getElementById('gift-note');
+    if (st && (st.textContent === t.opening ||
+               st.textContent === 'Opening secure checkout…')) {
+      st.textContent = '';
+    }
+  }
+  window.addEventListener('bom-paddle-closed', function () { setBusy(false); clearOpening(); });
+  window.addEventListener('bom-paddle-error', function () { setBusy(false); clearOpening(); });
   window.addEventListener('bom-paddle-completed', function () { clearDraft(); setBusy(false); });
   window.addEventListener('bom-paddle-status', function () {
     var st = document.getElementById('gift-note');
@@ -145,6 +155,7 @@
      pageshow fires on that restore (and on first load, harmlessly). */
   window.addEventListener('pageshow', function () {
     setBusy(false);
+    clearOpening();
     restoreDraft();
     updateConfirm();
   });

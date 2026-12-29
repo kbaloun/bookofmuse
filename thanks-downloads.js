@@ -43,7 +43,12 @@ var BuyDownloads = {
   BuyDownloads.editionsFor(code).forEach(function (ed, i) {
     var a = document.createElement('a');
     a.className = 'buy-button download-button';
-    a.style.display = 'block';
+    a.style.display = 'flex';
+    a.style.alignItems = 'center';
+    a.style.justifyContent = 'center';
+    a.style.minHeight = '48px';
+    a.style.width = '100%';
+    a.style.boxSizing = 'border-box';
     a.style.margin = '0.5em 0';
     a.href = 'redeem.html?lang=' + encodeURIComponent(code) + '&edition=' + encodeURIComponent(ed);
     a.setAttribute('aria-disabled', 'true');

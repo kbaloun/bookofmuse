@@ -391,12 +391,16 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   const panelHead = document.createElement("strong");
   panelHead.textContent = "Start with your Muse — right now";
   const panelBody = document.createElement("p");
-  panelBody.textContent = "The Muse edition is saved. While your PDF downloads, paste your private Muse link (shown after redeeming) into any Muse chat, or attach that small file and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
+  /* iOS Safari gets no auto-click, so nothing is saved yet there —
+     say "tap Step 1" instead of claiming the file already saved. */
+  panelBody.textContent = (IS_IOS_SAFARI
+    ? "Tap Step 1 above to save the Muse edition. While your PDF downloads, paste your private Muse link (shown after redeeming) into any Muse chat, or attach that small file and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download."
+    : "The Muse edition is saved. While your PDF downloads, paste your private Muse link (shown after redeeming) into any Muse chat, or attach that small file and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.");
   panel.appendChild(panelHead);
   panel.appendChild(panelBody);
   if (out.museLink) {
     var museRaw = document.createElement("p");
-    museRaw.style.cssText = "font-family:monospace;font-size:13px;word-break:break-all;background:#f6f1e7;padding:10px;border-radius:8px";
+    museRaw.style.cssText = "font-family:monospace;font-size:13px;word-break:break-all;overflow-wrap:anywhere;background:#f6f1e7;color:#2e2620;padding:10px;border-radius:8px";
     museRaw.textContent = out.museLink;
     panel.appendChild(museRaw);
     var copyBtn = document.createElement("button");
@@ -552,6 +556,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
     waiting.appendChild(wLabel);
     waiting.appendChild(document.createTextNode(" (" + ed.toUpperCase() + ")"));
     const elapsed = document.createElement("span");
+    elapsed.setAttribute("aria-hidden", "true");
     const t0 = Date.now();
     elapsed.textContent = " \u00b7 0s";
     waiting.appendChild(elapsed);

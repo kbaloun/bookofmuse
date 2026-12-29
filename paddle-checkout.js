@@ -215,10 +215,15 @@
         settings: { displayMode: 'overlay', locale: ed2 },
         customData: Object.assign({ tier: tier, source: location.hostname, edition: ed2 }, utm, extra || {})
       };
-      /* Japanese pages price in yen (¥1,000 / gift ¥800): prefill JP so
-         Paddle shows yen, not USD, even for an en-US browser. Buyer can
-         still change country at checkout. */
-      if (ed2 === 'ja') opts.customer = { address: { countryCode: 'JP' } };
+      /* Edition pages price in local currency (ja ¥1,000 / gift ¥800):
+         prefill the edition's home country so Paddle shows local
+         pricing, not USD, even for an en-US browser. Buyer can still
+         change country at checkout. */
+      var COUNTRY_BY_EDITION = { ja: 'JP', cs: 'CZ', de: 'DE', fr: 'FR',
+                                 hi: 'IN', ko: 'KR', es: 'ES', pt: 'BR' };
+      if (COUNTRY_BY_EDITION[ed2]) {
+        opts.customer = { address: { countryCode: COUNTRY_BY_EDITION[ed2] } };
+      }
       dispatchStatus('opening');
       checkoutOpen = true;
       try { window.Paddle.Checkout.open(opts); }
