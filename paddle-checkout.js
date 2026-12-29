@@ -299,6 +299,101 @@
     });
   }
 
+  /* Buy price display must match what checkout will charge — the
+     gift-page lesson (Dec 29) applied to buy: a German homepage
+     promising "8 \u20ac" opened a \u00a5800 Paddle overlay from Japan, and
+     an en-US browser on that page would have paid Stripe's $8.
+     Predict the rail exactly as buy-smart.js will decide it
+     (?rail= pin, Japanese edition, remembered pin, then region):
+     Stripe rail shows $8; Paddle rail shows Paddle's own
+     IP-localized PricePreview total for the public price, with a
+     placeholder while it loads and no price at all if the preview
+     fails — never a static price from another country. Only the
+     known buy-price tokens are swapped; the $5 founding link and
+     the $8,825.23 savings figure are untouched. */
+  function localizeBuyPrice() {
+    if (document.getElementById('gift-form')) return; /* gift.js owns it */
+    if (/thanks|redeem|download/.test(location.pathname)) return;
+    var TOKEN = /\$8(?!\d|,\d|\.\d)|8\s*\u20ac|\u20ac\s*8(?!\d|,\d|\.\d)|\u00a51,?000|1,?000\s*\u5186|\u20a99,?000|\u20b9700|180\s*K\u010d|\u2026/g;
+    var nodes = [];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p === 'SCRIPT' || p === 'STYLE' || p === 'NOSCRIPT' || p === 'TEXTAREA') {
+          return NodeFilter.FILTER_REJECT;
+        }
+        TOKEN.lastIndex = 0;
+        return TOKEN.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    function swapAll(replacement) {
+      nodes.forEach(function (n) {
+        TOKEN.lastIndex = 0;
+        n.nodeValue = n.nodeValue.replace(TOKEN, replacement)
+          .replace(/\s{2,}/g, ' ').replace(/\s*\u2014\s*$/, '');
+      });
+      TOKEN.lastIndex = 0;
+      if (TOKEN.test(document.title)) {
+        TOKEN.lastIndex = 0;
+        document.title = document.title.replace(TOKEN, replacement)
+          .replace(/\s{2,}/g, ' ').replace(/\s*\u2014\s*$/, '');
+      }
+      TOKEN.lastIndex = 0;
+    }
+    var ed = (document.documentElement.getAttribute('data-edition') ||
+      document.documentElement.lang || 'en').split('-')[0].toLowerCase();
+    var rail = null;
+    try { rail = new URLSearchParams(location.search).get('rail'); } catch (e) {}
+    if (rail !== 'stripe' && rail !== 'paddle') {
+      if (ed === 'ja') rail = 'paddle';
+      else {
+        try { rail = localStorage.getItem('bom-rail'); } catch (e) {}
+        if (rail !== 'stripe' && rail !== 'paddle') {
+          rail = region() === 'US' ? 'stripe' : 'paddle';
+        }
+      }
+    }
+    if (rail === 'stripe') { swapAll('$8'); }
+    else {
+      swapAll('\u2026');
+      previewPrice('public-8').then(function (formatted) {
+        swapAll(formatted ? formatted.replace(/\.00$/, '') : '');
+      });
+    }
+    /* Founding/waitlist price on the same page ($5 / \u00a5800 / \u20a97,000 /
+       \u20b9450 / 120 K\u010d / 5 \u20ac) has the identical cross-country
+       mismatch; localize it against the waitlist price too. */
+    var FTOKEN = /\$5(?!\d|,\d|\.\d)|5\s*\u20ac|\u20ac\s*5(?!\d|,\d|\.\d)|\u00a5800|800\s*\u5186|\u20a97,?000|\u20b9450|120\s*K\u010d|\u22ef/g;
+    var fnodes = [];
+    var fwalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p === 'SCRIPT' || p === 'STYLE' || p === 'NOSCRIPT' || p === 'TEXTAREA') {
+          return NodeFilter.FILTER_REJECT;
+        }
+        FTOKEN.lastIndex = 0;
+        return FTOKEN.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var fnode;
+    while ((fnode = fwalker.nextNode())) fnodes.push(fnode);
+    if (!fnodes.length) return;
+    function fswap(replacement) {
+      fnodes.forEach(function (n) {
+        FTOKEN.lastIndex = 0;
+        n.nodeValue = n.nodeValue.replace(FTOKEN, replacement).replace(/\s{2,}/g, ' ');
+      });
+      FTOKEN.lastIndex = 0;
+    }
+    if (rail === 'stripe') { fswap('$5'); return; }
+    fswap('\u22ef'); /* distinct from buy placeholder: both may share a text node */
+    previewPrice('waitlist-5').then(function (formatted) {
+      fswap(formatted ? formatted.replace(/\.00$/, '') : '');
+    });
+  }
+
   /* Homepage wiring: for a non-US buyer, the pre-purchase button opens
      the Paddle overlay instead of following its Stripe href. US buyers
      are never touched — the anchor keeps its default behavior. If
@@ -332,8 +427,9 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wire);
+    document.addEventListener('DOMContentLoaded', function () { localizeBuyPrice(); wire(); });
   } else {
+    localizeBuyPrice();
     wire();
   }
 
