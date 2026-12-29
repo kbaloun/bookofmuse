@@ -600,19 +600,6 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/"/>
   </url>
-  <url><loc>https://bookofmuse.com/christmas</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-us-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-us-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-ca-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-ca-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-gb-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-gb-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-au-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-au-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-in-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-in-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-de-d</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://bookofmuse.com/christmas-de-f</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url>
     <loc>https://bookofmuse.com/help.html</loc>
     <lastmod>2026-12-24</lastmod>
@@ -901,6 +888,4 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://bookofmuse.com/hi/press.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookofmuse.com/press.html"/>
   </url>
-  <url><loc>https://bookofmuse.com/news/2026-12-26-dont-paste-strangers-prompts.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://bookofmuse.com/news/2026-12-23-the-incredible-speed-boost.html</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>
