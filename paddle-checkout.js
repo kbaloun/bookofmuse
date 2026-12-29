@@ -212,14 +212,7 @@
     return supported[ed] || 'en';
   }
 
-  function openCheckout(tier, extra) {
-    if (checkoutOpen) return Promise.resolve(true);
-    tier = tier || tierFromUrl();
-    if (!priceIdFor(tier)) return Promise.resolve(false); // tier not wired yet (e.g. add-on before its Paddle price exists)
-    if (TOKEN_PENDING) {
-      if (window.console) console.error('BomPaddle: client token not configured; checkout unavailable.');
-      return Promise.resolve(false);
-    }
+  function ensurePaddle() {
     return loadPaddle().then(function () {
       if (!initialized) {
         if (cfg.ENVIRONMENT === 'sandbox' && window.Paddle.Environment) {
@@ -228,6 +221,46 @@
         window.Paddle.Initialize({ token: cfg.CLIENT_TOKEN, eventCallback: onPaddleEvent });
         initialized = true;
       }
+    });
+  }
+
+  /* Localized price for display, from the same price ID checkout
+     will charge. No address is passed, so Paddle localizes by the
+     visitor's IP — the same country/currency the overlay will use
+     (e.g. a German gift page opened from Japan previews ¥800, not
+     the static $5). Resolves to Paddle's formatted total string,
+     or null if unavailable; callers must not fall back to a static
+     price that may not match the charge. */
+  function previewPrice(tier) {
+    tier = tier || tierFromUrl();
+    var priceId = priceIdFor(tier);
+    if (!priceId || TOKEN_PENDING) return Promise.resolve(null);
+    var work = ensurePaddle().then(function () {
+      if (!window.Paddle || !window.Paddle.PricePreview) return null;
+      return window.Paddle.PricePreview({
+        items: [{ priceId: priceId, quantity: 1 }]
+      }).then(function (res) {
+        var item = res && res.data && res.data.details &&
+          res.data.details.lineItems && res.data.details.lineItems[0];
+        var total = item && item.formattedTotals && item.formattedTotals.total;
+        return total ? String(total) : null;
+      });
+    });
+    var timeout = new Promise(function (resolve) {
+      setTimeout(function () { resolve(null); }, 8000);
+    });
+    return Promise.race([work, timeout]).catch(function () { return null; });
+  }
+
+  function openCheckout(tier, extra) {
+    if (checkoutOpen) return Promise.resolve(true);
+    tier = tier || tierFromUrl();
+    if (!priceIdFor(tier)) return Promise.resolve(false); // tier not wired yet (e.g. add-on before its Paddle price exists)
+    if (TOKEN_PENDING) {
+      if (window.console) console.error('BomPaddle: client token not configured; checkout unavailable.');
+      return Promise.resolve(false);
+    }
+    return ensurePaddle().then(function () {
       var ed2 = document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0];
       var utm = {};
       try {
@@ -304,5 +337,5 @@
     wire();
   }
 
-  window.BomPaddle = { openCheckout: openCheckout, region: region };
+  window.BomPaddle = { openCheckout: openCheckout, previewPrice: previewPrice, region: region };
 })();

@@ -129,21 +129,37 @@
       recipient_email: emailInput ? emailInput.value.trim().toLowerCase() : '',
       recipient_edition: langInput ? langInput.value : pageLang,
       message: msgInput ? msgInput.value : '',
+      page_lang: pageLang,
       ts: Date.now()
     }));
   }
   function restoreDraft() {
+    /* Page language is the default, always: a draft left on the
+       Japanese gift page must not make the German gift page default
+       to Japanese (Dec 29). Reset to the page default first; only
+       a draft saved on this same page language may override it
+       (that was the buyer's own recipient-language choice here). */
+    if (langInput && !userEdited['gift-lang'] &&
+        langInput.querySelector('option[value="' + pageLang + '"]')) {
+      langInput.value = pageLang;
+    }
     var d = null;
     try { d = JSON.parse(storageGet('bom-gift') || 'null'); } catch (e) {}
     if (!d) return;
     if (d.ts && Date.now() - d.ts > 24 * 60 * 60 * 1000) { clearDraft(); return; }
+    /* A draft from a different page language is a different gift
+       context: restore nothing from it here. It stays stored, so
+       returning to that page within the day still restores it. */
+    if (d.page_lang && d.page_lang !== pageLang) return;
     /* Each field independently, never over a field the buyer has
        touched this visit — browser autofill of the email used to
-       block language/message restore entirely. */
+       block language/message restore entirely. Legacy drafts (no
+       page_lang, saved before scoping) restore email/message but
+       never the language — page language wins. */
     if (emailInput && !emailInput.value && !userEdited['gift-email'] && d.recipient_email) {
       emailInput.value = d.recipient_email;
     }
-    if (langInput && !userEdited['gift-lang'] && d.recipient_edition &&
+    if (d.page_lang === pageLang && langInput && !userEdited['gift-lang'] && d.recipient_edition &&
         langInput.querySelector('option[value="' + d.recipient_edition + '"]')) {
       langInput.value = d.recipient_edition;
     }
@@ -153,6 +169,66 @@
     updateConfirm();
   }
   restoreDraft();
+  /* Price display must match what checkout will charge. The static
+     HTML price ($5, or ¥800 on the Japanese pages) is only one
+     country's price: Paddle charges by the buyer's country, so a
+     German gift page opened from Japan showed $5 and charged ¥800
+     (Dec 29). On the Paddle rail, replace the static token with a
+     placeholder immediately, then with Paddle's own IP-localized
+     PricePreview total for the gift price. If the preview fails,
+     show no price rather than a wrong one. Stripe rail keeps the
+     static $5 — that Payment Link really charges $5. */
+  (function localizePrice() {
+    if (rail !== 'paddle') return;
+    var TOKEN = /\$5(?:\.00)?|¥800|800\s*円|…/g; /* … = our placeholder */
+    var targets = [];
+    var h1 = document.querySelector('h1');
+    if (h1) targets.push(h1);
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) targets.push(btn);
+    function swapText(el, replacement) {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (TOKEN.test(node.nodeValue)) {
+          TOKEN.lastIndex = 0;
+          node.nodeValue = node.nodeValue.replace(TOKEN, replacement)
+            .replace(/\s{2,}/g, ' ').replace(/\s*—\s*$/, '');
+        }
+        TOKEN.lastIndex = 0;
+      }
+    }
+    function swapAll(replacement) {
+      targets.forEach(function (el) { swapText(el, replacement); });
+      if (TOKEN.test(document.title)) {
+        TOKEN.lastIndex = 0;
+        document.title = document.title.replace(TOKEN, replacement)
+          .replace(/\s{2,}/g, ' ').replace(/\s*—\s*$/, '');
+      }
+      TOKEN.lastIndex = 0;
+    }
+    /* Placeholder first: never leave a possibly-wrong price up
+       while the preview loads. */
+    swapAll('…');
+    var tries = 0;
+    (function attempt() {
+      /* paddle-checkout.js is deferred, so BomPaddle may not exist
+         yet when this script runs; wait for it briefly. */
+      if (window.BomPaddle && window.BomPaddle.previewPrice) {
+        window.BomPaddle.previewPrice('gift-5').then(function (formatted) {
+          if (formatted) {
+            /* Site style: $5 not $5.00; keep real cents otherwise. */
+            swapAll(formatted.replace(/\.00$/, ''));
+          } else {
+            swapAll('');
+          }
+        });
+        return;
+      }
+      if (++tries > 50) { swapAll(''); return; }
+      setTimeout(attempt, 100);
+    })();
+  })();
   var inFlight = false;
   function setBusy(busy) {
     inFlight = busy;
@@ -219,7 +295,7 @@
     updateConfirm();
     setBusy(true);
     if (status) status.textContent = t.opening;
-    storageSet('bom-gift', JSON.stringify({ recipient_email: em, recipient_edition: lang, message: msg, ts: Date.now() }));
+    storageSet('bom-gift', JSON.stringify({ recipient_email: em, recipient_edition: lang, message: msg, page_lang: pageLang, ts: Date.now() }));
     storageSet('bom-edition', lang);
     if (rail === 'paddle') {
       if (window.BomPaddle && window.BomPaddle.openCheckout) {
