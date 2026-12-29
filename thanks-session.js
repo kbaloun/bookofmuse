@@ -55,7 +55,17 @@
   // empty redeem form. A gift sender gets gift wording instead —
   // they have no download code of their own to look for, and this
   // page must not claim the gift was sent before verification.
-  var GIFT_FALLBACK = 'We could not confirm your gift on this page yet, so we cannot say it was sent. Please check your inbox (and spam folder) for your receipt, and ask your recipient whether Muse It! arrived. If nothing arrives, reply to that email or write to karel@safertogether.us and we will sort it out. Please do not buy the gift again.';
+  var GIFT_FALLBACK = {
+    en: 'We could not confirm your gift on this page yet, so we cannot say it was sent. Please check your inbox (and spam folder) for your receipt, and ask your recipient whether Muse It! arrived. If nothing arrives, reply to that email or write to karel@safertogether.us and we will sort it out. Please do not buy the gift again.',
+    ja: 'このページではまだギフトを確認できていないため、送信されたとは言えません。受信箱（迷惑メールフォルダも）で領収書をご確認のうえ、受取人に Muse It! が届いたかお尋ねください。何も届いていない場合は、そのメールに返信するか karel@safertogether.us へご連絡ください。対応します。ギフトをもう一度購入しないでください。',
+    ko: '이 페이지에서는 아직 선물을 확인하지 못해 보냈다고 말할 수 없습니다. 받은편지함(스팸함도)에서 영수증을 확인하고, 받는 분께 Muse It!이 도착했는지 물어봐 주세요. 아무것도 도착하지 않으면 그 이메일에 답장하거나 karel@safertogether.us로 연락 주세요. 해결해 드릴게요. 선물을 다시 구매하지 마세요.',
+    es: 'Aún no pudimos confirmar tu regalo en esta página, así que no podemos decir que se envió. Revisa tu bandeja de entrada (y la carpeta de spam) para ver tu recibo y pregunta a tu destinatario si Muse It! llegó. Si no llega nada, responde a ese correo o escribe a karel@safertogether.us y lo resolvemos. No vuelvas a comprar el regalo.',
+    pt: 'Ainda não conseguimos confirmar seu presente nesta página, então não podemos dizer que foi enviado. Verifique sua caixa de entrada (e a pasta de spam) para ver seu recibo e pergunte ao destinatário se o Muse It! chegou. Se nada chegar, responda a esse e-mail ou escreva para karel@safertogether.us e resolvemos. Não compre o presente de novo.',
+    cs: 'Váš dárek se na této stránce zatím nepodařilo potvrdit, takže nemůžeme říct, že byl odeslán. Zkontrolujte prosím svou schránku (i složku se spamem), zda tam je vaše potvrzení, a zeptejte se příjemce, zda Muse It! dorazil. Pokud nic nepřijde, odpovězte na ten e-mail nebo napište na karel@safertogether.us a vyřešíme to. Prosím nekupujte dárek znovu.',
+    fr: "Nous n'avons pas encore pu confirmer votre cadeau sur cette page, nous ne pouvons donc pas dire qu'il a été envoyé. Vérifiez votre boîte de réception (et le dossier spam) pour votre reçu et demandez à votre destinataire si Muse It! est arrivé. Si rien n'arrive, répondez à cet e-mail ou écrivez à karel@safertogether.us et nous réglerons cela. N'achetez pas le cadeau à nouveau.",
+    de: 'Wir konnten dein Geschenk auf dieser Seite noch nicht bestätigen, also können wir nicht sagen, dass es gesendet wurde. Bitte prüfe deinen Posteingang (und den Spam-Ordner) auf deine Bestätigung und frag die beschenkte Person, ob Muse It! angekommen ist. Wenn nichts ankommt, antworte auf diese E-Mail oder schreib an karel@safertogether.us, dann klären wir es. Bitte kaufe das Geschenk nicht noch einmal.',
+    hi: 'इस पेज पर हम अभी आपका उपहार पक्का नहीं कर सके, इसलिए यह नहीं कह सकते कि वह भेजा गया। कृपया अपने इनबॉक्स (और स्पैम फ़ोल्डर) में अपनी रसीद देखें और प्राप्तकर्ता से पूछें कि Muse It! पहुँचा या नहीं। अगर कुछ न आए, तो उस ईमेल का जवाब दें या karel@safertogether.us पर लिखें, हम ठीक कर देंगे। कृपया उपहार दोबारा न खरीदें।'
+  };
   /* Non-gift failure (QA Dec 29): never a bare "check email" — the
      buyer needs the spam check, a support address, and an explicit
      do-not-rebuy, in their language where we have it. */
@@ -71,7 +81,7 @@
     hi: '\u0907\u0938 \u092a\u0947\u091c \u092a\u0930 \u0939\u092e \u0905\u092d\u0940 \u0906\u092a\u0915\u093e \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u0915\u094d\u0915\u093e \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0947\u0964 \u0915\u0943\u092a\u092f\u093e \u0905\u092a\u0928\u0947 \u0907\u0928\u092c\u0949\u0915\u094d\u0938 (\u0914\u0930 \u0938\u094d\u092a\u0948\u092e \u092b\u094b\u0932\u094d\u0921\u0930) \u092e\u0947\u0902 \u0905\u092a\u0928\u093e \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u094b\u0921 \u0914\u0930 \u092a\u0939\u0932\u0947 \u0938\u0947 \u092d\u0930\u093e \u0932\u093f\u0902\u0915 \u0926\u0947\u0916\u0947\u0902, \u0914\u0930 \u0935\u0939\u0940 \u0932\u093f\u0902\u0915 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0947\u0902\u0964 \u0905\u0917\u0930 \u0915\u0941\u091b \u0928 \u0906\u090f, \u0924\u094b karel@safertogether.us \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902, \u0939\u092e \u0920\u0940\u0915 \u0915\u0930 \u0926\u0947\u0902\u0917\u0947\u0964 \u0915\u0943\u092a\u092f\u093e \u0926\u094b\u092c\u093e\u0930\u093e \u0928 \u0916\u0930\u0940\u0926\u0947\u0902\u0964'
   };
   function fallbackText() {
-    if (isGift) return GIFT_FALLBACK;
+    if (isGift) return GIFT_FALLBACK[pickLang()] || GIFT_FALLBACK.en;
     return DOWNLOAD_FALLBACK[pickLang()] || DOWNLOAD_FALLBACK.en;
   }
   function fallback(text) {
