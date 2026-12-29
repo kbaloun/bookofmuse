@@ -6,8 +6,8 @@ and can diverge — record every live deploy here.
 
 | File | Project | Live version |
 |---|---|---|
-| download-codes-receiver.gs | Book of Muse — Download Codes Receiver | v22 (Dec 28, 2026; alert deploy pending) |
-| paid-fulfillment-receiver.gs | Muse It! — Paid Fulfillment | v17 (Dec 28, 2026) |
+| download-codes-receiver.gs | Book of Muse — Download Codes Receiver | v23 (Dec 29, 2026; top-block localization pending) |
+| paid-fulfillment-receiver.gs | Muse It! — Paid Fulfillment | v17 (Dec 28, 2026; top-block localization pending) |
 | submissions-receiver.gs | (submissions) | — |
 
 ## Known divergence (Dec 28, 2026, audit)
@@ -38,3 +38,13 @@ old unmasked every-time already-redeemed alert. Source committed
 first; deploy verbatim (alert hunks only if live diverged),
 new version same deployment, then bump table + test
 revoked/mismatch alert, repeat deduped, bogus silent.
+
+## Pending gift-QA hunks (Dec 29, 2026, source only)
+Download: status allowlist doGet/rest, setupGcsProps removed,
+hyphenless code, exhaustion no-recount, notify nonfatal,
+links-email-failed alert, alert dedupe per reason 7d.
+Paid: duplicate email resend if L blank, notify nonfatal, code
+collision, Paddle quantity, Stripe complete, gift-language error,
+poll failure log, buyerLang/hasMessage, render-all-langs no-send test.
+Deploy with top-block v24/v18, verbatim hunks, then live tests in
+hidden_files/gift-qa-2026-12-29/report.md.

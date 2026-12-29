@@ -2,7 +2,7 @@
  * Book of Muse — paid fulfillment receiver (Google Apps Script).
  *
  * Built Dec 16, 2026. Companion to tools/download-codes-receiver.gs:
- * that receiver REDEEMS one-time codes; this one ISSUES them when a
+ * that receiver REDEEMS download codes; this one ISSUES them when a
  * Stripe payment for the book completes. Same no-new-account pattern
  * as the other receivers — a web app under Karel's Google account,
  * the private "Book of Muse — Download Codes" spreadsheet as the
@@ -131,31 +131,37 @@ var EDITION = 'en-locked-1.0-2026-12-22'; // locked at file lock, Dec 21, 2026; 
 var REDEEM_URL = 'https://bookofmuse.com/redeem.html';
 var DOWNLOAD_EXEC = 'https://script.google.com/macros/s/AKfycbwhM4uR3Sp6j4a6fRQiRCjy2ohl0Q8muXvijaQf_0pT5AGPJKHulb0lMSJSt4JCFMFj/exec';
 var DOWNLOAD_PAGE = 'https://bookofmuse.com/download/';
+
+// Top block localized all 9 languages (Dec 29, 2026): buyer/gift/
+// redemption email + download page. Lang = edition/lang param.
+var TOP_I18N_={"en": {"title": "Your download — Muse It!", "h1": "Your Muse It! download", "startStrong": "Start with Muse (easiest).", "startRest": "Copy your private link, paste it into Muse, and say: “Hi Muse, where should I start!”", "privateLink": "Your private Muse link", "orPdf": "Or download the PDF", "pdfNote": "saves to your Downloads folder; the link stays good and makes a fresh download each tap", "pageNote": "saves to your Downloads folder. This page link stays good; each tap makes a fresh download. Viewing this page uses nothing.", "downloadBook": "Download the book ({ed} PDF)", "englishToo": "Download the English PDF too", "trouble": "Trouble?", "openWithCode": "Open the download page with your code", "replySort": "or reply to your email and we will sort it out.", "yourCode": "Your code:", "openDownload": "Open the download page", "codeFilled": "code already filled in", "linksSubject": "Your Muse It! download links", "sign": "Happy reading,\nKarel", "pdfH1": "Your Muse It! PDF", "tapFresh": "Tap below — this link was made fresh just now. It saves to your Downloads folder.", "instead": "Starting with Muse instead? Paste your private Muse link from your email into Muse and say: “Hi Muse, where should I start!”", "invalid": "That download link is not valid for this code. Please use the link in your email, or reply to it and we will sort it out.", "staysGood": "this link stays good; it makes a fresh download each time you tap it.", "edNames": {"en": "English", "ja": "Japanese", "ko": "Korean", "es": "Spanish", "pt": "Portuguese", "cs": "Czech", "de": "German", "fr": "French", "hi": "Hindi"}}, "ja": {"title": "ダウンロード — Muse It!", "h1": "Muse It! のダウンロード", "startStrong": "まずはMuseから始めるのが一番簡単です。", "startRest": "下の専用リンクをコピーして、Museに貼り付けて、こう言ってください。「やあMuse、どこから始めればいい？」", "privateLink": "あなたの専用Museリンク", "orPdf": "またはPDFをダウンロード", "pdfNote": "ダウンロードフォルダに保存されます。このリンクはずっと使えて、タップするたびに新しいダウンロードが作られます", "pageNote": "ダウンロードフォルダに保存されます。このページのリンクはずっと使えます。タップするたびに新しいダウンロードが作られます。このページを見るだけでは何も消費されません。", "downloadBook": "本をダウンロード（{ed}版PDF）", "englishToo": "英語版PDFもダウンロード", "trouble": "うまくいかないときは、", "openWithCode": "コード入りのダウンロードページを開く", "replySort": "か、メールに返信してください。こちらで対応します。", "yourCode": "あなたのコード：", "openDownload": "ダウンロードページを開く", "codeFilled": "コードは入力済みです", "linksSubject": "Muse It! ダウンロードリンクはこちら", "sign": "楽しい読書を。\nKarel", "pdfH1": "Muse It! のPDF", "tapFresh": "下をタップしてください。このリンクは今作られたばかりです。ダウンロードフォルダに保存されます。", "instead": "Museから始めますか？メールにある専用MuseリンクをMuseに貼り付けて、こう言ってください。「やあMuse、どこから始めればいい？」", "invalid": "このダウンロードリンクは、このコードには使えません。メールにあるリンクを使うか、メールに返信してください。こちらで対応します。", "staysGood": "このリンクはずっと使えます。タップするたびに新しいダウンロードが作られます。", "edNames": {"en": "英語", "ja": "日本語", "ko": "韓国語", "es": "スペイン語", "pt": "ポルトガル語", "cs": "チェコ語", "de": "ドイツ語", "fr": "フランス語", "hi": "ヒンディー語"}}, "ko": {"title": "다운로드 — Muse It!", "h1": "Muse It! 다운로드", "startStrong": "Muse로 시작하는 게 가장 쉬워요.", "startRest": "아래 전용 링크를 복사해 Muse에 붙여넣고 이렇게 말하세요. \"안녕 Muse, 어디서부터 시작하면 좋을까?\"", "privateLink": "여러분의 전용 Muse 링크", "orPdf": "또는 PDF 다운로드", "pdfNote": "다운로드 폴더에 저장돼요. 링크는 계속 유효하고, 누를 때마다 새 다운로드가 만들어져요", "pageNote": "다운로드 폴더에 저장돼요. 이 페이지 링크는 계속 유효하고, 누를 때마다 새 다운로드가 만들어져요. 이 페이지를 보는 것만으로는 아무것도 소모되지 않아요.", "downloadBook": "책 다운로드({ed} PDF)", "englishToo": "영어 PDF도 다운로드", "trouble": "문제가 있나요?", "openWithCode": "코드가 입력된 다운로드 페이지 열기", "replySort": "또는 이메일에 답장해 주세요. 해결해 드릴게요.", "yourCode": "여러분의 코드:", "openDownload": "다운로드 페이지 열기", "codeFilled": "코드는 이미 입력되어 있어요", "linksSubject": "Muse It! 다운로드 링크예요", "sign": "즐거운 독서 되세요.\nKarel", "pdfH1": "Muse It! PDF", "tapFresh": "아래를 누르세요. 이 링크는 방금 새로 만들어졌어요. 다운로드 폴더에 저장돼요.", "instead": "Muse로 시작하시겠어요? 이메일에 있는 전용 Muse 링크를 Muse에 붙여넣고 이렇게 말하세요. \"안녕 Muse, 어디서부터 시작하면 좋을까?\"", "invalid": "이 다운로드 링크는 이 코드에 유효하지 않아요. 이메일에 있는 링크를 사용하거나, 이메일에 답장해 주세요. 해결해 드릴게요.", "staysGood": "이 링크는 계속 유효해요. 누를 때마다 새 다운로드가 만들어져요.", "edNames": {"en": "영어", "ja": "일본어", "ko": "한국어", "es": "스페인어", "pt": "포르투갈어", "cs": "체코어", "de": "독일어", "fr": "프랑스어", "hi": "힌디어"}}, "es": {"title": "Tu descarga — Muse It!", "h1": "Tu descarga de Muse It!", "startStrong": "Empieza con Muse (lo más fácil).", "startRest": "Copia tu enlace privado, pégalo en Muse y di: «Hola Muse, ¿por dónde empiezo?»", "privateLink": "Tu enlace privado de Muse", "orPdf": "O descarga el PDF", "pdfNote": "se guarda en tu carpeta de Descargas; el enlace sigue válido y crea una descarga nueva con cada toque", "pageNote": "se guarda en tu carpeta de Descargas. El enlace de esta página sigue válido; cada toque crea una descarga nueva. Ver esta página no consume nada.", "downloadBook": "Descargar el libro (PDF en {ed})", "englishToo": "Descargar también el PDF en inglés", "trouble": "¿Problemas?", "openWithCode": "Abre la página de descarga con tu código", "replySort": "o responde a tu correo y lo resolvemos.", "yourCode": "Tu código:", "openDownload": "Abrir la página de descarga", "codeFilled": "el código ya está completado", "linksSubject": "Tus enlaces de descarga de Muse It!", "sign": "Feliz lectura,\nKarel", "pdfH1": "Tu PDF de Muse It!", "tapFresh": "Toca abajo: este enlace se acaba de crear. Se guarda en tu carpeta de Descargas.", "instead": "¿Empiezas con Muse? Pega tu enlace privado de Muse, el de tu correo, en Muse y di: «Hola Muse, ¿por dónde empiezo?»", "invalid": "Ese enlace de descarga no es válido para este código. Usa el enlace de tu correo o responde a ese correo y lo resolvemos.", "staysGood": "este enlace sigue válido; crea una descarga nueva cada vez que lo tocas.", "edNames": {"en": "inglés", "ja": "japonés", "ko": "coreano", "es": "español", "pt": "portugués", "cs": "checo", "de": "alemán", "fr": "francés", "hi": "hindi"}}, "pt": {"title": "Seu download — Muse It!", "h1": "Seu download do Muse It!", "startStrong": "Comece com o Muse (o mais fácil).", "startRest": "Copie seu link privado, cole no Muse e diga: \"Oi Muse, por onde eu começo?\"", "privateLink": "Seu link privado do Muse", "orPdf": "Ou baixe o PDF", "pdfNote": "salva na sua pasta de Downloads; o link continua válido e cria um download novo a cada toque", "pageNote": "salva na sua pasta de Downloads. O link desta página continua válido; cada toque cria um download novo. Ver esta página não consome nada.", "downloadBook": "Baixar o livro (PDF em {ed})", "englishToo": "Baixar também o PDF em inglês", "trouble": "Problemas?", "openWithCode": "Abra a página de download com seu código", "replySort": "ou responda ao seu e-mail e resolvemos.", "yourCode": "Seu código:", "openDownload": "Abrir a página de download", "codeFilled": "o código já está preenchido", "linksSubject": "Seus links de download do Muse It!", "sign": "Boa leitura,\nKarel", "pdfH1": "Seu PDF do Muse It!", "tapFresh": "Toque abaixo — este link acabou de ser criado. Ele salva na sua pasta de Downloads.", "instead": "Vai começar com o Muse? Cole seu link privado do Muse, o do seu e-mail, no Muse e diga: \"Oi Muse, por onde eu começo?\"", "invalid": "Esse link de download não é válido para este código. Use o link do seu e-mail ou responda a ele e resolvemos.", "staysGood": "este link continua válido; ele cria um download novo cada vez que você toca.", "edNames": {"en": "inglês", "ja": "japonês", "ko": "coreano", "es": "espanhol", "pt": "português", "cs": "tcheco", "de": "alemão", "fr": "francês", "hi": "hindi"}}, "cs": {"title": "Tvé stažení — Muse It!", "h1": "Tvé stažení Muse It!", "startStrong": "Začni s Muse (nejjednodušší).", "startRest": "Zkopíruj svůj soukromý odkaz, vlož ho do Muse a řekni: „Ahoj Muse, kde mám začít?“", "privateLink": "Tvůj soukromý odkaz pro Muse", "orPdf": "Nebo si stáhni PDF", "pdfNote": "uloží se do složky Stažené soubory; odkaz zůstává platný a každé klepnutí vytvoří nové stažení", "pageNote": "uloží se do složky Stažené soubory. Odkaz na tuto stránku zůstává platný; každé klepnutí vytvoří nové stažení. Pouhé zobrazení této stránky nic nespotřebuje.", "downloadBook": "Stáhnout knihu (PDF {ed})", "englishToo": "Stáhnout i anglické PDF", "trouble": "Potíže?", "openWithCode": "Otevři stahovací stránku se svým kódem", "replySort": "nebo odpověz na svůj e-mail a vyřešíme to.", "yourCode": "Tvůj kód:", "openDownload": "Otevřít stahovací stránku", "codeFilled": "kód je už vyplněný", "linksSubject": "Tvé odkazy ke stažení Muse It!", "sign": "Příjemné čtení,\nKarel", "pdfH1": "Tvé PDF Muse It!", "tapFresh": "Klepni níže — tento odkaz byl právě vytvořen. Uloží se do složky Stažené soubory.", "instead": "Začínáš raději s Muse? Vlož svůj soukromý odkaz pro Muse ze svého e-mailu do Muse a řekni: „Ahoj Muse, kde mám začít?“", "invalid": "Tento odkaz ke stažení pro tento kód neplatí. Použij odkaz ze svého e-mailu, nebo na něj odpověz a vyřešíme to.", "staysGood": "tento odkaz zůstává platný; každé klepnutí vytvoří nové stažení.", "edNames": {"en": "angličtina", "ja": "japonština", "ko": "korejština", "es": "španělština", "pt": "portugalština", "cs": "čeština", "de": "němčina", "fr": "francouzština", "hi": "hindština"}}, "de": {"title": "Dein Download — Muse It!", "h1": "Dein Muse It! Download", "startStrong": "Starte mit Muse (am einfachsten).", "startRest": "Kopiere deinen privaten Link, füge ihn in Muse ein und sag: „Hi Muse, wo soll ich anfangen?“", "privateLink": "Dein privater Muse-Link", "orPdf": "Oder lade das PDF herunter", "pdfNote": "wird in deinem Downloads-Ordner gespeichert; der Link bleibt gültig und erstellt bei jedem Tippen einen frischen Download", "pageNote": "wird in deinem Downloads-Ordner gespeichert. Der Link zu dieser Seite bleibt gültig; jedes Tippen erstellt einen frischen Download. Das Ansehen dieser Seite verbraucht nichts.", "downloadBook": "Buch herunterladen ({ed} PDF)", "englishToo": "Auch das englische PDF herunterladen", "trouble": "Probleme?", "openWithCode": "Öffne die Download-Seite mit deinem Code", "replySort": "oder antworte auf deine E-Mail, und wir klären es.", "yourCode": "Dein Code:", "openDownload": "Download-Seite öffnen", "codeFilled": "Code ist schon eingetragen", "linksSubject": "Deine Muse It! Download-Links", "sign": "Viel Freude beim Lesen,\nKarel", "pdfH1": "Dein Muse It! PDF", "tapFresh": "Tippe unten — dieser Link wurde gerade frisch erstellt. Er wird in deinem Downloads-Ordner gespeichert.", "instead": "Startest du lieber mit Muse? Füge deinen privaten Muse-Link aus deiner E-Mail in Muse ein und sag: „Hi Muse, wo soll ich anfangen?“", "invalid": "Dieser Download-Link ist für diesen Code nicht gültig. Bitte nutze den Link in deiner E-Mail oder antworte darauf, und wir klären es.", "staysGood": "dieser Link bleibt gültig; er erstellt bei jedem Tippen einen frischen Download.", "edNames": {"en": "Englisch", "ja": "Japanisch", "ko": "Koreanisch", "es": "Spanisch", "pt": "Portugiesisch", "cs": "Tschechisch", "de": "Deutsch", "fr": "Französisch", "hi": "Hindi"}}, "fr": {"title": "Votre téléchargement — Muse It!", "h1": "Votre téléchargement Muse It!", "startStrong": "Commencez avec Muse (le plus simple).", "startRest": "Copiez votre lien privé, collez-le dans Muse et dites : « Salut Muse, par où je commence ? »", "privateLink": "Votre lien Muse privé", "orPdf": "Ou téléchargez le PDF", "pdfNote": "enregistré dans votre dossier Téléchargements ; le lien reste valable et crée un nouveau téléchargement à chaque toucher", "pageNote": "enregistré dans votre dossier Téléchargements. Le lien de cette page reste valable ; chaque toucher crée un nouveau téléchargement. Voir cette page ne consomme rien.", "downloadBook": "Télécharger le livre (PDF en {ed})", "englishToo": "Télécharger aussi le PDF en anglais", "trouble": "Un souci ?", "openWithCode": "Ouvrez la page de téléchargement avec votre code", "replySort": "ou répondez à votre e-mail et nous réglerons cela.", "yourCode": "Votre code :", "openDownload": "Ouvrir la page de téléchargement", "codeFilled": "le code est déjà rempli", "linksSubject": "Vos liens de téléchargement Muse It!", "sign": "Bonne lecture,\nKarel", "pdfH1": "Votre PDF Muse It!", "tapFresh": "Touchez ci-dessous — ce lien vient d’être créé. Il s’enregistre dans votre dossier Téléchargements.", "instead": "Vous commencez avec Muse ? Collez votre lien Muse privé, celui de votre e-mail, dans Muse et dites : « Salut Muse, par où je commence ? »", "invalid": "Ce lien de téléchargement n’est pas valable pour ce code. Utilisez le lien de votre e-mail, ou répondez-y et nous réglerons cela.", "staysGood": "ce lien reste valable ; il crée un nouveau téléchargement à chaque toucher.", "edNames": {"en": "anglais", "ja": "japonais", "ko": "coréen", "es": "espagnol", "pt": "portugais", "cs": "tchèque", "de": "allemand", "fr": "français", "hi": "hindi"}}, "hi": {"title": "आपका डाउनलोड — Muse It!", "h1": "आपका Muse It! डाउनलोड", "startStrong": "Muse से शुरू करें (सबसे आसान)।", "startRest": "अपना निजी लिंक कॉपी करें, Muse में लगाएँ, और कहिए: \"हाय Muse, मैं कहाँ से शुरू करूँ?\"", "privateLink": "आपका निजी Muse लिंक", "orPdf": "या PDF डाउनलोड करें", "pdfNote": "आपके Downloads फ़ोल्डर में सहेजा जाता है; लिंक बना रहता है और हर टैप पर नया डाउनलोड बनाता है", "pageNote": "आपके Downloads फ़ोल्डर में सहेजा जाता है। इस पेज का लिंक बना रहता है; हर टैप नया डाउनलोड बनाता है। इस पेज को देखने से कुछ खर्च नहीं होता।", "downloadBook": "किताब डाउनलोड करें ({ed} PDF)", "englishToo": "अंग्रेज़ी PDF भी डाउनलोड करें", "trouble": "परेशानी?", "openWithCode": "अपने कोड के साथ डाउनलोड पेज खोलें", "replySort": "या अपने ईमेल का जवाब दें, हम ठीक कर देंगे।", "yourCode": "आपका कोड:", "openDownload": "डाउनलोड पेज खोलें", "codeFilled": "कोड पहले से भरा हुआ है", "linksSubject": "आपके Muse It! डाउनलोड लिंक", "sign": "अच्छा पढ़िए,\nKarel", "pdfH1": "आपका Muse It! PDF", "tapFresh": "नीचे टैप करें — यह लिंक अभी-अभी बनाया गया है। यह आपके Downloads फ़ोल्डर में सहेजा जाता है।", "instead": "Muse से शुरू कर रहे हैं? अपने ईमेल का निजी Muse लिंक Muse में लगाएँ और कहिए: \"हाय Muse, मैं कहाँ से शुरू करूँ?\"", "invalid": "यह डाउनलोड लिंक इस कोड के लिए मान्य नहीं है। कृपया अपने ईमेल का लिंक इस्तेमाल करें, या उसका जवाब दें, हम ठीक कर देंगे।", "staysGood": "यह लिंक बना रहता है; हर टैप पर नया डाउनलोड बनाता है।", "edNames": {"en": "अंग्रेज़ी", "ja": "जापानी", "ko": "कोरियाई", "es": "स्पेनिश", "pt": "पुर्तगाली", "cs": "चेक", "de": "जर्मन", "fr": "फ़्रेंच", "hi": "हिंदी"}}};
+function topText_(lang){var l=String(lang||'en').split('-')[0].toLowerCase();return Object.prototype.hasOwnProperty.call(TOP_I18N_,l)?TOP_I18N_[l]:TOP_I18N_.en;}
+function topPdfLabel_(lang,ed){var t=topText_(lang);var edName=(t.edNames&&Object.prototype.hasOwnProperty.call(t.edNames,ed))?t.edNames[ed]:String(ed).toUpperCase();return t.downloadBook.replace('{ed}',function(){return edName;});}
 function escHtml_(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function museLink_(code){return DOWNLOAD_EXEC+'?code='+encodeURIComponent(code);}
-function stablePdfUrl_(code,email,edition){return DOWNLOAD_PAGE+'?code='+encodeURIComponent(code)+'&email='+encodeURIComponent(email)+'&edition='+encodeURIComponent(edition);}
+function stablePdfUrl_(code,email,edition,lang){return DOWNLOAD_PAGE+'?code='+encodeURIComponent(code)+'&email='+encodeURIComponent(email)+'&edition='+encodeURIComponent(edition)+'&lang='+encodeURIComponent(lang||edition);}
 function pdfEditionsFor_(lang){var l=normalizeEdition_(lang);var eds=[];if(l&&l!=='en')eds.push(l);eds.push('en');return eds;}
 // HTML buyer/gift email (Dec 28, 2026): Muse instruction FIRST,
 // labeled tappable links, stable /download/ PDF link (fresh signed
 // URL minted on tap, no code burn). Plain body keeps every URL.
-function codeEmailHtml_(greeting,intro,code,email,lang,t,extraHtml){
-  var ml=museLink_(code);
-  var redeem=REDEEM_URL+'?code='+encodeURIComponent(code)+'&email='+encodeURIComponent(email)+(lang?'&lang='+encodeURIComponent(lang):'');
-  var pdfs=pdfEditionsFor_(lang).map(function(ed){return '<p><a href="'+escHtml_(stablePdfUrl_(code,email,ed))+'">Download the book ('+ed.toUpperCase()+' PDF)</a></p>';}).join('');
+function codeEmailHtml_(greeting,intro,code,email,lang,t,extraHtml,copyLang){
+  var ml=museLink_(code);var copy=copyLang||lang;
+  var redeem=REDEEM_URL+'?code='+encodeURIComponent(code)+'&email='+encodeURIComponent(email)+(copy?'&lang='+encodeURIComponent(copy):'');
+  var tp=topText_(copy);var pdfs=pdfEditionsFor_(lang).map(function(ed){return '<p><a href="'+escHtml_(stablePdfUrl_(code,email,ed,copy))+'">'+escHtml_(topPdfLabel_(copy,ed))+'</a></p>';}).join('');
   return '<div style="font-family:Georgia,serif;font-size:17px;line-height:1.55;color:#222;max-width:36rem">'
    +'<p>'+escHtml_(greeting)+'</p><p>'+escHtml_(intro).replace(/\n/g,'<br>')+'</p>'
-   +'<p><strong>Start with Muse (easiest).</strong> Copy your private link below, paste it into Muse, and say: &ldquo;Hi Muse, where should I start!&rdquo;</p>'
-   +'<p><a href="'+escHtml_(ml)+'">Your private Muse link</a></p>'
+   +'<p><strong>'+escHtml_(tp.startStrong)+'</strong> '+escHtml_(tp.startRest)+'</p>'
+   +'<p><a href="'+escHtml_(ml)+'">'+escHtml_(tp.privateLink)+'</a></p>'
    +'<p style="font-family:monospace;font-size:13px;word-break:break-all;background:#f6f1e7;padding:10px;border-radius:8px">'+escHtml_(ml)+'</p>'
-   +'<p><strong>Or download the PDF</strong> (saves to your Downloads folder; the link stays good and makes a fresh download each tap):</p>'+pdfs
-   +'<p>Your code: <strong>'+escHtml_(code)+'</strong><br><a href="'+escHtml_(redeem)+'">Open the download page</a> (code already filled in)</p>'
+   +'<p><strong>'+escHtml_(tp.orPdf)+'</strong> ('+escHtml_(tp.pdfNote)+'):</p>'+pdfs
+   +'<p>'+escHtml_(tp.yourCode)+' <strong>'+escHtml_(code)+'</strong><br><a href="'+escHtml_(redeem)+'">'+escHtml_(tp.openDownload)+'</a> ('+escHtml_(tp.codeFilled)+')</p>'
    +(extraHtml||'')+'<p>'+escHtml_(t.sign).replace(/\n/g,'<br>')+'</p></div>';
 }
-function codeEmailPlain_(greeting,intro,code,email,lang,t,extra){
-  var ml=museLink_(code);
-  var redeem=REDEEM_URL+'?code='+encodeURIComponent(code)+'&email='+encodeURIComponent(email)+(lang?'&lang='+encodeURIComponent(lang):'');
-  var pdfs=pdfEditionsFor_(lang).map(function(ed){return 'Download the book ('+ed.toUpperCase()+' PDF): '+stablePdfUrl_(code,email,ed);}).join('\n');
-  return greeting+'\n\n'+intro+'\n\nStart with Muse (easiest): copy this private link, paste it into Muse, and say: "Hi Muse, where should I start!"\n'+ml+'\n\nOr download the PDF (saves to your Downloads folder; link stays good):\n'+pdfs+'\n\nYour code: '+code+'\nDownload page (code filled in): '+redeem+(extra||'')+'\n\n'+t.sign;
+function codeEmailPlain_(greeting,intro,code,email,lang,t,extra,copyLang){
+  var ml=museLink_(code);var copy=copyLang||lang;
+  var redeem=REDEEM_URL+'?code='+encodeURIComponent(code)+'&email='+encodeURIComponent(email)+(copy?'&lang='+encodeURIComponent(copy):'');
+  var tp=topText_(copy);var pdfs=pdfEditionsFor_(lang).map(function(ed){return topPdfLabel_(copy,ed)+': '+stablePdfUrl_(code,email,ed,copy);}).join('\n');
+return greeting+'\n\n'+intro+'\n\n'+tp.startStrong+' '+tp.startRest+'\n'+ml+'\n\n'+tp.orPdf+' ('+tp.pdfNote+'):\n'+pdfs+'\n\n'+tp.yourCode+' '+code+'\n'+tp.openDownload+' ('+tp.codeFilled+'): '+redeem+(extra||'')+'\n\n'+t.sign;
 }
 
 // Karel's ruling, Dec 20, 2026: downloads are available right at
@@ -244,6 +250,88 @@ function gcsSignedUrl_(edition) {
   } catch (err) { return ''; }
 }
 
+
+// Masked identifiers for Karel-facing alerts: enough to find the
+// sheet row, never the usable code / full processor id.
+function maskCode_(code) {
+  var c = String(code || '');
+  return c.length > 8 ? c.slice(0, 9) + '••••-••••' + c.slice(-2) : '••••';
+}
+function maskId_(id) {
+  var v = String(id || '');
+  return v.length > 10 ? v.slice(0, 7) + '…' + v.slice(-4) : '…';
+}
+function maskEmail_(email) {
+  var v = String(email || '');
+  var at = v.indexOf('@');
+  return at > 0 ? v.charAt(0) + '***' + v.slice(at) : '***';
+}
+function alertKarel_(subject, body) {
+  try { MailApp.sendEmail(NOTIFY_EMAIL, subject, body); } catch (err) {}
+}
+// One alert per key per 6h: webhook/poll retries of the same failure
+// must not mail-bomb Karel, but the first failure always alerts.
+function oncePer6h_(key) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var k = 'once:' + String(key).slice(0, 200);
+    if (cache.get(k)) return false;
+    cache.put(k, '1', 21600);
+  } catch (err) { /* no cache: act anyway */ }
+  return true;
+}
+function alertKarelOnce_(key, subject, body) {
+  if (!oncePer6h_('alert:' + key)) return false;
+  alertKarel_(subject, body);
+  return true;
+}
+function sheetUrl_() {
+  return 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit';
+}
+// Formula-injection guard for EVERY sheet write: a string whose
+// first non-space character is = + - or @ is stored as literal text
+// (leading apostrophe = Sheets' text marker), never as a formula.
+// Buyer/recipient names, gift messages, notes and log fields are
+// attacker-influenced, so no appendRow/setValue bypasses this.
+function safeCell_(v) {
+  if (typeof v !== 'string') return v;
+  return /^[\s\u0000-\u001f]*[=+\-@]/.test(v) ? "'" + v : v;
+}
+function safeRow_(row) {
+  return row.map(function (v) { return safeCell_(v); });
+}
+// Refund/chargeback revocation, keyed on payment_ref. Creates a
+// revoked tombstone row when the refund lands before issuance, so a
+// later verify/poll cannot issue for refunded money. Returns
+// {found, changed, code}; alerts are the caller's job (changed only,
+// so repeats stay quiet).
+function revokeCodeForPaymentRef_(paymentRef, reason, source) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var codes = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(CODES_SHEET);
+    ensurePaidColumns_(codes);
+    var existing = findRowByPaymentRef_(codes, paymentRef);
+    if (existing) {
+      if (existing.status === 'revoked') {
+        return { found: true, changed: false, code: existing.code };
+      }
+      codes.getRange(existing.rowIndex, 5).setValue(safeCell_('revoked')); // col E
+      codes.getRange(existing.rowIndex, 8).setValue(safeCell_(
+        cleanText_((existing.note ? existing.note + ' — ' : '') + reason, 500)));
+      return { found: true, changed: true, code: existing.code };
+    }
+    var code = generateCode_();
+    codes.appendRow(safeRow_([code, '', '', new Date(), 'revoked', '', 'en',
+      cleanText_(reason, 500), source || 'paid-paddle', paymentRef,
+      '', '', '', '']));
+    return { found: false, changed: true, code: code };
+  } finally {
+    try { SpreadsheetApp.flush(); } catch (err) {}
+    lock.releaseLock();
+  }
+}
+
 function doGet(e) {
   return json_({ ok: true, service: 'book-of-muse-paid-fulfillment' });
 }
@@ -267,12 +355,43 @@ function doPost(e) {
     // only issues for a real, completed, book-price purchase.
     // Forged calls can at most re-trigger issuance for a real
     // purchase, which dedupes on payment_ref.
+    if (data.event_type && String(data.event_type).indexOf('adjustment.') === 0) {
+      return json_(handlePaddleAdjustment_(data));
+    }
     if (data.event_type && String(data.event_type).indexOf('transaction.') === 0) {
       var txn = (data.data && data.data.id) || '';
-      var cust = (data.data && data.data.custom_data) || {};
       if (txn && (data.event_type === 'transaction.completed' || data.event_type === 'transaction.paid')) {
-        var out = verifyPaddleTransaction_(txn, cust.edition || '');
-        logVerify_(out.code || '', '', out.email || '', 'webhook-paddle:' + data.event_type + ':' + (out.ok ? 'ok' : 'failed'));
+        // Edition/custom_data come from the API re-read inside
+        // verifyPaddleTransaction_, never from this unverified body.
+        var out = verifyPaddleTransaction_(txn, '', '', true);
+        if (out.verified) {
+          logVerify_(out.code || '', '', out.email || '',
+            'webhook-paddle:verified:' + (out.ok ? 'ok' : 'failed'));
+          if (!out.ok) {
+            alertKarelOnce_('paddle-webhook:' + txn + ':' + String(out.error || ''),
+              '[Book of Muse] Paddle webhook fulfillment FAILED',
+              'An API-verified completed Paddle transaction did not ' +
+              'fulfill.\n\nTransaction: ' + maskId_(txn) +
+              '\nError: ' + String(out.error || 'unknown') +
+              '\nBuyer: ' + maskEmail_(out.email || '') +
+              '\nSheet: ' + sheetUrl_());
+          }
+        } else {
+          // Unverified (forged id, API down, not a book purchase):
+          // fixed log line + ONE aggregate alert per 6h, with no
+          // attacker-chosen ids in either, so forged webhooks can
+          // neither mail-bomb Karel nor flood the log with ids.
+          if (!out.ok && alertKarelOnce_('paddle-webhook-unverified',
+              '[Book of Muse] Paddle webhook could NOT be verified',
+              'One or more Paddle transaction webhooks could not be ' +
+              'confirmed with Paddle (forged, unknown, or API ' +
+              'unavailable), so nothing was issued for them. This ' +
+              'alert aggregates: at most one per 6 hours. If real ' +
+              'buyers report missing codes, check Paddle manually.' +
+              '\n\nSheet: ' + sheetUrl_())) {
+            logVerify_('', '', '', 'webhook-paddle:unverified');
+          }
+        }
         return json_({ ok: !!out.ok });
       }
       return json_({ ok: true }); // other transaction events: ack
@@ -299,6 +418,7 @@ function doPost(e) {
       recipientEmail: manualGift.recipientEmail,
       recipientName: manualGift.recipientName,
       giftMessage: manualGift.message,
+      buyerLang: normalizeEdition_(data.buyer_lang || data.buyerLang || ''),
       source: isManualGift ? 'paid-gift-manual' : 'paid-manual'
     });
     return json_(result);
@@ -315,7 +435,11 @@ function doPost(e) {
  * is returned to the authenticated caller only, never to the public.
  */
 function issueCodeForPayment_(payment) {
-  if (!payment.buyerEmail || payment.buyerEmail.indexOf('@') === -1) {
+  payment.buyerEmail = cleanEmail_(payment.buyerEmail);
+  payment.buyerName = cleanName_(payment.buyerName);
+  payment.recipientName = cleanName_(payment.recipientName);
+  var buyerLang = normalizeEdition_(payment.buyerLang) || '';
+  if (!payment.buyerEmail) {
     return { ok: false, error: 'a buyer email is required' };
   }
   if (!payment.paymentRef) {
@@ -348,33 +472,85 @@ function issueCodeForPayment_(payment) {
 
     var existing = findRowByPaymentRef_(codes, payment.paymentRef);
     if (existing) {
+      var existingLang = normalizeEdition_(existing.edition) ||
+        (existing.gift ? 'en' : '');
+      var emailSent = !!existing.emailSentAt;
+      // Email-failure recovery (Dec 29, 2026 QA): row creation and
+      // MailApp are not atomic. If the first buyer/gift email threw,
+      // column L is blank; a repeat poll/thanks visit must resend to
+      // the ORIGINAL bound recipient, not return duplicate forever.
+      // A poison address that throws every time is caught, alerted
+      // once (note marker), and reported truthfully as ok:false with
+      // emailSent:false — never as a fulfilled duplicate.
+      if (!existing.emailSentAt && existing.status === 'unused') {
+        try {
+          if (existing.gift) {
+            sendGiftCode_(payment.buyerName || '', existing.email,
+              existing.name, existing.code,
+              existingLang || 'en', existing.giftMessage || '');
+          } else {
+            sendBuyerCode_(existing.name || payment.buyerName || '',
+              existing.email, existing.code, existingLang,
+              buyerLang || existingLang);
+          }
+          markCodeEmailSent_(codes, existing.code);
+          emailSent = true;
+        } catch (mailErr) {
+          if (String(existing.note || '').indexOf('email-failed') === -1) {
+            try {
+              codes.getRange(existing.rowIndex, 8).setValue(safeCell_(cleanText_(
+                (existing.note ? existing.note + ' — ' : '') +
+                'email-failed ' + new Date().toISOString(), 500)));
+            } catch (noteErr) {}
+            alertKarel_('[Book of Muse] Code email FAILED (repeat attempt)',
+              'The code email still cannot be sent. The code exists; ' +
+              'the buyer/recipient has not received it by email.\n\nCode: ' +
+              maskCode_(existing.code) + '\nBound email: ' +
+              maskEmail_(existing.email) + '\nPayment: ' +
+              maskId_(payment.paymentRef) + '\nSheet: ' + sheetUrl_());
+          }
+          return {
+            ok: false, duplicate: true, emailSent: false, emailError: true,
+            error: 'code exists but its email could not be sent',
+            code: existing.code, status: existing.status,
+            gift: existing.gift, recipientEmail: existing.email,
+            lang: existingLang, buyerLang: buyerLang
+          };
+        }
+      }
       // Idempotent: same code, no second email — gift or not. The
-      // bound email comes from the sheet, so a repeat thanks-page
-      // visit reports the original recipient even if the repeat
-      // call's fields differ.
+      // bound email/language come from the sheet, so a repeat
+      // thanks-page visit can never harvest a different edition by
+      // claiming one; issued.lang is the only edition served.
       return {
-        ok: true, duplicate: true,
+        ok: true, duplicate: true, emailSent: emailSent,
         code: existing.code, status: existing.status,
         gift: existing.gift, recipientEmail: existing.email,
-        lang: normalizeEdition_(existing.edition)
+        lang: existingLang, buyerLang: buyerLang
       };
     }
 
     var held = HOLD_UNTIL_LAUNCH;
     var code = generateCode_();
+    var existingCodes = Object.create(null);
+    codes.getDataRange().getValues().forEach(function (r) {
+      existingCodes[normalizeCodePaid_(r[0])] = true;
+    });
+    while (existingCodes[code]) code = generateCode_();
+    var editionLang = isGift ? giftLang : (normalizeEdition_(payment.lang) || '');
     // Columns A–N: code, recipient_name, recipient_email,
     // created_at, status, redeemed_at, edition, note, source,
     // payment_ref, hold_until, code_email_sent_at,
     // gift_buyer_email, gift_message. For a gift, columns B/C are
     // the RECIPIENT (the code binds to them); the buyer is in M.
-    codes.appendRow([
+    codes.appendRow(safeRow_([
       code,
-      isGift ? cleanText_(payment.recipientName, 200) : (payment.buyerName || ''),
+      isGift ? payment.recipientName : payment.buyerName,
       isGift ? recipientEmail : payment.buyerEmail,
       new Date(),
       held ? 'held' : 'unused',
       '',
-      isGift ? giftLang : (payment.lang || EDITION),
+      editionLang || EDITION,
       (isGift ? 'Gift purchase — ' : 'Paid purchase — ') + payment.paymentRef,
       payment.source || (isGift ? 'paid-gift-stripe' : 'paid-stripe'),
       payment.paymentRef,
@@ -382,43 +558,74 @@ function issueCodeForPayment_(payment) {
       '',
       isGift ? payment.buyerEmail : '',
       isGift ? cleanText_(payment.giftMessage, 1000) : ''
-    ]);
+    ]));
+    var newRow = codes.getLastRow();
 
-    if (held) {
-      // Held gift: the recipient hears nothing until release; the
-      // buyer gets the no-code thanks. releaseHeldCodes() sends
-      // the gift email from columns M/N.
-      sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail,
-        isGift ? '' : (payment.lang || ''));
-    } else if (isGift) {
-      sendGiftCode_(payment.buyerName, recipientEmail,
-        cleanText_(payment.recipientName, 200), code, giftLang,
-        cleanText_(payment.giftMessage, 1000));
-      markCodeEmailSent_(codes, code);
-    } else {
-      sendBuyerCode_(payment.buyerName, payment.buyerEmail, code, payment.lang || '');
-      markCodeEmailSent_(codes, code);
+    // Poison-email guard: the row is durable before MailApp runs.
+    // If sending throws, alert Karel (masked) and return ok:false
+    // with the code/status and emailSent:false, so no caller claims
+    // fulfillment; a repeat visit retries via the duplicate path.
+    try {
+      if (held) {
+        // Held gift: the recipient hears nothing until release; the
+        // buyer gets the no-code thanks. releaseHeldCodes() sends
+        // the gift email from columns M/N.
+        sendPrePurchaseThanks_(payment.buyerName, payment.buyerEmail,
+          isGift ? '' : editionLang, buyerLang);
+      } else if (isGift) {
+        sendGiftCode_(payment.buyerName, recipientEmail,
+          payment.recipientName, code, giftLang,
+          cleanText_(payment.giftMessage, 1000));
+        markCodeEmailSent_(codes, code);
+      } else {
+        sendBuyerCode_(payment.buyerName, payment.buyerEmail, code,
+          editionLang, buyerLang || editionLang);
+        markCodeEmailSent_(codes, code);
+      }
+    } catch (mailErr2) {
+      try {
+        codes.getRange(newRow, 8).setValue(safeCell_(cleanText_(
+          (isGift ? 'Gift purchase — ' : 'Paid purchase — ') +
+          payment.paymentRef + ' — email-failed ' +
+          new Date().toISOString(), 500)));
+      } catch (noteErr2) {}
+      alertKarel_('[Book of Muse] Code email FAILED',
+        'A paid code was issued but its email could not be sent. ' +
+        'A repeat thanks-page visit or poll will retry.\n\nCode: ' +
+        maskCode_(code) + '\nBound email: ' +
+        maskEmail_(isGift ? recipientEmail : payment.buyerEmail) +
+        '\nPayment: ' + maskId_(payment.paymentRef) +
+        '\nSheet: ' + sheetUrl_());
+      return {
+        ok: false, emailSent: false, emailError: true,
+        error: 'code issued but its email could not be sent',
+        code: code, status: held ? 'held' : 'unused',
+        gift: isGift,
+        recipientEmail: isGift ? recipientEmail : payment.buyerEmail,
+        lang: editionLang, buyerLang: buyerLang
+      };
     }
 
-    MailApp.sendEmail(
-      NOTIFY_EMAIL,
-      '[Book of Muse] Paid code issued: ' + code,
-      'A download code was issued for a paid purchase.\n\nCode: ' + code +
-      '\nBuyer: ' + (payment.buyerName || '') + ' <' + payment.buyerEmail + '>' +
+    alertKarel_(
+      '[Book of Muse] Paid code issued: ' + maskCode_(code),
+      'A download code was issued for a paid purchase.\n\nCode: ' +
+      maskCode_(code) +
+      '\nBuyer: ' + payment.buyerName + ' <' + payment.buyerEmail + '>' +
       (isGift
         ? '\nGift recipient: ' + recipientEmail + ' (language: ' + giftLang + ')'
         : '') +
       '\nPayment: ' + payment.paymentRef +
       '\nStatus: ' + (held ? 'held until launch' : 'unused') +
-      '\nSheet: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit'
-    );
+      '\nSheet: ' + sheetUrl_());
     return {
-      ok: true, code: code, status: held ? 'held' : 'unused',
+      ok: true, emailSent: true, code: code,
+      status: held ? 'held' : 'unused',
       gift: isGift,
       recipientEmail: isGift ? recipientEmail : payment.buyerEmail,
-      lang: isGift ? giftLang : (payment.lang || '')
+      lang: editionLang, buyerLang: buyerLang
     };
   } finally {
+    try { SpreadsheetApp.flush(); } catch (flushErr) {}
     lock.releaseLock();
   }
 }
@@ -438,38 +645,275 @@ function releaseHeldCodes() {
     var codes = ss.getSheetByName(CODES_SHEET);
     ensurePaidColumns_(codes);
     var rows = codes.getDataRange().getValues();
-    var released = 0;
+    var released = 0, failures = 0;
     for (var i = 1; i < rows.length; i++) {
       if (String(rows[i][4] || '').trim().toLowerCase() !== 'held') continue;
       var code = String(rows[i][0]);
-      var name = String(rows[i][1] || '');
+      var name = cleanName_(rows[i][1]);
       var email = String(rows[i][2] || '');
-      codes.getRange(i + 1, 5).setValue('unused'); // status (col E)
-      codes.getRange(i + 1, 11).setValue(''); // hold_until (col K)
-      if (email && !rows[i][11]) {
-        if (String(rows[i][8] || '').indexOf('gift') !== -1) {
-          // Held gift: col C is the recipient, M the buyer, N the
-          // message; the gift email goes to the recipient only.
-          sendGiftCode_('', email, name, code,
-            normalizeEdition_(rows[i][6] || '') || 'en',
-            String(rows[i][13] || ''));
-        } else {
-          sendBuyerCode_(name, email, code, normalizeEdition_(rows[i][6] || ''));
+      try {
+        // Send BEFORE flipping status: a poison address stays held
+        // (retryable on the next run) and never blocks later rows.
+        if (email && !rows[i][11]) {
+          if (String(rows[i][8] || '').indexOf('gift') !== -1) {
+            // Held gift: col C is the recipient, M the buyer, N the
+            // message; the gift email goes to the recipient only.
+            sendGiftCode_('', email, name, code,
+              normalizeEdition_(rows[i][6] || '') || 'en',
+              String(rows[i][13] || ''));
+          } else {
+            sendBuyerCode_(name, email, code,
+              normalizeEdition_(rows[i][6] || ''));
+          }
+          codes.getRange(i + 1, 12).setValue(safeCell_(new Date())); // col L
         }
-        codes.getRange(i + 1, 12).setValue(new Date()); // col L
+        codes.getRange(i + 1, 5).setValue(safeCell_('unused')); // status (col E)
+        codes.getRange(i + 1, 11).setValue(safeCell_('')); // hold_until (col K)
+        released++;
+      } catch (rowErr) {
+        failures++;
+        alertKarelOnce_('release-email:' + code,
+          '[Book of Muse] Held-code release email FAILED',
+          'One held code could not be emailed and stays held for ' +
+          'retry; other rows continued.\n\nCode: ' + maskCode_(code) +
+          '\nBound email: ' + maskEmail_(email) +
+          '\nSheet: ' + sheetUrl_());
       }
-      released++;
     }
-    MailApp.sendEmail(
-      NOTIFY_EMAIL,
+    alertKarel_(
       '[Book of Muse] Held codes released: ' + released,
-      released + ' held download code(s) were released and emailed to buyers.\n\n' +
-      'Sheet: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit'
-    );
+      released + ' held download code(s) were released and emailed to buyers.' +
+      (failures ? '\n' + failures + ' row(s) FAILED and stay held.' : '') +
+      '\n\nSheet: ' + sheetUrl_());
     return released;
   } finally {
+    try { SpreadsheetApp.flush(); } catch (flushErr) {}
     lock.releaseLock();
   }
+}
+
+
+// ---- Processor validation helpers (Dec 29, 2026 QA 16-21) ----
+// All checks are fail-safe: a field that is absent is not enforced
+// (API shapes vary by expansion), a field that is present and wrong
+// rejects. Tax may raise the charged total above the tier; a
+// discount may never lower it — no discount is ever offered.
+function numOrNull_(v) {
+  if (v == null || v === '') return null;
+  var n = Number(v);
+  return isFinite(n) ? n : null;
+}
+// Refund/dispute signals wherever Stripe may nest them: the session
+// itself, an expanded payment_intent, its latest_charge, charges.
+function stripeRefundProblem_(s) {
+  var objs = [s || {}];
+  var pi = s && s.payment_intent;
+  if (pi && typeof pi === 'object') {
+    objs.push(pi);
+    if (pi.latest_charge && typeof pi.latest_charge === 'object') {
+      objs.push(pi.latest_charge);
+    }
+    var charges = pi.charges && pi.charges.data;
+    if (charges && charges.length) objs = objs.concat(charges);
+  }
+  if (s && s.latest_charge && typeof s.latest_charge === 'object') {
+    objs.push(s.latest_charge);
+  }
+  for (var i = 0; i < objs.length; i++) {
+    var o = objs[i];
+    if (o.refunded === true || numOrNull_(o.amount_refunded) > 0) {
+      return 'refunded';
+    }
+    if (o.disputed === true || o.dispute) return 'disputed';
+  }
+  return '';
+}
+// '' when the session is a clean one-copy payment for the tier, else
+// a short reason. line_items is only present when expanded; when it
+// is, quantity / unit price / per-line discount are enforced.
+function stripeSessionProblem_(s, tierCents) {
+  if (!s) return 'no-session';
+  if (s.mode && String(s.mode) !== 'payment') return 'mode';
+  var refund = stripeRefundProblem_(s);
+  if (refund) return refund;
+  if (s.discounts && s.discounts.length) return 'discount';
+  var td = s.total_details || {};
+  var discount = numOrNull_(td.amount_discount);
+  if (discount > 0) return 'discount';
+  var tax = numOrNull_(td.amount_tax);
+  var shipping = numOrNull_(td.amount_shipping);
+  var currency = String(s.currency || '').toLowerCase();
+  var subtotal = numOrNull_(s.amount_subtotal);
+  var total = numOrNull_(s.amount_total);
+  if (total != null && total <= 0) return 'amount-total';
+  var items = s.line_items && s.line_items.data;
+  if (items && items.length) {
+    if (items.length !== 1) return 'quantity';
+    var item = items[0] || {};
+    var qty = numOrNull_(item.quantity);
+    if (qty != null && qty !== 1) return 'quantity';
+    if (numOrNull_(item.amount_discount) > 0) return 'discount';
+    var price = item.price || {};
+    if (price.recurring) return 'mode';
+    // Unit price is comparable only in its own currency: a USD price
+    // must be the tier whatever Adaptive Pricing charged in.
+    if (String(price.currency || '').toLowerCase() === 'usd' &&
+        numOrNull_(price.unit_amount) != null &&
+        numOrNull_(price.unit_amount) !== tierCents) return 'unit-amount';
+    if (currency === 'usd' && numOrNull_(item.amount_subtotal) != null &&
+        numOrNull_(item.amount_subtotal) !== tierCents) return 'amount-subtotal';
+  }
+  if (currency === 'usd') {
+    // Subtotal is pre-tax/pre-discount: it must be exactly the tier
+    // (this also catches quantity > 1 when line_items is absent).
+    if (subtotal != null && subtotal !== tierCents) return 'amount-subtotal';
+    if (total != null && total < tierCents) return 'amount-total';
+    if (total != null && (tax != null || shipping != null || discount != null) &&
+        total !== (subtotal != null ? subtotal : tierCents) -
+          (discount || 0) + (tax || 0) + (shipping || 0)) {
+      return 'amount-total';
+    }
+  } else if (currency) {
+    // Adaptive Pricing: amounts are in the buyer's currency and
+    // cannot be compared to the USD tier. Enforce only internal
+    // consistency (total = subtotal - discount + tax + shipping,
+    // 1 minor unit of conversion rounding allowed).
+    if (subtotal != null && subtotal <= 0) return 'amount-subtotal';
+    if (subtotal != null && total != null &&
+        (tax != null || shipping != null || discount != null) &&
+        Math.abs(total - (subtotal - (discount || 0) +
+          (tax || 0) + (shipping || 0))) > 1) return 'amount-total';
+  }
+  return '';
+}
+// Paddle totals: amounts are integer strings in minor units of the
+// transaction currency. Discount > 0 always rejects. In USD the
+// subtotal must be the tier and grand_total may exceed it only by
+// tax. In other currencies the subtotal/grand_total/tax relationship
+// is enforced, and a USD-denominated price unit_amount must still be
+// the tier. Absent fields are not enforced.
+function paddleTotalsProblem_(t, tierCents) {
+  var totals = (t.details || {}).totals || {};
+  var discount = numOrNull_(totals.discount);
+  if (discount > 0) return 'discount';
+  var tax = numOrNull_(totals.tax);
+  if (tax != null && tax < 0) return 'tax';
+  var subtotal = numOrNull_(totals.subtotal);
+  var grand = numOrNull_(totals.grand_total != null ?
+    totals.grand_total : totals.total);
+  var currency = String(t.currency_code || '').toUpperCase();
+  var lineItems = (t.details || {}).line_items;
+  if (lineItems && lineItems.length) {
+    var liDiscount = 0, liSubtotal = 0, liSeen = false;
+    for (var i = 0; i < lineItems.length; i++) {
+      var lt = (lineItems[i] || {}).totals || {};
+      if (numOrNull_(lt.discount) > 0) return 'discount';
+      if (numOrNull_(lt.subtotal) != null) {
+        liSubtotal += numOrNull_(lt.subtotal); liSeen = true;
+      }
+      liDiscount += numOrNull_(lt.discount) || 0;
+    }
+    if (liDiscount > 0) return 'discount';
+    if (liSeen && subtotal != null && Math.abs(liSubtotal - subtotal) > 1) {
+      return 'amount-subtotal';
+    }
+  }
+  (t.items || []).forEach(function (item) { /* unit price below */ });
+  for (var j = 0; j < (t.items || []).length; j++) {
+    var up = ((t.items[j] || {}).price || {}).unit_price || {};
+    if (String(up.currency_code || '').toUpperCase() === 'USD' &&
+        numOrNull_(up.amount) != null &&
+        numOrNull_(up.amount) !== tierCents) return 'unit-amount';
+  }
+  if (currency === 'USD') {
+    if (subtotal != null && subtotal !== tierCents) return 'amount-subtotal';
+    if (grand != null && grand < tierCents) return 'amount-total';
+    if (grand != null && grand > tierCents &&
+        !(tax > 0 && grand - tax === tierCents)) return 'amount-total';
+  } else if (currency) {
+    if (subtotal != null && subtotal <= 0) return 'amount-subtotal';
+    if (grand != null && grand <= 0) return 'amount-total';
+    var totalField = numOrNull_(totals.total);
+    var checkTotal = totalField != null ? totalField : grand;
+    if (subtotal != null && checkTotal != null &&
+        Math.abs(checkTotal - (subtotal - (discount || 0) + (tax || 0))) > 1) {
+      return 'amount-total';
+    }
+  }
+  // Approved refund/chargeback adjustments riding the transaction.
+  var adjs = t.adjustments || (t.details || {}).adjustments;
+  if (adjs && adjs.length) {
+    for (var k = 0; k < adjs.length; k++) {
+      var a = adjs[k] || {};
+      if ((a.action === 'refund' || a.action === 'chargeback') &&
+          (!a.status || a.status === 'approved')) return a.action;
+    }
+  }
+  return '';
+}
+// Paddle adjustment webhook (refund / chargeback). The body is
+// trusted for nothing: the adjustment is re-read from Paddle's API
+// and only an API-confirmed approved refund/chargeback revokes the
+// code (tombstone if it was never issued). Everything alerts Karel
+// masked, once per adjustment.
+function handlePaddleAdjustment_(data) {
+  var d = data.data || {};
+  var adjId = String(d.id || '');
+  var key = PropertiesService.getScriptProperties().getProperty('PADDLE_API_KEY');
+  var verified = null;
+  if (adjId && key) {
+    try {
+      var res = UrlFetchApp.fetch(
+        PADDLE_API_BASE + '/adjustments/' + encodeURIComponent(adjId),
+        { method: 'get', headers: { Authorization: 'Bearer ' + key },
+          muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) {
+        verified = (JSON.parse(res.getContentText()) || {}).data || null;
+      }
+    } catch (err) { verified = null; }
+  }
+  if (!verified) {
+    // Unverified: fixed log + ONE aggregate alert per 6h, no
+    // attacker-chosen ids/action — forged adjustment webhooks must
+    // not mail-bomb Karel or flood the log. Only the API-verified
+    // branch below alerts with specifics.
+    if (alertKarelOnce_('paddle-adjustment-unverified',
+      '[Book of Muse] Paddle adjustment could NOT be verified',
+      'One or more adjustment webhooks could not be confirmed ' +
+      'with Paddle (forged, unknown, or API unavailable), so ' +
+      'nothing was revoked for them. This alert aggregates: at ' +
+      'most one per 6 hours. Check Paddle manually if a real ' +
+      'refund/chargeback is expected.\n\nSheet: ' + sheetUrl_())) {
+      logVerify_('', '', '', 'adjustment-unverified:paddle');
+    }
+    return { ok: false };
+  }
+  var action = String(verified.action || '');
+  var status = String(verified.status || '');
+  var txnId = String(verified.transaction_id || '');
+  logVerify_('', '', '', 'adjustment:paddle:' + action + ':' + status);
+  if ((action === 'refund' || action === 'chargeback') &&
+      status === 'approved' && txnId) {
+    var revoked = revokeCodeForPaymentRef_(txnId,
+      'Revoked: Paddle ' + action + ' ' + maskId_(adjId), 'paid-paddle');
+    if (revoked.changed) {
+      alertKarel_('[Book of Muse] Code REVOKED: Paddle ' + action,
+        'A Paddle ' + action + ' was approved; the download code ' +
+        'for that transaction has been revoked' +
+        (revoked.found ? '.' : ' (tombstone row created; it had not been issued).') +
+        '\n\nCode: ' + maskCode_(revoked.code) +
+        '\nTransaction: ' + maskId_(txnId) +
+        '\nSheet: ' + sheetUrl_());
+    }
+    return { ok: true };
+  }
+  alertKarelOnce_('paddle-adjustment:' + adjId + ':' + status,
+    '[Book of Muse] Paddle adjustment: ' + action + ' (' + status + ')',
+    'A verified Paddle adjustment needs a look; nothing was ' +
+    'revoked automatically for this action/status.\n\nAdjustment: ' +
+    maskId_(adjId) + '\nTransaction: ' + maskId_(txnId) +
+    '\nSheet: ' + sheetUrl_());
+  return { ok: true };
 }
 
 /**
@@ -483,42 +927,150 @@ function releaseHeldCodes() {
 function pollStripeAndIssue() {
   var key = PropertiesService.getScriptProperties().getProperty('STRIPE_SECRET_KEY');
   if (!key) return { ok: false, error: 'STRIPE_SECRET_KEY is not set' };
-  var issued = 0, seen = 0;
+  var issued = 0, seen = 0, failures = 0, deferred = 0;
+  var failureNotes = [];
+  var noteFailure = function (note) {
+    failures++;
+    if (failureNotes.length < 10) failureNotes.push(note);
+  };
   STRIPE_PAYMENT_LINK_IDS.forEach(function (linkId, linkIdx) {
     if (!linkId) return;
-    var url = 'https://api.stripe.com/v1/checkout/sessions?limit=100&payment_link=' +
-      encodeURIComponent(linkId);
-    var res = UrlFetchApp.fetch(url, {
-      method: 'get',
-      headers: { Authorization: 'Bearer ' + key },
-      muteHttpExceptions: true
-    });
-    if (res.getResponseCode() !== 200) return;
-    var body = JSON.parse(res.getContentText());
-    (body.data || []).forEach(function (s) {
-      seen++;
-      if (s.status !== 'complete' || s.payment_status !== 'paid') return;
-      var details = s.customer_details || {};
-      var gift = extractGiftFields_(stripeCustomFieldsMap_(s));
-      var isGift = linkIdx === GIFT_TIER_INDEX ||
-        (BOOK_AMOUNTS_CENTS[linkIdx] === GIFT_AMOUNT_CENTS &&
-          (gift.hasRecipientField || gift.flagged));
-      var result = issueCodeForPayment_({
-        buyerName: String(details.name || ''),
-        buyerEmail: String(details.email || ''),
-        paymentRef: String(s.id),
-        amountCents: BOOK_AMOUNTS_CENTS[linkIdx],
-        lang: isGift ? (gift.lang || 'en') : '',
-        isGift: isGift,
-        recipientEmail: gift.recipientEmail,
-        recipientName: gift.recipientName,
-        giftMessage: gift.message,
-        source: isGift ? 'paid-gift-stripe' : 'paid-stripe'
+    // Per-link guard: one link's HTTP/parse failure is logged and
+    // counted, and never stops the other links.
+    try {
+      var baseUrl = 'https://api.stripe.com/v1/checkout/sessions?limit=100&payment_link=' +
+        encodeURIComponent(linkId);
+      var fetchOpts = {
+        method: 'get',
+        headers: { Authorization: 'Bearer ' + key },
+        muteHttpExceptions: true
+      };
+      // Expand line_items (quantity/discount/unit price) and the
+      // charge (refund/dispute) so stripeSessionProblem_ can enforce
+      // them on the poll path too, not only the session door.
+      // Fail-safe: a restricted key that cannot read the expansions
+      // gets a non-200 and we retry the plain list — absent fields
+      // are then simply not enforced, buyers are never blocked.
+      var res = UrlFetchApp.fetch(baseUrl +
+        '&expand[]=data.line_items' +
+        '&expand[]=data.payment_intent.latest_charge', fetchOpts);
+      if (res.getResponseCode() !== 200) {
+        res = UrlFetchApp.fetch(baseUrl, fetchOpts);
+      }
+      if (res.getResponseCode() !== 200) {
+        noteFailure('link ' + linkIdx + ' HTTP ' + res.getResponseCode());
+        logVerify_('', '', '', 'poll-http-failed:stripe:link-' + linkIdx +
+          ':http-' + res.getResponseCode());
+        return;
+      }
+      var body = JSON.parse(res.getContentText());
+      (body.data || []).forEach(function (sess) {
+        // Per-session guard: one poison session (bad email, sheet
+        // hiccup) is logged/counted and the rest still fulfill.
+        try {
+          seen++;
+          if (sess.status !== 'complete' || sess.payment_status !== 'paid') return;
+          if (sess.payment_link && String(sess.payment_link) !== linkId) {
+            noteFailure('session ' + maskId_(sess.id) + ' wrong link');
+            logVerify_('', '', '', 'poll-link-mismatch:stripe');
+            return;
+          }
+          var problem = stripeSessionProblem_(sess, BOOK_AMOUNTS_CENTS[linkIdx]);
+          if (problem === 'refunded' || problem === 'disputed') {
+            var revoked = revokeCodeForPaymentRef_(String(sess.id),
+              'Revoked: Stripe ' + problem, 'paid-stripe');
+            if (revoked.changed) {
+              alertKarel_('[Book of Muse] Code REVOKED: Stripe ' + problem,
+                'A polled Stripe session is ' + problem +
+                '; its code has been revoked.\n\nCode: ' +
+                maskCode_(revoked.code) + '\nSession: ' +
+                maskId_(sess.id) + '\nSheet: ' + sheetUrl_());
+            }
+            return;
+          }
+          if (problem) {
+            noteFailure('session ' + maskId_(sess.id) + ' ' + problem);
+            logVerify_('', '', '', 'poll-invalid:stripe:' + problem);
+            return;
+          }
+          var details = sess.customer_details || {};
+          var gift = extractGiftFields_(stripeCustomFieldsMap_(sess));
+          if (!gift.hasRecipientField && sess.metadata) {
+            var metaGift = extractGiftFields_(sess.metadata);
+            if (metaGift.hasRecipientField || metaGift.flagged) gift = metaGift;
+          }
+          var isGift = linkIdx === GIFT_TIER_INDEX ||
+            (BOOK_AMOUNTS_CENTS[linkIdx] === GIFT_AMOUNT_CENTS &&
+              (gift.hasRecipientField || gift.flagged));
+          var localeLang = normalizeEdition_(
+            String(sess.locale || '').split('-')[0]);
+          var metaLang = normalizeEdition_(
+            sess.metadata && sess.metadata.edition);
+          // Defer, never guess: the poll has no claimed edition.
+          // (a) $3 add-on: WHICH translation was bought is the
+          // buyer's thanks-page claim; locale would bind the wrong
+          // edition (an English buyer adding Japanese). Metadata
+          // naming the edition is proof enough to issue now.
+          // (b) Gift with missing/unknown recipient language:
+          // guessing 'en' mails the recipient the wrong edition.
+          // Deferred sessions issue on the thanks visit (claimed
+          // edition / gift fields re-read there); no failure alert.
+          if (!isGift && BOOK_AMOUNTS_CENTS[linkIdx] === 300 && !metaLang) {
+            deferred++;
+            if (oncePer6h_('poll-defer:' + sess.id)) {
+              logVerify_('', '', '', 'poll-deferred:stripe:addon-edition');
+            }
+            return;
+          }
+          if (isGift && !gift.lang) {
+            deferred++;
+            if (oncePer6h_('poll-defer:' + sess.id)) {
+              logVerify_('', '', '', 'poll-deferred:stripe:gift-language');
+            }
+            return;
+          }
+          var editionLang = isGift ? gift.lang
+            : (metaLang || localeLang || '');
+          var result = issueCodeForPayment_({
+            buyerName: String(details.name || ''),
+            buyerEmail: String(details.email || sess.customer_email || ''),
+            paymentRef: String(sess.id),
+            amountCents: BOOK_AMOUNTS_CENTS[linkIdx],
+            lang: editionLang,
+            buyerLang: localeLang || editionLang,
+            isGift: isGift,
+            recipientEmail: gift.recipientEmail,
+            recipientName: gift.recipientName,
+            giftMessage: gift.message,
+            source: isGift ? 'paid-gift-stripe' : 'paid-stripe'
+          });
+          if (result.ok && !result.duplicate) issued++;
+          if (!result.ok) {
+            noteFailure('session ' + maskId_(sess.id) + ' ' +
+              String(result.error || 'issue failed').slice(0, 60));
+            logVerify_('', String(details.name || ''),
+              String(details.email || ''),
+              'poll-issue-failed:stripe:' +
+              String(result.error || 'unknown').slice(0, 80));
+          }
+        } catch (sessErr) {
+          noteFailure('session ' + maskId_(sess && sess.id) + ' threw');
+          logVerify_('', '', '', 'poll-session-error:stripe');
+        }
       });
-      if (result.ok && !result.duplicate) issued++;
-    });
+    } catch (linkErr) {
+      noteFailure('link ' + linkIdx + ' threw');
+      logVerify_('', '', '', 'poll-link-error:stripe:link-' + linkIdx);
+    }
   });
-  return { ok: true, seen: seen, issued: issued };
+  if (failures) {
+    alertKarelOnce_('poll-failures:' + failureNotes.join('|'),
+      '[Book of Muse] Stripe poll failures: ' + failures,
+      'The Stripe poll finished with ' + failures + ' failure(s); ' +
+      'other sessions still fulfilled.\n\n' + failureNotes.join('\n') +
+      '\n\nSheet: ' + sheetUrl_());
+  }
+  return { ok: true, seen: seen, issued: issued, failures: failures, deferred: deferred };
 }
 
 /**
@@ -551,54 +1103,83 @@ function verifySession_(data) {
   }
   try {
     return rail === 'stripe'
-      ? verifyStripeSession_(proof, data.edition)
-      : verifyPaddleTransaction_(proof, data.edition);
+      ? verifyStripeSession_(proof, data.edition, data.lang)
+      : verifyPaddleTransaction_(proof, data.edition, data.lang);
   } catch (err) {
     logVerify_('', '', '', 'session-error:' + rail);
     return { ok: false, error: 'receiver error' };
   }
 }
 
-function verifyStripeSession_(sessionId, claimedEdition) {
+function verifyStripeSession_(sessionId, claimedEdition, claimedLang) {
   var key = PropertiesService.getScriptProperties().getProperty('STRIPE_READ_KEY');
   if (!key) {
     logVerify_('', '', '', 'session-unconfigured:stripe');
     return { ok: false, error: 'session verification is not configured' };
   }
+  // Try the expanded read first (line_items for quantity/discount,
+  // payment_intent.latest_charge for refund/dispute). A restricted
+  // key without those reads gets a non-200; fall back to the plain
+  // session read so legitimate buyers are never blocked by the
+  // expansion — absent fields are simply not enforced.
+  var fetchOpts = {
+    method: 'get',
+    headers: { Authorization: 'Bearer ' + key },
+    muteHttpExceptions: true
+  };
   var res = UrlFetchApp.fetch(
-    'https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(sessionId),
-    {
-      method: 'get',
-      headers: { Authorization: 'Bearer ' + key },
-      muteHttpExceptions: true
-    }
+    'https://api.stripe.com/v1/checkout/sessions/' +
+      encodeURIComponent(sessionId) +
+      '?expand[]=line_items&expand[]=payment_intent.latest_charge',
+    fetchOpts
   );
+  if (res.getResponseCode() !== 200) {
+    res = UrlFetchApp.fetch(
+      'https://api.stripe.com/v1/checkout/sessions/' +
+        encodeURIComponent(sessionId),
+      fetchOpts
+    );
+  }
   if (res.getResponseCode() !== 200) {
     logVerify_('', '', '', 'session-not-found:stripe');
     return { ok: false, error: 'that checkout could not be confirmed' };
   }
   var s = JSON.parse(res.getContentText());
-  if (s.payment_status !== 'paid') {
+  if (s.status !== 'complete' || s.payment_status !== 'paid') {
     logVerify_('', '', '', 'session-unpaid:stripe');
     return { ok: false, error: 'that checkout is not paid' };
   }
   // Tier from the payment link when the session names one: link
   // membership proves the purchase and survives Adaptive Pricing,
   // whose sessions carry the buyer's currency in amount_total
-  // (a ¥1,346 session is still the $8 book). Sessions that name no
-  // known link must match a book amount outright.
+  // (a ¥1,346 session is still the $8 book).
   // Guard the empty string: the blank gift placeholder sits in the
   // array, and indexOf('') would match every session that names no
   // payment link, misreading it as the gift tier.
   var linkIdx = s.payment_link
     ? STRIPE_PAYMENT_LINK_IDS.indexOf(String(s.payment_link)) : -1;
-  var amountCents;
-  if (linkIdx !== -1) {
-    amountCents = BOOK_AMOUNTS_CENTS[linkIdx];
-  } else if (BOOK_AMOUNTS_CENTS.indexOf(s.amount_total) !== -1) {
-    amountCents = s.amount_total;
-  } else {
-    logVerify_('', '', '', 'session-amount:stripe');
+  if (linkIdx === -1) {
+    // Known payment link REQUIRED: an amount-only match could be any
+    // $8/$5/$3 checkout on the account, not the book.
+    logVerify_('', '', '', 'session-unknown-link:stripe');
+    return { ok: false, error: 'that checkout is not a book purchase' };
+  }
+  var amountCents = BOOK_AMOUNTS_CENTS[linkIdx];
+  var problem = stripeSessionProblem_(s, amountCents);
+  if (problem === 'refunded' || problem === 'disputed') {
+    var revoked = revokeCodeForPaymentRef_(sessionId,
+      'Revoked: Stripe ' + problem, 'paid-stripe');
+    if (revoked.changed) {
+      alertKarel_('[Book of Muse] Code REVOKED: Stripe ' + problem,
+        'A verified Stripe session is ' + problem +
+        '; its code has been revoked.\n\nCode: ' + maskCode_(revoked.code) +
+        '\nSession: ' + maskId_(sessionId) + '\nSheet: ' + sheetUrl_());
+    }
+    logVerify_('', '', '', 'session-' + problem + ':stripe');
+    return { ok: false, error: 'that checkout is no longer valid' };
+  }
+  if (problem) {
+    logVerify_('', '', '', 'session-invalid:stripe:' + problem);
     return { ok: false, error: 'that checkout is not a book purchase' };
   }
   var details = s.customer_details || {};
@@ -617,6 +1198,10 @@ function verifyStripeSession_(sessionId, claimedEdition) {
   var isGift = linkIdx === GIFT_TIER_INDEX ||
     (amountCents === GIFT_AMOUNT_CENTS &&
       (gift.hasRecipientField || gift.flagged));
+  if (isGift && gift.langRaw && !gift.lang) {
+    logVerify_('', '', '', 'session-gift-language:stripe');
+    return { ok: false, error: 'the gift language could not be read' };
+  }
   if (isGift && !gift.recipientEmail) {
     // Gift checkout, but no usable recipient: issue nothing rather
     // than binding the code to the buyer.
@@ -627,11 +1212,15 @@ function verifyStripeSession_(sessionId, claimedEdition) {
   // metadata.edition wins; the session's display locale is next.
   // For a gift, the recipient's chosen language wins over both.
   var lang = isGift ? (gift.lang || 'en') : '';
-  // Add-on tier ($3): the payment link proves a translated edition
-  // was bought; WHICH language is the buyer's pick, claimed from our
-  // own /<lang>/add stub via the thank-you page (honor-system at this
-  // price, Karel's design Dec 22, 2026). The claim wins over locale.
-  if (amountCents === 300 && claimedEdition) {
+  // Claimed edition honored on EVERY tier: all editions cost the
+  // same, the payment link already proves the price/tier, and the
+  // buyer's pick comes from our own /<lang>/ stub via the thank-you
+  // page (honor-system, Karel's design Dec 22, 2026 for the $3
+  // add-on, extended to all tiers). The claim wins over metadata
+  // and locale; a gift's recipient language is never overridden.
+  // On a duplicate verify the sheet's issued.lang still wins, so a
+  // later claim cannot harvest a different edition.
+  if (!isGift && claimedEdition) {
     lang = normalizeEdition_(claimedEdition);
   }
   if (!lang && s.metadata && s.metadata.edition) lang = normalizeEdition_(s.metadata.edition);
@@ -647,15 +1236,17 @@ function verifyStripeSession_(sessionId, claimedEdition) {
     recipientEmail: gift.recipientEmail,
     recipientName: gift.recipientName,
     giftMessage: gift.message,
+    buyerLang: normalizeEdition_(claimedLang) || normalizeEdition_(String(s.locale || '').split('-')[0]) || 'en',
     rail: 'stripe',
     charged: chargedAmount_(s.amount_total, s.currency)
   });
 }
 
-function verifyPaddleTransaction_(txnId, claimedEdition) {
+function verifyPaddleTransaction_(txnId, claimedEdition, claimedLang,
+    quietUnverified) {
   var key = PropertiesService.getScriptProperties().getProperty('PADDLE_API_KEY');
   if (!key) {
-    logVerify_('', '', '', 'session-unconfigured:paddle');
+    if (!quietUnverified) logVerify_('', '', '', 'session-unconfigured:paddle');
     return { ok: false, error: 'session verification is not configured' };
   }
   var headers = { Authorization: 'Bearer ' + key };
@@ -679,39 +1270,59 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
     );
   }
   if (res.getResponseCode() !== 200) {
-    logVerify_('', '', '', 'session-not-found:paddle:http-' +
-      res.getResponseCode());
+    if (!quietUnverified) {
+      logVerify_('', '', '', 'session-not-found:paddle:http-' +
+        res.getResponseCode());
+    }
     return { ok: false, error: 'that checkout could not be confirmed' };
   }
   var t = (JSON.parse(res.getContentText()) || {}).data || {};
   if (t.status !== 'completed') {
-    logVerify_('', '', '', 'session-unpaid:paddle');
+    if (!quietUnverified) logVerify_('', '', '', 'session-unpaid:paddle');
     return { ok: false, error: 'that checkout is not completed' };
   }
   // The amount comes from the purchased price, not from anything
   // the caller sent: a known book price id must be among the items.
-  var amount = 0, priceIdx = -1;
+  var amount = 0, priceIdx = -1, bookQty = 0, otherItems = 0;
   (t.items || []).forEach(function (item) {
     var priceId = item && item.price && item.price.id;
     if (!priceId) return; // never match the blank gift placeholder
     var idx = PADDLE_PRICE_IDS.indexOf(priceId);
-    if (idx !== -1) { amount = BOOK_AMOUNTS_CENTS[idx]; priceIdx = idx; }
+    var qty = parseInt(item.quantity, 10) || 1;
+    if (idx !== -1) { amount = BOOK_AMOUNTS_CENTS[idx]; priceIdx = idx; bookQty += qty; }
+    else otherItems += qty;
   });
+  if (bookQty !== 1 || otherItems !== 0) {
+    logVerify_('', '', '', 'session-quantity:paddle:' + bookQty + ':' + otherItems);
+    return { ok: false, verified: true, error: 'that checkout quantity is not supported — contact us and we will sort it out' };
+  }
   if (!amount) {
     logVerify_('', '', '', 'session-price:paddle');
-    return { ok: false, error: 'that checkout is not a book purchase' };
+    return { ok: false, verified: true, error: 'that checkout is not a book purchase' };
   }
-  // Cross-check the charged total when Paddle reports one (amounts
-  // are integer strings in the currency's smallest unit).
+  // Validate discount/tax/totals in every currency (see
+  // paddleTotalsProblem_): discount > 0 rejects, USD grand_total may
+  // exceed the tier only by tax, localized totals must be internally
+  // consistent, and an approved refund/chargeback adjustment revokes.
   var totals = (t.details || {}).totals || {};
   var totalStr = totals.grand_total != null ? totals.grand_total : totals.total;
-  // Paddle localizes currency, so the charged total equals the USD
-  // tier only on a USD transaction; the price-id check above is the
-  // actual proof of a book purchase.
-  if (String(t.currency_code || '') === 'USD' && totalStr != null &&
-      parseInt(totalStr, 10) !== amount) {
-    logVerify_('', '', '', 'session-amount:paddle');
-    return { ok: false, error: 'that checkout total does not match a book price' };
+  var totalsProblem = paddleTotalsProblem_(t, amount);
+  if (totalsProblem === 'refund' || totalsProblem === 'chargeback') {
+    var revokedP = revokeCodeForPaymentRef_(txnId,
+      'Revoked: Paddle ' + totalsProblem, 'paid-paddle');
+    if (revokedP.changed) {
+      alertKarel_('[Book of Muse] Code REVOKED: Paddle ' + totalsProblem,
+        'A Paddle transaction carries an approved ' + totalsProblem +
+        '; its code has been revoked.\n\nCode: ' +
+        maskCode_(revokedP.code) + '\nTransaction: ' + maskId_(txnId) +
+        '\nSheet: ' + sheetUrl_());
+    }
+    logVerify_('', '', '', 'session-' + totalsProblem + ':paddle');
+    return { ok: false, verified: true, error: 'that checkout is no longer valid' };
+  }
+  if (totalsProblem) {
+    logVerify_('', '', '', 'session-invalid:paddle:' + totalsProblem);
+    return { ok: false, verified: true, error: 'that checkout total does not match a book price' };
   }
   // Email resolution, in order: embedded customer (include=customer),
   // a customer_email field if Paddle ever sends one, then the
@@ -743,7 +1354,7 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
     logVerify_('', '', '', 'session-email:paddle:' +
       (!t.customer_id ? 'no-customer-id'
         : 'include-http-' + includeStatus + ':cust-http-' + custStatus));
-    return { ok: false, error: 'the buyer email could not be read from Paddle' };
+    return { ok: false, verified: true, error: 'the buyer email could not be read from Paddle' };
   }
   // Gift fields come from the transaction's custom_data as re-read
   // from Paddle's API (never from the webhook body): canonical
@@ -756,15 +1367,22 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
   var isGift = priceIdx === GIFT_TIER_INDEX ||
     (amount === GIFT_AMOUNT_CENTS &&
       (gift.hasRecipientField || gift.flagged));
+  if (isGift && gift.langRaw && !gift.lang) {
+    logVerify_('', '', '', 'session-gift-language:paddle');
+    return { ok: false, verified: true, error: 'the gift language could not be read' };
+  }
   if (isGift && !gift.recipientEmail) {
     logVerify_('', '', '', 'session-gift-recipient:paddle');
-    return { ok: false, error: 'the gift recipient email could not be read' };
+    return { ok: false, verified: true, error: 'the gift recipient email could not be read' };
   }
   var lang = isGift ? (gift.lang || 'en') : '';
+  // Claimed edition honored on every tier (same price; see the
+  // Stripe door). Webhook calls pass no claim, so custom_data
+  // decides there; a gift's recipient language is never overridden.
+  if (!isGift && claimedEdition) lang = normalizeEdition_(claimedEdition);
   if (!lang && t.custom_data && t.custom_data.edition) {
     lang = normalizeEdition_(t.custom_data.edition);
   }
-  if (!lang && claimedEdition) lang = normalizeEdition_(claimedEdition);
   return finishVerifiedPurchase_({
     buyerName: name,
     buyerEmail: email,
@@ -776,7 +1394,9 @@ function verifyPaddleTransaction_(txnId, claimedEdition) {
     recipientEmail: gift.recipientEmail,
     recipientName: gift.recipientName,
     giftMessage: gift.message,
-    rail: 'paddle',
+    buyerLang: normalizeEdition_((t.custom_data || {}).buyer_language || (t.custom_data || {}).sender_lang) ||
+      normalizeEdition_(claimedLang) || 'en',
+    rail: 'paddle', verified: true,
     charged: chargedAmount_(totalStr, t.currency_code)
   });
 }
@@ -799,11 +1419,29 @@ function finishVerifiedPurchase_(p) {
     isGift: !!p.isGift,
     recipientEmail: p.recipientEmail || '',
     recipientName: p.recipientName || '',
-    giftMessage: p.giftMessage || ''
+    giftMessage: p.giftMessage || '',
+    buyerLang: p.buyerLang || ''
   });
-  if (!issued.ok) {
+  if (!issued.ok && !issued.code) {
     logVerify_('', p.buyerName, p.buyerEmail, 'session-issue-failed:' + p.rail);
-    return { ok: false, error: issued.error || 'issuance failed' };
+    return { ok: false, verified: !!p.verified,
+      error: issued.error || 'issuance failed' };
+  }
+  // Email failed but the code exists (poison address): purchase is
+  // CONFIRMED either way, so ok stays true and emailFailed carries
+  // the truth — ok:false would make the thanks page treat a paid
+  // gift as unconfirmed and retry verifySession in a loop (each
+  // retry re-attempting the poison email). Thanks contract:
+  // gift => { ok:true, gift:true, giftConfirmed:true,
+  // emailFailed:<bool>, editions:[], files:{} } — branch on
+  // giftConfirmed before the no-files check, warn (don't retry)
+  // when emailFailed. Karel was already alerted in the core.
+  var emailFailed = !issued.ok && !!issued.emailError;
+  if (issued.status === 'revoked') {
+    logVerify_(issued.code, p.buyerName, p.buyerEmail,
+      'session-revoked:' + p.rail);
+    return { ok: false, verified: !!p.verified,
+      error: 'this purchase code is not active' };
   }
   if (p.isGift) {
     // Gift thanks response: confirm the gift, hand over NOTHING —
@@ -819,11 +1457,14 @@ function finishVerifiedPurchase_(p) {
       'session-gift:' + p.rail + ':lang=' + (issued.lang || p.lang || 'en') +
       (issued.duplicate ? ':duplicate' : ''), issued.lang || p.lang || 'en');
     return {
-      ok: true, gift: true,
+      ok: true, gift: true, giftConfirmed: true,
+      emailFailed: emailFailed, verified: !!p.verified,
       held: issued.status === 'held',
       email: p.buyerEmail,
       recipientEmail: issued.recipientEmail || p.recipientEmail || '',
       lang: issued.lang || p.lang || 'en',
+      buyerLang: p.buyerLang || 'en',
+      hasMessage: !!String(p.giftMessage || '').trim(),
       amount: p.charged ? p.charged.amount : null,
       currency: p.charged ? p.charged.currency : null,
       editions: [], files: {}
@@ -831,22 +1472,30 @@ function finishVerifiedPurchase_(p) {
   }
   if (issued.status === 'held') {
     logVerify_(issued.code, p.buyerName, p.buyerEmail,
-      'session-held:' + p.rail + ':lang=' + (p.lang || 'en'), p.lang || 'en');
-    return { ok: true, held: true, email: p.buyerEmail,
+      'session-held:' + p.rail + ':lang=' + (issued.lang || 'en'),
+      issued.lang || 'en');
+    return { ok: true, held: true, gift: false, giftConfirmed: false,
+      emailFailed: emailFailed, verified: !!p.verified,
+      email: p.buyerEmail,
       amount: p.charged ? p.charged.amount : null,
       currency: p.charged ? p.charged.currency : null };
   }
   if (issued.status !== 'unused' && issued.status !== 'redeemed') {
     logVerify_(issued.code, p.buyerName, p.buyerEmail,
       'session-bad-status:' + issued.status);
-    return { ok: false, error: 'this purchase code is not active' };
+    return { ok: false, verified: !!p.verified,
+      error: 'this purchase code is not active' };
   }
-  if (!p.lang) {
+  // Serve ONLY the issued edition: on a duplicate verify the caller
+  // may claim any edition, and issued.lang (from the sheet) is the
+  // edition actually bought. Claimed editions never harvest files.
+  var servedLang = issued.lang || 'en';
+  if (!issued.lang && !p.lang) {
     // No language could be determined from the payment: the buyer
     // gets English + Muse, and the gap is on the record.
     logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-lang-unknown:' + p.rail);
   }
-  var editions = editionsFor_(p.lang || 'en');
+  var editions = editionsFor_(servedLang);
   var files = {};
   editions.forEach(function (ed) {
     var payload = editionFilePayload_(ed);
@@ -855,17 +1504,22 @@ function finishVerifiedPurchase_(p) {
   var served = editions.filter(function (ed) { return !!files[ed]; });
   if (!served.length) {
     logVerify_(issued.code, p.buyerName, p.buyerEmail, 'session-nofile:' + p.rail);
-    return { ok: false, error: 'no edition file is available yet' };
+    return { ok: false, verified: !!p.verified, emailFailed: emailFailed,
+      error: 'no edition file is available yet' };
   }
   logVerify_(issued.code, p.buyerName, p.buyerEmail,
-    'session-verified:' + p.rail + ':lang=' + (p.lang || 'en') +
+    'session-verified:' + p.rail + ':lang=' + servedLang +
     ':editions=' + served.join(','), served.join(','));
-  return { ok: true, email: p.buyerEmail, code: issued.code,
+  var boundEmail = issued.recipientEmail || p.buyerEmail;
+  return { ok: true, email: boundEmail, code: issued.code,
+    gift: false, giftConfirmed: false,
+    emailFailed: emailFailed, verified: !!p.verified,
+    lang: servedLang, buyerLang: p.buyerLang || servedLang,
     amount: p.charged ? p.charged.amount : null,
     currency: p.charged ? p.charged.currency : null,
     redeemUrl: REDEEM_URL + '?code=' + encodeURIComponent(issued.code) +
-      '&email=' + encodeURIComponent(p.buyerEmail) +
-      (p.lang ? '&lang=' + encodeURIComponent(p.lang) : ''),
+      '&email=' + encodeURIComponent(boundEmail) +
+      '&lang=' + encodeURIComponent(p.buyerLang || servedLang),
     editions: served, files: files };
 }
 
@@ -893,7 +1547,7 @@ function normalizeEdition_(value) {
     '日本語': 'ja', 'español': 'es', 'português': 'pt', 'čeština': 'cs',
     'français': 'fr', deutsch: 'de', '한국어': 'ko', 'हिन्दी': 'hi', 'हिंदी': 'hi'
   };
-  if (names[ed]) return names[ed];
+  if (Object.prototype.hasOwnProperty.call(names, ed)) return names[ed];
   var prefix = ed.split(/[^a-z]+/)[0];
   if (prefix === 'jp') prefix = 'ja';
   return ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi', 'en'].indexOf(prefix) !== -1 &&
@@ -930,8 +1584,9 @@ function logVerify_(code, name, email, result, edition) {
     var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     var log = ss.getSheetByName('Redemptions');
     if (log) {
-      log.appendRow([new Date(), code || '', name || '', email || '',
-        edition || EDITION, result, 'bookofmuse.com/thanks']);
+      log.appendRow(safeRow_([new Date(), code || '', cleanName_(name),
+        email || '', edition || EDITION, result,
+        'bookofmuse.com/thanks']));
     }
   } catch (err) { /* the log is a record, not a gate */ }
 }
@@ -941,11 +1596,16 @@ function findRowByPaymentRef_(codesSheet, paymentRef) {
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][9] || '').trim() === paymentRef) { // col J
       return {
+        rowIndex: i + 1,
+        note: String(rows[i][7] || ''),
         code: String(rows[i][0]),
         status: String(rows[i][4] || '').trim().toLowerCase(),
         name: String(rows[i][1] || ''),
         email: String(rows[i][2] || ''), // bound email (recipient for a gift)
         edition: String(rows[i][6] || ''),
+        emailSentAt: rows[i][11] || '',
+        giftBuyerEmail: String(rows[i][12] || ''),
+        giftMessage: String(rows[i][13] || ''),
         gift: String(rows[i][8] || '').indexOf('gift') !== -1 // col I source
       };
     }
@@ -957,7 +1617,7 @@ function markCodeEmailSent_(codesSheet, code) {
   var rows = codesSheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) === code) {
-      codesSheet.getRange(i + 1, 12).setValue(new Date()); // col L
+      codesSheet.getRange(i + 1, 12).setValue(safeCell_(new Date())); // col L
       return;
     }
   }
@@ -968,7 +1628,7 @@ function ensurePaidColumns_(codesSheet) {
     'gift_buyer_email', 'gift_message'];
   for (var c = 0; c < headers.length; c++) {
     var cell = codesSheet.getRange(1, 9 + c); // columns I–N
-    if (!String(cell.getValue() || '').trim()) cell.setValue(headers[c]);
+    if (!String(cell.getValue() || '').trim()) cell.setValue(safeCell_(headers[c]));
   }
 }
 
@@ -979,17 +1639,44 @@ function ensurePaidColumns_(codesSheet) {
 // sheet cell: collapse control characters, cap the length.
 function cleanText_(value, maxLen) {
   return String(value == null ? '' : value)
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
-    .trim().slice(0, maxLen || 200);
+    .replace(/\r\n?/g, '\n')
+    // Bidi controls, zero-width and soft-hyphen characters: they can
+    // visually reorder or hide text in email/sheet cells.
+    .replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, ' ')
+    .replace(/\t/g, ' ')
+    .trim().slice(0, maxLen || 200).trim();
+}
+// A person's name for greeting/sheet: cleanText plus one line,
+// collapsed spaces (no newline can forge email body structure).
+function cleanName_(value) {
+  return cleanText_(value, 200).replace(/\s+/g, ' ').trim();
 }
 
-// A usable recipient address, or ''. Deliberately strict-ish: one
-// @, no spaces or angle brackets — this becomes a MailApp
-// recipient and the address the code is bound to.
+// A usable recipient address, or ''. Strict ASCII shape: one @, no
+// controls/bidi/zero-width/quotes/commas, dotted domain with sane
+// labels — this becomes a MailApp recipient and the bound address.
 function cleanEmail_(value) {
   var email = String(value == null ? '' : value).trim().toLowerCase();
-  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) && email.length <= 200
-    ? email : '';
+  if (!email || email.length > 200) return '';
+  if (/[\u0000-\u0020\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff<>()[\]\\,;:"']/.test(email)) {
+    return '';
+  }
+  var parts = email.split('@');
+  if (parts.length !== 2) return '';
+  var local = parts[0], domain = parts[1];
+  if (!local || local.length > 64 || domain.length > 253) return '';
+  if (local.charAt(0) === '.' || local.slice(-1) === '.' ||
+      local.indexOf('..') !== -1) return '';
+  if (!/^[a-z0-9.!#$%&*+\/=?^_`{|}~-]+$/.test(local)) return '';
+  var labels = domain.split('.');
+  if (labels.length < 2) return '';
+  for (var i = 0; i < labels.length; i++) {
+    if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(labels[i])) return '';
+  }
+  var tld = labels[labels.length - 1];
+  if (!/^[a-z]{2,}$/.test(tld) && tld.indexOf('xn--') !== 0) return '';
+  return email;
 }
 
 // Stripe Checkout Sessions carry custom_fields as
@@ -997,7 +1684,7 @@ function cleanEmail_(value) {
 //    dropdown: { value }, numeric: { value } }, ...].
 // Flatten to a plain { key: value } map (label as fallback key).
 function stripeCustomFieldsMap_(session) {
-  var map = {};
+  var map = Object.create(null);
   ((session && session.custom_fields) || []).forEach(function (f) {
     if (!f) return;
     var value = '';
@@ -1040,8 +1727,11 @@ function extractGiftFields_(obj) {
     flagged: src.gift === true || src.is_gift === true ||
       String(src.gift || src.is_gift || '').toLowerCase() === 'true',
     recipientEmail: cleanEmail_(rawRecipient),
-    recipientName: cleanText_(pick([
-      'recipient_name', 'gift_recipient_name']), 200),
+    recipientName: cleanName_(pick([
+      'recipient_name', 'gift_recipient_name'])),
+    langRaw: pick([
+      'recipient_language', 'gift_language', 'gift_recipient_language',
+      'language', 'recipient_edition', 'edition']),
     lang: normalizeEdition_(pick([
       'recipient_language', 'gift_language', 'gift_recipient_language',
       'language', 'recipient_edition', 'edition'])),
@@ -1050,15 +1740,26 @@ function extractGiftFields_(obj) {
   };
 }
 
+function normalizeCodePaid_(c) { return String(c || '').trim().toUpperCase().replace(/\s+/g, ''); }
+
 function generateCode_() {
+  // CSPRNG-ish: bytes from Utilities.getUuid() (Apps Script's UUID
+  // source is a secure random generator), rejection-sampled so the
+  // 31-char alphabet has no modulo bias (accept bytes < 248 = 8*31).
   var ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  var block = function () {
-    var s = '';
-    for (var k = 0; k < 6; k++) s += ALPHABET.charAt(Math.floor(Math.random() * ALPHABET.length));
-    return s;
-  };
-  return 'MUSEIT-' + block() + '-' + block();
+  var limit = Math.floor(256 / ALPHABET.length) * ALPHABET.length;
+  var chars = [];
+  while (chars.length < 12) {
+    var hex = Utilities.getUuid().replace(/-/g, '');
+    for (var i = 0; i + 1 < hex.length && chars.length < 12; i += 2) {
+      var b = parseInt(hex.slice(i, i + 2), 16);
+      if (b < limit) chars.push(ALPHABET.charAt(b % ALPHABET.length));
+    }
+  }
+  return 'MUSEIT-' + chars.slice(0, 6).join('') + '-' +
+    chars.slice(6, 12).join('');
 }
+
 
 
 // Buyer email, localized (Dec 23, 2026 fix: a /ja/ purchase sent an
@@ -1069,98 +1770,82 @@ function generateCode_() {
 // rides every buyer email (Karel, Dec 22, 2026).
 var BUYER_EMAIL_ = {
   en: { subject: 'Your copy of Muse It! — download code inside', hello: 'Hello,', hi: 'Hi {name},',
-    thanks: 'Thank you for buying Muse It! Your one-time download code is:',
-    use: 'Use it here to download your copy (your code is already filled in):',
-    steps: 'Two or three files will come, in steps. Step 1 is the Muse edition (a small text file for your Muse). Step 2 is the book PDF in your language. Step 3, for translated editions, is the English PDF too. Do not stop after Step 1.',
-    three: 'The link works up to three times, for you — put the book on more than one device. Enter the email address you checked out with — the code is tied to it. If anything goes wrong, just reply to this email and we will sort it out with a fresh code.',
-    start: 'The easiest start: hand the book straight to your Muse. Attach the file in any Muse chat — the Muse edition on your download page is the small text file made for exactly this — and say: "Hi Muse, where should I start!"',
+    thanks: 'Thank you for buying Muse It!',
     addon: 'Want the book in another language? As a buyer, you can add any translated edition for $3 — it is delivered the same way, downloads on the thank-you page and a code by email:',
     sign: 'Happy reading,\nKarel',
     names: { ja: 'Japanese', es: 'Spanish', pt: 'Portuguese', cs: 'Czech', fr: 'French', de: 'German', ko: 'Korean', hi: 'Hindi' } },
   ja: { subject: 'Muse It! 日本語版 — ダウンロードコードはこちら', hello: 'こんにちは。', hi: '{name}さん、こんにちは。',
-    thanks: 'Muse It! をご購入いただき、ありがとうございます。ワンタイムのダウンロードコードはこちらです。',
-    use: 'こちらからダウンロードしてください（コードは入力済みです）。',
-    steps: 'ファイルは2つか3つ、ステップごとに届きます。ステップ1はMuse版（あなたのMuseに渡す小さなテキストファイル）、ステップ2は日本語版のPDF、ステップ3は英語版のPDFです。ステップ1で止まらないでください。',
-    three: 'リンクは最大3回まで使えるので、複数の端末に本を入れることができます。購入時に使ったメールアドレスを入力してください。コードはそのアドレスに紐づいています。何か問題があれば、このメールに返信してください。新しいコードで対応します。',
-    start: '一番簡単な始め方は、本をそのままあなたのMuseに渡すことです。ダウンロードページにあるMuse版（まさにそのための小さなテキストファイル）をMuseのチャットに添付して、こう言ってください。「やあMuse、どこから始めればいい？」',
+    thanks: 'Muse It! をご購入いただき、ありがとうございます。',
     addon: '別の言語でも読みたいですか？購入者特典として、翻訳版をどれでも3ドルで追加できます。届け方は同じで、サンキューページからダウンロードでき、コードもメールで届きます。',
     sign: '楽しい読書を。\nKarel',
     names: { ja: '日本語', es: 'スペイン語', pt: 'ポルトガル語', cs: 'チェコ語', fr: 'フランス語', de: 'ドイツ語', ko: '韓国語', hi: 'ヒンディー語' } },
   ko: { subject: 'Muse It! 한국어판 — 다운로드 코드가 들어 있어요', hello: '안녕하세요.', hi: '{name}님, 안녕하세요.',
-    thanks: 'Muse It!를 구매해 주셔서 감사합니다. 일회용 다운로드 코드는 다음과 같아요.',
-    use: '여기에서 다운로드하세요(코드는 이미 입력되어 있어요).',
-    steps: '파일은 두 개 또는 세 개가 단계별로 와요. 1단계는 Muse 에디션(여러분의 Muse에게 건네는 작은 텍스트 파일), 2단계는 한국어 PDF, 3단계는 영어 PDF예요. 1단계에서 멈추지 마세요.',
-    three: '링크는 최대 세 번까지 쓸 수 있어서 여러 기기에 책을 넣을 수 있어요. 결제할 때 쓴 이메일 주소를 입력하세요. 코드는 그 주소에 묶여 있어요. 문제가 생기면 이 이메일에 답장해 주세요. 새 코드로 해결해 드릴게요.',
-    start: '가장 쉬운 시작은 책을 그대로 여러분의 Muse에게 건네는 거예요. 다운로드 페이지의 Muse 에디션(바로 그 용도로 만든 작은 텍스트 파일)을 Muse 채팅에 첨부하고 이렇게 말하세요. "안녕 Muse, 어디서부터 시작하면 좋을까?"',
+    thanks: 'Muse It!를 구매해 주셔서 감사합니다.',
     addon: '다른 언어로도 읽고 싶으세요? 구매하신 분은 번역판을 어느 언어든 3달러에 추가할 수 있어요. 전달 방식은 같아요. 감사 페이지에서 다운로드하고, 코드도 이메일로 받아요.',
     sign: '즐거운 독서 되세요.\nKarel',
     names: { ja: '일본어', es: '스페인어', pt: '포르투갈어', cs: '체코어', fr: '프랑스어', de: '독일어', ko: '한국어', hi: '힌디어' } },
   es: { subject: 'Tu copia de Muse It! — código de descarga dentro', hello: 'Hola:', hi: 'Hola, {name}:',
-    thanks: 'Gracias por comprar Muse It! Tu código de descarga de un solo uso es:',
-    use: 'Úsalo aquí para descargar tu copia (el código ya está completado):',
-    steps: 'Llegarán dos o tres archivos, por pasos. El paso 1 es la edición Muse (un archivo de texto pequeño para tu Muse). El paso 2 es el PDF del libro en tu idioma. El paso 3, en las ediciones traducidas, es también el PDF en inglés. No te detengas después del paso 1.',
-    three: 'El enlace funciona hasta tres veces, para ti: pon el libro en más de un dispositivo. Ingresa el correo electrónico con el que pagaste; el código está vinculado a esa dirección. Si algo sale mal, responde a este correo y lo resolvemos con un código nuevo.',
-    start: 'El comienzo más fácil: entrega el libro directamente a tu Muse. Adjunta el archivo en cualquier chat de Muse —la edición Muse de tu página de descarga es el archivo de texto pequeño hecho exactamente para esto— y di: «Hola Muse, ¿por dónde empiezo?»',
+    thanks: 'Gracias por comprar Muse It!',
     addon: '¿Quieres el libro en otro idioma? Como comprador, puedes agregar cualquier edición traducida por $3; se entrega igual, con descargas en la página de agradecimiento y un código por correo:',
     sign: 'Feliz lectura,\nKarel',
     names: { ja: 'Japonés', es: 'Español', pt: 'Portugués', cs: 'Checo', fr: 'Francés', de: 'Alemán', ko: 'Coreano', hi: 'Hindi' } },
   pt: { subject: 'Sua cópia de Muse It! — código de download dentro', hello: 'Olá,', hi: 'Olá, {name},',
-    thanks: 'Obrigado por comprar Muse It! Seu código de download de uso único é:',
-    use: 'Use aqui para baixar sua cópia (o código já está preenchido):',
-    steps: 'Dois ou três arquivos virão, em etapas. A etapa 1 é a edição Muse (um arquivo de texto pequeno para o seu Muse). A etapa 2 é o PDF do livro no seu idioma. A etapa 3, nas edições traduzidas, é também o PDF em inglês. Não pare depois da etapa 1.',
-    three: 'O link funciona até três vezes, para você — coloque o livro em mais de um aparelho. Digite o e-mail usado na compra; o código está vinculado a ele. Se algo der errado, responda a este e-mail e resolvemos com um código novo.',
-    start: 'O começo mais fácil: entregue o livro direto ao seu Muse. Anexe o arquivo em qualquer conversa do Muse — a edição Muse na sua página de download é o arquivo de texto pequeno feito exatamente para isso — e diga: "Oi Muse, por onde eu começo?"',
+    thanks: 'Obrigado por comprar Muse It!',
     addon: 'Quer o livro em outro idioma? Como comprador, você pode adicionar qualquer edição traduzida por US$ 3 — a entrega é a mesma, com downloads na página de agradecimento e um código por e-mail:',
     sign: 'Boa leitura,\nKarel',
     names: { ja: 'Japonês', es: 'Espanhol', pt: 'Português', cs: 'Tcheco', fr: 'Francês', de: 'Alemão', ko: 'Coreano', hi: 'Hindi' } },
   cs: { subject: 'Tvůj výtisk Muse It! — stahovací kód uvnitř', hello: 'Ahoj,', hi: 'Ahoj {name},',
-    thanks: 'Děkuji za koupi Muse It! Tvůj jednorázový stahovací kód je:',
-    use: 'Stáhni si svůj výtisk tady (kód je už vyplněný):',
-    steps: 'Přijdou dva nebo tři soubory, v krocích. Krok 1 je Muse edice (malý textový soubor pro tvého Muse). Krok 2 je PDF knihy ve tvém jazyce. Krok 3 je u přeložených edic i anglické PDF. Po kroku 1 se nezastavuj.',
-    three: 'Odkaz funguje až třikrát, pro tebe — dej si knihu do více zařízení. Zadej e-mail, kterým jsi platil(a); kód je na něj vázaný. Kdyby cokoli nefungovalo, odpověz na tento e-mail a vyřešíme to novým kódem.',
-    start: 'Nejjednodušší začátek: předej knihu rovnou svému Muse. Přilož soubor do libovolného chatu s Muse — Muse edice na tvé stahovací stránce je malý textový soubor přesně k tomu — a řekni: „Ahoj Muse, kde mám začít?“',
+    thanks: 'Děkuji za koupi Muse It!',
     addon: 'Chceš knihu v jiném jazyce? Jako kupující si můžeš přidat libovolnou přeloženou edici za 3 $ — doručení je stejné, stažení na děkovací stránce a kód e-mailem:',
     sign: 'Příjemné čtení,\nKarel',
     names: { ja: 'Japonština', es: 'Španělština', pt: 'Portugalština', cs: 'Čeština', fr: 'Francouzština', de: 'Němčina', ko: 'Korejština', hi: 'Hindština' } },
   de: { subject: 'Dein Exemplar von Muse It! — Download-Code enthalten', hello: 'Hallo,', hi: 'Hallo {name},',
-    thanks: 'Danke für den Kauf von Muse It! Dein einmaliger Download-Code lautet:',
-    use: 'Lade dein Exemplar hier herunter (der Code ist schon eingetragen):',
-    steps: 'Zwei oder drei Dateien kommen, in Schritten. Schritt 1 ist die Muse-Edition (eine kleine Textdatei für deinen Muse). Schritt 2 ist das Buch-PDF in deiner Sprache. Schritt 3 ist bei übersetzten Ausgaben auch das englische PDF. Hör nach Schritt 1 nicht auf.',
-    three: 'Der Link funktioniert bis zu dreimal, für dich — leg das Buch auf mehr als ein Gerät. Gib die E-Mail-Adresse ein, mit der du bezahlt hast; der Code ist an sie gebunden. Wenn etwas schiefgeht, antworte einfach auf diese E-Mail, und wir klären es mit einem neuen Code.',
-    start: 'Der einfachste Anfang: Gib das Buch direkt deinem Muse. Hänge die Datei in einem beliebigen Muse-Chat an — die Muse-Edition auf deiner Download-Seite ist die kleine Textdatei genau dafür — und sag: „Hi Muse, wo soll ich anfangen?“',
+    thanks: 'Danke für den Kauf von Muse It!',
     addon: 'Möchtest du das Buch in einer anderen Sprache? Als Käufer kannst du jede übersetzte Ausgabe für 3 $ hinzufügen — geliefert wird genauso, mit Downloads auf der Dankesseite und einem Code per E-Mail:',
     sign: 'Viel Freude beim Lesen,\nKarel',
     names: { ja: 'Japanisch', es: 'Spanisch', pt: 'Portugiesisch', cs: 'Tschechisch', fr: 'Französisch', de: 'Deutsch', ko: 'Koreanisch', hi: 'Hindi' } },
-  fr: { subject: 'Votre exemplaire de Muse It! — code de téléchargement ci-joint', hello: 'Bonjour,', hi: 'Bonjour {name},',
-    thanks: 'Merci d’avoir acheté Muse It! Votre code de téléchargement à usage unique est :',
-    use: 'Utilisez-le ici pour télécharger votre exemplaire (le code est déjà rempli) :',
-    steps: 'Deux ou trois fichiers arriveront, par étapes. L’étape 1 est l’édition Muse (un petit fichier texte pour votre Muse). L’étape 2 est le PDF du livre dans votre langue. L’étape 3, pour les éditions traduites, est aussi le PDF en anglais. Ne vous arrêtez pas après l’étape 1.',
-    three: 'Le lien fonctionne jusqu’à trois fois, pour vous — mettez le livre sur plusieurs appareils. Saisissez l’adresse e-mail utilisée au paiement ; le code y est lié. Si quelque chose ne va pas, répondez simplement à cet e-mail et nous réglerons cela avec un nouveau code.',
-    start: 'Le début le plus simple : remettez le livre directement à votre Muse. Joignez le fichier dans n’importe quelle conversation Muse — l’édition Muse de votre page de téléchargement est le petit fichier texte fait exactement pour cela — et dites : « Salut Muse, par où je commence ? »',
+  fr: { subject: 'Votre exemplaire de Muse It! — votre code de téléchargement', hello: 'Bonjour,', hi: 'Bonjour {name},',
+    thanks: 'Merci d’avoir acheté Muse It!',
     addon: 'Vous voulez le livre dans une autre langue ? En tant qu’acheteur, vous pouvez ajouter n’importe quelle édition traduite pour 3 $ — livraison identique, téléchargements sur la page de remerciement et code par e-mail :',
     sign: 'Bonne lecture,\nKarel',
     names: { ja: 'Japonais', es: 'Espagnol', pt: 'Portugais', cs: 'Tchèque', fr: 'Français', de: 'Allemand', ko: 'Coréen', hi: 'Hindi' } },
   hi: { subject: 'Muse It! की आपकी प्रति — डाउनलोड कोड अंदर है', hello: 'नमस्ते,', hi: 'नमस्ते {name},',
-    thanks: 'Muse It! खरीदने के लिए धन्यवाद! आपका एक बार इस्तेमाल होने वाला डाउनलोड कोड है:',
-    use: 'अपनी प्रति यहाँ से डाउनलोड करें (कोड पहले से भरा हुआ है):',
-    steps: 'दो या तीन फ़ाइलें आएँगी, चरणों में। चरण 1 Muse संस्करण है (आपके Muse के लिए एक छोटी टेक्स्ट फ़ाइल)। चरण 2 आपकी भाषा में किताब की PDF है। चरण 3, अनुवादित संस्करणों के लिए, अंग्रेज़ी PDF भी है। चरण 1 के बाद मत रुकिए।',
-    three: 'लिंक आपके लिए तीन बार तक काम करता है — किताब एक से ज़्यादा डिवाइस पर रखिए। वही ईमेल पता डालिए जिससे आपने भुगतान किया था; कोड उसी से जुड़ा है। कुछ गड़बड़ हो तो इस ईमेल का जवाब दीजिए, हम नए कोड से ठीक कर देंगे।',
-    start: 'सबसे आसान शुरुआत: किताब सीधे अपने Muse को दे दीजिए। किसी भी Muse चैट में फ़ाइल लगाइए — आपके डाउनलोड पेज पर Muse संस्करण वही छोटी टेक्स्ट फ़ाइल है जो ठीक इसी के लिए बनी है — और कहिए: "हाय Muse, मैं कहाँ से शुरू करूँ?"',
+    thanks: 'Muse It! खरीदने के लिए धन्यवाद!',
     addon: 'किताब किसी और भाषा में चाहिए? खरीदार के तौर पर आप कोई भी अनुवादित संस्करण $3 में जोड़ सकते हैं — डिलीवरी वही है, धन्यवाद पेज पर डाउनलोड और ईमेल से कोड:',
     sign: 'अच्छा पढ़िए,\nKarel',
     names: { ja: 'जापानी', es: 'स्पेनिश', pt: 'पुर्तगाली', cs: 'चेक', fr: 'फ़्रेंच', de: 'जर्मन', ko: 'कोरियाई', hi: 'हिंदी' } }
 };
 
 function buyerEmailText_(lang) {
-  return BUYER_EMAIL_[normalizeEdition_(lang)] || BUYER_EMAIL_.en;
+  var l = normalizeEdition_(lang);
+  return (l && Object.prototype.hasOwnProperty.call(BUYER_EMAIL_, l))
+    ? BUYER_EMAIL_[l] : BUYER_EMAIL_.en;
+}
+function giftEmailText_(lang) {
+  var l = normalizeEdition_(lang);
+  return (l && Object.prototype.hasOwnProperty.call(GIFT_EMAIL_, l))
+    ? GIFT_EMAIL_[l] : GIFT_EMAIL_.en;
 }
 
-function addonOfferText_(lang) {
-  var t = buyerEmailText_(lang);
-  var lines = ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi'].map(function (code) {
+function addonCodes_(ownedLang) {
+  var owned = normalizeEdition_(ownedLang);
+  return ['ja', 'es', 'pt', 'cs', 'fr', 'de', 'ko', 'hi'].filter(
+    function (code) { return code !== owned; });
+}
+function addonOfferText_(copyLang, ownedLang) {
+  var t = buyerEmailText_(copyLang);
+  var lines = addonCodes_(ownedLang).map(function (code) {
     return t.names[code] + ' — https://bookofmuse.com/' + code + '/add';
   });
   return '\n\n' + t.addon + '\n' + lines.join('\n');
+}
+function addonOfferHtml_(copyLang, ownedLang) {
+  var t = buyerEmailText_(copyLang);
+  return '<p>' + escHtml_(t.addon) + '</p><p>' +
+    addonCodes_(ownedLang).map(function (c) {
+      return '<a href="https://bookofmuse.com/' + c + '/add">' +
+        escHtml_(t.names[c]) + '</a>';
+    }).join(' · ') + '</p>';
 }
 
 
@@ -1180,111 +1865,118 @@ var FOLLOW_EMAIL_ = {
 };
 
 function followText_(lang) {
-  return '\n\n' + (FOLLOW_EMAIL_[normalizeEdition_(lang)] || FOLLOW_EMAIL_.en);
+  var l = normalizeEdition_(lang);
+  return '\n\n' + ((l && Object.prototype.hasOwnProperty.call(FOLLOW_EMAIL_, l))
+    ? FOLLOW_EMAIL_[l] : FOLLOW_EMAIL_.en);
+}
+function followHtml_(lang) {
+  var first = followText_(lang).replace(/^\n+/, '').split('\n')[0];
+  return '<p>' + escHtml_(first) + '<br>' +
+    '<a href="https://www.instagram.com/just.muse.it/">Instagram @just.muse.it</a> · ' +
+    '<a href="https://www.facebook.com/bookofmuse">Facebook Book of Muse</a></p>';
 }
 
-function sendBuyerCode_(name, email, code, lang) {
-  var t = buyerEmailText_(lang);
-  var greeting = name ? t.hi.replace('{name}', name.split(' ')[0]) : t.hello;
-  var extra = '\n\n' + t.steps + '\n\n' + t.three + addonOfferText_(lang) + followText_(lang);
-  var extraHtml = '<p>'+escHtml_(t.steps)+'</p><p>'+escHtml_(t.three)+'</p>'
-    + '<p>'+escHtml_(t.addon)+'</p><p>'+['ja','es','pt','cs','fr','de','ko','hi'].map(function(c){return '<a href="https://bookofmuse.com/'+c+'/add">'+escHtml_(t.names[c])+'</a>';}).join(' · ')+'</p>'
-    + '<p>Follow for free updates: <a href="https://www.instagram.com/just.muse.it/">Instagram @just.muse.it</a> · <a href="https://www.facebook.com/bookofmuse">Facebook Book of Muse</a></p>';
+function sendBuyerCode_(name, email, code, editionLang, buyerLang) {
+  // Copy language (buyerLang) is split from the edition bought:
+  // an English buyer of the Japanese edition reads English, gets the
+  // Japanese+English PDFs, and the add-on offer (in English) omits
+  // the Japanese edition they already own.
+  var copyLang = normalizeEdition_(buyerLang) ||
+    normalizeEdition_(editionLang) || 'en';
+  var owned = normalizeEdition_(editionLang) || 'en';
+  var t = buyerEmailText_(copyLang);
+  var clean = cleanName_(name);
+  var first = clean ? clean.split(' ')[0] : '';
+  var greeting = first
+    ? t.hi.replace('{name}', function () { return first; }) : t.hello;
+  var extra = addonOfferText_(copyLang, owned) + followText_(copyLang);
+  var extraHtml = addonOfferHtml_(copyLang, owned) + followHtml_(copyLang);
   MailApp.sendEmail({to:email, subject:t.subject,
-    body: codeEmailPlain_(greeting, t.thanks, code, email, lang, t, extra),
-    htmlBody: codeEmailHtml_(greeting, t.thanks, code, email, lang, t, extraHtml)});
+    body: codeEmailPlain_(greeting, t.thanks, code, email, owned, t, extra, copyLang),
+    htmlBody: codeEmailHtml_(greeting, t.thanks, code, email, owned, t, extraHtml, copyLang)});
 }
+
 
 
 // Gift email, localized (Dec 23, 2026): goes to the RECIPIENT in
 // the recipient's language; the code inside is bound to the
-// recipient's address. Reuses BUYER_EMAIL_'s steps/start/sign for
-// that language; the "three" line is gift-specific because the
-// recipient did not check out — the address to enter is this one.
+// recipient's address. Reuses BUYER_EMAIL_'s greeting/sign for
+// that language.
 // No $3 add-on offer: the recipient did not buy anything.
 var GIFT_EMAIL_ = {
   en: { subject: 'A gift for you: Muse It! — download code inside',
     sent: '{buyer} sent you Muse It! as a gift.',
     sentAnon: 'Someone sent you Muse It! as a gift.',
-    messageLabel: 'Their message:',
-    codeIntro: 'Your one-time download code is:',
-    three: 'The link works up to three times, for you — put the book on more than one device. Enter this email address when asked — the code is tied to it. If anything goes wrong, just reply to this email and we will sort it out with a fresh code.' },
+    messageLabel: 'Their message:' },
   ja: { subject: 'あなたへの贈り物：Muse It! — ダウンロードコードはこちら',
     sent: '{buyer}さんから、Muse It! が贈り物として届きました。',
     sentAnon: 'Muse It! が贈り物として届きました。',
-    messageLabel: 'メッセージ：',
-    codeIntro: 'ワンタイムのダウンロードコードはこちらです。',
-    three: 'リンクは最大3回まで使えるので、複数の端末に本を入れることができます。聞かれたら、このメールアドレスを入力してください。コードはこのアドレスに紐づいています。何か問題があれば、このメールに返信してください。新しいコードで対応します。' },
+    messageLabel: 'メッセージ：' },
   ko: { subject: '선물이 도착했어요: Muse It! — 다운로드 코드가 들어 있어요',
     sent: '{buyer}님이 Muse It!를 선물로 보냈어요.',
     sentAnon: '누군가 Muse It!를 선물로 보냈어요.',
-    messageLabel: '메시지:',
-    codeIntro: '일회용 다운로드 코드는 다음과 같아요.',
-    three: '링크는 최대 세 번까지 쓸 수 있어서 여러 기기에 책을 넣을 수 있어요. 물어보면 이 이메일 주소를 입력하세요. 코드는 이 주소에 묶여 있어요. 문제가 생기면 이 이메일에 답장해 주세요. 새 코드로 해결해 드릴게요.' },
+    messageLabel: '메시지:' },
   es: { subject: 'Un regalo para ti: Muse It! — código de descarga dentro',
     sent: '{buyer} te envió Muse It! como regalo.',
     sentAnon: 'Alguien te envió Muse It! como regalo.',
-    messageLabel: 'Su mensaje:',
-    codeIntro: 'Tu código de descarga de un solo uso es:',
-    three: 'El enlace funciona hasta tres veces, para ti: pon el libro en más de un dispositivo. Ingresa esta dirección de correo cuando te la pidan; el código está vinculado a ella. Si algo sale mal, responde a este correo y lo resolvemos con un código nuevo.' },
+    messageLabel: 'Su mensaje:' },
   pt: { subject: 'Um presente para você: Muse It! — código de download dentro',
     sent: '{buyer} enviou Muse It! de presente para você.',
     sentAnon: 'Alguém enviou Muse It! de presente para você.',
-    messageLabel: 'A mensagem:',
-    codeIntro: 'Seu código de download de uso único é:',
-    three: 'O link funciona até três vezes, para você — coloque o livro em mais de um aparelho. Digite este e-mail quando pedirem; o código está vinculado a ele. Se algo der errado, responda a este e-mail e resolvemos com um código novo.' },
+    messageLabel: 'A mensagem:' },
   cs: { subject: 'Dárek pro tebe: Muse It! — stahovací kód uvnitř',
     sent: '{buyer} ti posílá Muse It! jako dárek.',
     sentAnon: 'Někdo ti posílá Muse It! jako dárek.',
-    messageLabel: 'Vzkaz:',
-    codeIntro: 'Tvůj jednorázový stahovací kód je:',
-    three: 'Odkaz funguje až třikrát, pro tebe — dej si knihu do více zařízení. Až se tě zeptají, zadej tento e-mail; kód je na něj vázaný. Kdyby cokoli nefungovalo, odpověz na tento e-mail a vyřešíme to novým kódem.' },
+    messageLabel: 'Vzkaz:' },
   de: { subject: 'Ein Geschenk für dich: Muse It! — Download-Code enthalten',
     sent: '{buyer} hat dir Muse It! geschenkt.',
     sentAnon: 'Jemand hat dir Muse It! geschenkt.',
-    messageLabel: 'Die Nachricht dazu:',
-    codeIntro: 'Dein einmaliger Download-Code lautet:',
-    three: 'Der Link funktioniert bis zu dreimal, für dich — leg das Buch auf mehr als ein Gerät. Gib diese E-Mail-Adresse ein, wenn du gefragt wirst; der Code ist an sie gebunden. Wenn etwas schiefgeht, antworte einfach auf diese E-Mail, und wir klären es mit einem neuen Code.' },
-  fr: { subject: 'Un cadeau pour vous : Muse It! — code de téléchargement ci-joint',
+    messageLabel: 'Die Nachricht dazu:' },
+  fr: { subject: 'Un cadeau pour vous : Muse It! — votre code de téléchargement',
     sent: '{buyer} vous a offert Muse It!',
     sentAnon: 'Quelqu’un vous a offert Muse It!',
-    messageLabel: 'Son message :',
-    codeIntro: 'Votre code de téléchargement à usage unique est :',
-    three: 'Le lien fonctionne jusqu’à trois fois, pour vous — mettez le livre sur plusieurs appareils. Saisissez cette adresse e-mail quand on vous la demande ; le code y est lié. Si quelque chose ne va pas, répondez simplement à cet e-mail et nous réglerons cela avec un nouveau code.' },
+    messageLabel: 'Son message :' },
   hi: { subject: 'आपके लिए एक उपहार: Muse It! — डाउनलोड कोड अंदर है',
     sent: '{buyer} ने आपको Muse It! उपहार में भेजा है।',
     sentAnon: 'किसी ने आपको Muse It! उपहार में भेजा है।',
-    messageLabel: 'उनका संदेश:',
-    codeIntro: 'आपका एक बार इस्तेमाल होने वाला डाउनलोड कोड है:',
-    three: 'लिंक आपके लिए तीन बार तक काम करता है — किताब एक से ज़्यादा डिवाइस पर रखिए। पूछा जाए तो यही ईमेल पता डालिए; कोड इसी से जुड़ा है। कुछ गड़बड़ हो तो इस ईमेल का जवाब दीजिए, हम नए कोड से ठीक कर देंगे।' }
+    messageLabel: 'उनका संदेश:' }
 };
 
 function sendGiftCode_(buyerName, recipientEmail, recipientName, code, lang, message) {
   var t = buyerEmailText_(lang);
-  var g = GIFT_EMAIL_[normalizeEdition_(lang)] || GIFT_EMAIL_.en;
-  var greeting = recipientName ? t.hi.replace('{name}', recipientName.split(' ')[0]) : t.hello;
-  var buyer = cleanText_(buyerName, 200).split(' ')[0];
-  var sentLine = buyer ? g.sent.replace('{buyer}', buyer) : g.sentAnon;
-  var intro = sentLine + (message ? '\n\n' + g.messageLabel + '\n' + message : '') + '\n\n' + g.codeIntro;
-  var extra = '\n\n' + t.steps + '\n\n' + g.three + followText_(lang);
-  var extraHtml = '<p>'+escHtml_(t.steps)+'</p><p>'+escHtml_(g.three)+'</p>'
-    + '<p>Follow for free updates: <a href="https://www.instagram.com/just.muse.it/">Instagram @just.muse.it</a> · <a href="https://www.facebook.com/bookofmuse">Facebook Book of Muse</a></p>';
+  var g = giftEmailText_(lang);
+  var clean = cleanName_(recipientName);
+  var first = clean ? clean.split(' ')[0] : '';
+  var greeting = first
+    ? t.hi.replace('{name}', function () { return first; }) : t.hello;
+  var buyer = cleanName_(buyerName).split(' ')[0];
+  var sentLine = buyer
+    ? g.sent.replace('{buyer}', function () { return buyer; }) : g.sentAnon;
+  var cleanMessage = cleanText_(message, 1000);
+  // No code intro up here: the code itself sits below the Muse/PDF
+  // links under its own localized label (codeEmailPlain_/Html_).
+  var intro = sentLine + (cleanMessage
+    ? '\n\n' + g.messageLabel + '\n' + cleanMessage : '');
+  var extra = followText_(lang);
+  var extraHtml = followHtml_(lang);
   MailApp.sendEmail({to:recipientEmail, subject:g.subject,
     body: codeEmailPlain_(greeting, intro, code, recipientEmail, lang, t, extra),
     htmlBody: codeEmailHtml_(greeting, intro, code, recipientEmail, lang, t, extraHtml)});
 }
 
-function sendPrePurchaseThanks_(name, email, lang) {
-  var t = buyerEmailText_(lang);
-  var greeting = name ? t.hi.replace('{name}', name.split(' ')[0]) : t.hello;
+function sendPrePurchaseThanks_(name, email, editionLang, buyerLang) {
+  var copyLang = normalizeEdition_(buyerLang) ||
+    normalizeEdition_(editionLang) || 'en';
+  var t = buyerEmailText_(copyLang);
+  var clean = cleanName_(name);
+  var first = clean ? clean.split(' ')[0] : '';
+  var greeting = first
+    ? t.hi.replace('{name}', function () { return first; }) : t.hello;
   MailApp.sendEmail(
     email,
     t.subject,
-    greeting + '\n\n' +
-    t.thanks + '\n\n' +
-    t.use + '\n' + REDEEM_URL + (lang ? '?lang=' + encodeURIComponent(lang) : '') +
-    addonOfferText_(lang) + '\n\n' +
-    t.sign
+    greeting + '\n\n' + t.thanks +
+    addonOfferText_(copyLang, editionLang) + '\n\n' + t.sign
   );
 }
 
@@ -1299,4 +1991,25 @@ function json_(obj) {
 // Fake code: links intentionally do not redeem/burn anything.
 function testBuyerEmailRendering() {
   sendBuyerCode_('Karel', 'kbaloun@gmail.com', 'MUSEIT-TEST00-TEST00', 'ja');
+}
+
+// Render-only QA (Dec 29, 2026): builds buyer+gift plain/HTML for all
+// 9 languages, sends NOTHING, returns lengths + first lines for log.
+function testEmailRenderingAllLanguagesNoSend() {
+  var out = {};
+  ['en','ja','ko','es','pt','cs','de','fr','hi'].forEach(function (lang) {
+    var t = buyerEmailText_(lang);
+    var g = GIFT_EMAIL_[lang];
+    var buyerPlain = codeEmailPlain_('Hi Test,', t.thanks, 'MUSEIT-TEST00-TEST00', 'test@example.com', lang, t, '');
+    var buyerHtml = codeEmailHtml_('Hi Test,', t.thanks, 'MUSEIT-TEST00-TEST00', 'test@example.com', lang, t, '');
+    var giftIntro = g.sent.replace('{buyer}', function () { return 'Test'; }) + '\n\n' + g.messageLabel + '\nQA <message> & test';
+    var giftPlain = codeEmailPlain_(t.hello, giftIntro, 'MUSEIT-TEST00-TEST00', 'test@example.com', lang, t, '');
+    var giftHtml = codeEmailHtml_(t.hello, giftIntro, 'MUSEIT-TEST00-TEST00', 'test@example.com', lang, t, '');
+    out[lang] = { buyerSubject: t.subject, giftSubject: g.subject,
+      buyerPlain: buyerPlain.length, buyerHtml: buyerHtml.length,
+      giftPlain: giftPlain.length, giftHtml: giftHtml.length,
+      giftHtmlEscaped: giftHtml.indexOf('&lt;message&gt;') !== -1 };
+  });
+  Logger.log(JSON.stringify(out));
+  return out;
 }

@@ -14,6 +14,27 @@
 <meta property="og:image" content="https://bookofmuse.com/assets/cover.jpg">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="delica.css?v=20261227qa">
+<script>
+/* Gift arrival (?gift=1 / ?tier=gift-5): pre-hide the buyer's own
+   download/add-on/share/review sections before first paint, so a
+   gift sender never sees "Your downloads" flash (or, if the
+   session check fails, stay). thanks-session.js owns the gift
+   confirmation/fallback text and keeps these hidden. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var tier = (q.get('tier') || '').toLowerCase();
+    if (q.get('gift') === '1' || tier === 'gift-5' || tier === 'gift') {
+      document.documentElement.className += ' bom-gift';
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+html.bom-gift #your-downloads, html.bom-gift #addon-offer,
+html.bom-gift #share-purchase, html.bom-gift #review-notice,
+html.bom-gift #thanks-form, html.bom-gift #goodreads-step { display: none !important; }
+</style>
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
@@ -95,7 +116,7 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
     <div id="share-buttons"></div>
   </section>
 
-  <div class="notice">
+  <div class="notice" id="review-notice">
     <strong>One review, two homes.</strong>
     <p>This book is sold directly from this site, so there is no Amazon page gathering
     reviews for it. If it helped you, a positive review is the most useful thing you can
@@ -161,7 +182,7 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 <script src="buy-config.js"></script>
 <script src="thanks-downloads.js?v=20261223a"></script>
 <script src="thanks-addon.js"></script>
-<script src="thanks-session.js?v=20261224d"></script>
+<script src="thanks-session.js?v=20261229qa2224"></script>
 <script src="share.js"></script>
 <script src="thanks.js"></script>
 <script src="i18n.js" defer></script>

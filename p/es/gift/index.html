@@ -38,20 +38,21 @@ src="https://www.facebook.com/tr?id=1911207853236430&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 <script src="/buy-config.js"></script>
 <script src="/paddle-config.js"></script>
-<script src="/paddle-checkout.js?v=20261224b" defer></script>
+<script src="/paddle-checkout.js?v=20261229qa1621" defer></script>
 </head>
 <body>
 <main class="wrap">
   <h1>Regala <em>Muse It!</em> — $5</h1>
   <p>Se entrega al instante por correo, en su idioma, con tu mensaje.</p>
   <form id="gift-form">
-    <label>Correo del destinatario <input id="gift-email" type="email" required></label>
-    <label>Su idioma <select id="gift-lang"><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es" selected>Español</option><option value="pt">Português</option><option value="cs">Čeština</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="hi">हिन्दी</option></select></label>
-    <label>Mensaje de regalo (opcional) <textarea id="gift-msg" maxlength="500"></textarea></label>
+    <label>Correo del destinatario <input id="gift-email" name="recipient_email" type="email" required autocomplete="off" autocorrect="off" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label>Su idioma <select id="gift-lang" name="recipient_language"><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es" selected>Español</option><option value="pt">Português</option><option value="cs">Čeština</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="hi">हिन्दी</option></select></label>
+    <label>Mensaje de regalo (opcional) <textarea id="gift-msg" name="gift_message" maxlength="500"></textarea></label>
     <button type="submit">Regalar por $5</button>
     <p id="gift-note"></p>
   </form>
+<noscript><p>Please enable JavaScript, or email karel@safertogether.us and we will help you send a gift.</p></noscript>
 </main>
-<script src="/gift.js?v=20261227qa"></script>
+<script src="/gift.js?v=20261229qa1621"></script>
 </body>
 </html>

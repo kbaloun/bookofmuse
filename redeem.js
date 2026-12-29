@@ -61,13 +61,33 @@ function base64ToBlob(b64, mimeType) {
   return new Blob(parts, { type: mimeType || "application/octet-stream" });
 }
 
-async function postRedeem(data) {
-  const res = await fetch(REDEEM_ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(data),
-  });
-  return res.json();
+async function postRedeem(data, timeoutMs) {
+  /* Per-leg timeout (QA 16-21): a hung Apps Script leg used to
+     leave the form busy forever with no retry. Abort and surface
+     it; callers decide retry (edition legs auto-retry once —
+     they count no extra code use; the first leg does not
+     auto-retry, because a lost response may already have
+     counted a use, so that retry stays a deliberate tap). */
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 45000) : null;
+  try {
+    const res = await fetch(REDEEM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      signal: ctrl ? ctrl.signal : undefined,
+      body: JSON.stringify(data),
+    });
+    return await res.json();
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      const timeoutErr = new Error("redeem leg timed out");
+      timeoutErr.name = "TimeoutError";
+      throw timeoutErr;
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 
@@ -79,11 +99,13 @@ async function postRedeem(data) {
 function wrapDownloadUrl(url) {
   try {
     var u = new URL(url);
-    if (u.protocol !== "https:") return url;
+    /* Fail closed: non-HTTPS (http:, javascript:, data:) never
+       becomes a tappable download href. */
+    if (u.protocol !== "https:") return "#";
     var b64 = btoa(unescape(encodeURIComponent(url)))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     return "dl.html?t=" + b64;
-  } catch (e) { return url; }
+  } catch (e) { return "#"; }
 }
 
 // Download-click beacon (Dec 24, 2026): fire-and-forget tap log;
@@ -96,6 +118,38 @@ function clickBeacon(edition) {
     if (navigator.sendBeacon) navigator.sendBeacon(REDEEM_ENDPOINT, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
     else fetch(REDEEM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, keepalive: true }).catch(function () {});
   } catch (e) {}
+}
+
+/* Signed (GCS) PDF buttons expire in 1 hour (QA pass 22-24): say so
+   at the button, with the cure — tap the email link again, which
+   mints a fresh one. Same 9-language strings the receiver's stable
+   download page uses; Drive-fallback URLs have no expiry and get
+   no note. Language: ?lang=, saved locale, then the page itself. */
+const EXPIRY_STRINGS = {
+  en: "This download button expires in 1 hour. If it stops working, tap the link in your email again to make a fresh one.",
+  ja: "このダウンロードボタンは1時間で期限切れになります。使えなくなったら、メールにあるリンクをもう一度タップして新しいものを作ってください。",
+  ko: "이 다운로드 버튼은 1시간 뒤 만료돼요. 작동하지 않으면 이메일의 링크를 다시 눌러 새로 만드세요.",
+  es: "Este botón de descarga caduca en 1 hora. Si deja de funcionar, toca de nuevo el enlace de tu correo para crear uno nuevo.",
+  pt: "Este botão de download expira em 1 hora. Se parar de funcionar, toque de novo no link do seu e-mail para criar um novo.",
+  cs: "Toto stahovací tlačítko vyprší za 1 hodinu. Když přestane fungovat, klepni znovu na odkaz ve svém e-mailu a vytvoří se nové.",
+  de: "Dieser Download-Button läuft in 1 Stunde ab. Wenn er nicht mehr funktioniert, tippe den Link in deiner E-Mail erneut an, um einen frischen zu erstellen.",
+  fr: "Ce bouton de téléchargement expire dans 1 heure. S’il ne fonctionne plus, touchez de nouveau le lien de votre e-mail pour en créer un nouveau.",
+  hi: "यह डाउनलोड बटन 1 घंटे में समाप्त हो जाता है। अगर यह काम करना बंद कर दे, तो अपने ईमेल के लिंक को फिर से टैप करके नया बनाएँ।",
+};
+function expiryText() {
+  let lang = "";
+  try { lang = new URLSearchParams(location.search).get("lang") || ""; } catch (e) {}
+  if (!lang) { try { lang = localStorage.getItem("bom_locale") || ""; } catch (e) {} }
+  if (!lang) lang = document.documentElement.lang || "en";
+  lang = String(lang).split("-")[0].toLowerCase();
+  if (lang === "jp") lang = "ja";
+  return EXPIRY_STRINGS[lang] || EXPIRY_STRINGS.en;
+}
+function isSignedDownload(f) {
+  if (!f || !f.downloadUrl) return false;
+  if (f.downloadUrlExpiresInSeconds) return true;
+  return f.downloadUrl.indexOf("storage.googleapis.com") !== -1 &&
+    /X-Goog-(Expires|Signature)=/.test(f.downloadUrl);
 }
 
 function renderFiles(box, files, autoClickFirst, tag, step) {
@@ -143,6 +197,13 @@ function renderFiles(box, files, autoClickFirst, tag, step) {
       setTimeout(function () { a.click(); }, 50);
     }
   });
+  if (files.some(isSignedDownload) && !box.querySelector("[data-expiry-note]")) {
+    const expiryNote = document.createElement("p");
+    expiryNote.className = "fineprint";
+    expiryNote.setAttribute("data-expiry-note", "1");
+    expiryNote.textContent = expiryText();
+    box.appendChild(expiryNote);
+  }
 }
 
 
@@ -217,6 +278,15 @@ function offerNotifyButton(anchor) {
 }
 
 let redeemInFlight = false;
+/* bfcache restore mid-redemption: the fetch may be dead while
+   the flag (and any disabled retry button) survives, leaving a
+   form that ignores every tap. Reset busy state on pageshow. */
+window.addEventListener("pageshow", function () {
+  redeemInFlight = false;
+  document.querySelectorAll("[data-pdf-retry]").forEach(function (el) { el.disabled = false; });
+  var submitBtn = document.querySelector("#redeem-form button[type='submit']");
+  if (submitBtn) submitBtn.disabled = false;
+});
 document.getElementById("redeem-form").addEventListener("submit", async function (ev) {
   ev.preventDefault();
   if (redeemInFlight) return; // double-click/Enter: one redemption leg only
@@ -233,6 +303,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   }
 
   if (!REDEEM_ENDPOINT) {
+    redeemInFlight = false;
     status.textContent =
       "Downloads open when the book launches — the redemption desk isn't connected yet. " +
       "Hold on to your code; it will work here.";
@@ -252,12 +323,16 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   if (reassurance) reassurance.hidden = false;
   let out;
   try {
-    out = await postRedeem(Object.assign({}, data, { part: "first" }));
+    out = await postRedeem(Object.assign({}, data, { part: "first" }), 45000);
   } catch (err) {
     redeemInFlight = false;
     if (reassurance) reassurance.hidden = true;
-    status.textContent =
-      "That didn't go through — please try again in a moment. Your code has not been used.";
+    /* Do not claim the code was not used: on a timeout the
+       receiver may have counted it before the response was lost.
+       The form is live again — retrying is one tap. */
+    status.textContent = (err && err.name === "TimeoutError")
+      ? "That took too long and timed out — please tap “Redeem and download” again to retry. If it keeps timing out, email us and we will sort it out."
+      : "That didn't go through — please try again in a moment.";
     return;
   }
   if (!out.ok) {
@@ -280,7 +355,7 @@ document.getElementById("redeem-form").addEventListener("submit", async function
 
   // Remember for return visits (Saurabh, Dec 23, 2026: reopening
   // the page should not mean re-entering everything).
-  try { localStorage.setItem("bom_redeem", JSON.stringify({ code: data.code, name: data.name, email: data.email })); } catch (err) {}
+  try { localStorage.setItem("bom_redeem", JSON.stringify({ code: data.code, name: data.name, email: data.email, ts: Date.now() })); } catch (err) {}
 
   // Muse edition first: render + auto-start it, then fetch the PDFs.
   const firstFiles = Array.isArray(out.files) && out.files.length
@@ -319,11 +394,63 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   panelBody.textContent = "The Muse edition is saved. While your PDF downloads, paste your private Muse link (shown after redeeming) into any Muse chat, or attach that small file and say: “Hi Muse, where should I start!” Keep this tab open — the PDF button appears here when it is ready. If it fails, a retry button appears here too, and retrying does not use another download.";
   panel.appendChild(panelHead);
   panel.appendChild(panelBody);
+  if (out.museLink) {
+    var museRaw = document.createElement("p");
+    museRaw.style.cssText = "font-family:monospace;font-size:13px;word-break:break-all;background:#f6f1e7;padding:10px;border-radius:8px";
+    museRaw.textContent = out.museLink;
+    panel.appendChild(museRaw);
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button"; copyBtn.className = "btn";
+    copyBtn.textContent = "Copy my private Muse link";
+    var copyStatus = document.createElement("p");
+    copyStatus.setAttribute("role", "status");
+    copyStatus.setAttribute("aria-live", "polite");
+    copyBtn.addEventListener("click", function () {
+      function done() {
+        copyBtn.textContent = "Copied ✓";
+        copyStatus.textContent = "Copied ✓";
+      }
+      function selectRaw() {
+        /* Clipboard denied (in-app browsers do this): select the
+           visible link so long-press / Ctrl+C finishes the job,
+           and say so instead of failing silently. */
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(museRaw);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (e) {}
+        copyBtn.textContent = "Copy my private Muse link";
+        copyStatus.textContent = "Copy didn't work here — the link above is selected: long-press it (or press Ctrl/Cmd+C) to copy, then paste it into Muse.";
+        museRaw.scrollIntoView({ block: "center" });
+      }
+      function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = out.museLink;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        ta.remove();
+        if (ok) done(); else selectRaw();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.museLink).then(done, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+    panel.appendChild(copyBtn);
+    panel.appendChild(copyStatus);
+  }
   box.appendChild(panel);
   form.hidden = true;
 
   if (out.part !== "first") {
     // Legacy full bundle: everything already arrived.
+    redeemInFlight = false;
     if (reassurance) reassurance.hidden = true;
     status.textContent = IS_IOS_SAFARI
       ? "Your PDF is ready — tap the button to save it."
@@ -364,17 +491,26 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   async function fetchEdition(ed, slot, step) {
     if (reassurance) reassurance.hidden = false;
     try {
-      const res = await postRedeem(Object.assign({}, data, { part: "edition", edition: ed }));
+      let res;
+      try {
+        res = await postRedeem(Object.assign({}, data, { part: "edition", edition: ed }), 45000);
+      } catch (firstErr) {
+        /* Edition legs count no extra code use, so one automatic
+           retry after a timeout/network failure is safe. */
+        await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+        res = await postRedeem(Object.assign({}, data, { part: "edition", edition: ed }), 45000);
+      }
       if (!res.ok) throw new Error(res.error || "edition failed");
-      if (!res.downloadUrl) throw new Error("edition failed");
+      if (!res.downloadUrl || wrapDownloadUrl(res.downloadUrl) === "#") throw new Error("edition failed");
       slot.querySelectorAll("[data-pdf-waiting]").forEach(function (el) { el.remove(); });
       slot.querySelectorAll("[data-pdf-retry]").forEach(function (el) { el.remove(); });
       slot.querySelectorAll("[data-pdf-file]").forEach(function (el) { el.remove(); });
+      slot.querySelectorAll("[data-expiry-note]").forEach(function (el) { el.remove(); });
       // Real visible anchor to the Drive download URL, tapped by the
       // reader directly. NO programmatic .click() on this leg, on any
       // platform: it fires after an async fetch, outside the gesture
       // chain, and iOS Safari drops it silently.
-      renderFiles(slot, [{ edition: res.edition || ed, fileName: res.fileName, downloadUrl: res.downloadUrl }], false, "pdf-file", step);
+      renderFiles(slot, [{ edition: res.edition || ed, fileName: res.fileName, downloadUrl: res.downloadUrl, downloadUrlExpiresInSeconds: res.downloadUrlExpiresInSeconds }], false, "pdf-file", step);
       pdfState[ed] = "ready";
       const anchor = slot.querySelector("[data-pdf-file]");
       if (anchor) anchor.scrollIntoView({ block: "center" });
@@ -456,10 +592,20 @@ document.getElementById("redeem-form").addEventListener("submit", async function
   }
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem("bom_redeem") || "{}"); } catch (err) {}
+  if (saved.ts && Date.now() - saved.ts > 30 * 24 * 60 * 60 * 1000) saved = {};
+  var urlCode = (q.get("code") || "").trim().toUpperCase();
+  // A fresh emailed code must not inherit another person's saved
+  // name/email on a shared device (Dec 29 QA).
+  if (urlCode && saved.code && urlCode !== String(saved.code).trim().toUpperCase()) {
+    saved = { code: saved.code };
+  }
   var c = q.get("code") || saved.code, e = q.get("email") || saved.email,
       n = q.get("name") || saved.name;
   var ci = document.getElementById("r-code"), ei = document.getElementById("r-email"),
       ni = document.getElementById("r-name");
+  /* Mobile keyboards must not autocorrect a code or an email. */
+  if (ci) { ci.setAttribute("autocapitalize", "characters"); ci.setAttribute("autocorrect", "off"); ci.setAttribute("spellcheck", "false"); ci.setAttribute("inputmode", "text"); }
+  if (ei) { ei.setAttribute("autocapitalize", "off"); ei.setAttribute("autocorrect", "off"); ei.setAttribute("spellcheck", "false"); ei.setAttribute("inputmode", "email"); }
   if (c && ci) ci.value = c.trim().toUpperCase();
   if (e && ei) ei.value = e.trim();
   if (n && ni) ni.value = n.trim();

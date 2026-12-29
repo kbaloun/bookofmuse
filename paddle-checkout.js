@@ -54,43 +54,111 @@
 
   function tierFromUrl() {
     try {
-      return new URLSearchParams(window.location.search).get('tier') === 'waitlist-5'
-        ? 'waitlist-5' : 'public-8';
+      var tier = new URLSearchParams(window.location.search).get('tier');
+      if (!tier) return 'public-8';
+      /* Explicit tier passes through verbatim (waitlist-5, addon-3,
+         gift-5, public-8 are the wired ones); priceIdFor fails
+         closed on anything else instead of silently charging the
+         $8 public price for a mistyped/unknown tier. */
+      return tier;
     } catch (e) { return 'public-8'; }
   }
   function priceIdFor(tier) {
+    if (tier === 'public-8') return cfg.PRICE_ID_PUBLIC_8;
     if (tier === 'waitlist-5') return cfg.PRICE_ID_WAITLIST_5;
     if (tier === 'addon-3') return cfg.PRICE_ID_ADDON_3;
     if (tier === 'gift-5') return cfg.PRICE_ID_GIFT_5;
-    return cfg.PRICE_ID_PUBLIC_8;
+    return null; /* fail closed: unknown tier never falls back to $8 */
+  }
+
+  function dispatchStatus(phase) {
+    try {
+      window.dispatchEvent(new CustomEvent('bom-paddle-status', { detail: { phase: phase } }));
+    } catch (e) {}
+    var el = document.getElementById('gift-note') ||
+      document.querySelector('[data-paddle-status]');
+    if (el && phase === 'loading') el.textContent = 'Opening secure checkout…';
   }
 
   var paddleLoading = null;
   function loadPaddle() {
     if (window.Paddle) return Promise.resolve();
     if (paddleLoading) return paddleLoading;
+    dispatchStatus('loading');
     paddleLoading = new Promise(function (resolve, reject) {
+      var settled = false;
       var s = document.createElement('script');
       s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
       s.async = true;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error('Paddle.js failed to load')); };
+      /* A hung CDN must not strand the buyer on a disabled button
+         forever: time out, clear the cached promise (below), and
+         let the next click retry the load from scratch. */
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('Paddle.js load timed out'));
+      }, 12000);
+      s.onload = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      s.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error('Paddle.js failed to load'));
+      };
       document.head.appendChild(s);
     });
+    /* Clear a rejected load so a later click retries instead of
+       re-awaiting the same rejection for the life of the page. */
+    paddleLoading.then(null, function () { paddleLoading = null; });
     return paddleLoading;
   }
 
   var initialized = false;
+  var checkoutOpen = false;
+  var openWatchdog = null;
+  var lastCheckout = {};
+  function clearWatchdog() {
+    if (openWatchdog) { clearTimeout(openWatchdog); openWatchdog = null; }
+  }
+  /* bfcache restore: the overlay is gone but checkoutOpen would
+     still read true, swallowing every later click as "already
+     open". Reset on pageshow; first-load pageshow is a no-op. */
+  window.addEventListener('pageshow', function () {
+    checkoutOpen = false;
+    clearWatchdog();
+  });
   function onPaddleEvent(data) {
     if (!data || !data.name) return;
+    if (data.name === 'checkout.loaded') {
+      clearWatchdog();
+      dispatchStatus('open');
+      return;
+    }
+    if (data.name === 'checkout.closed' || data.name === 'checkout.error') {
+      checkoutOpen = false;
+      clearWatchdog();
+      try { window.dispatchEvent(new Event('bom-paddle-' + data.name.split('.')[1])); } catch (e) {}
+      return;
+    }
     if (data.name === 'checkout.completed') {
+      checkoutOpen = false;
+      clearWatchdog();
+      if (lastCheckout.tier === 'gift-5') {
+        try { localStorage.removeItem('bom-gift'); } catch (e) {}
+      }
+      try { window.dispatchEvent(new Event('bom-paddle-completed')); } catch (e) {}
       /* The successUrl setting normally performs this redirect; doing it
          here too makes the handoff to the thank-you page (and from there
          into the download-code flow) not depend on one mechanism.
          NOTE: arriving here is not proof of payment — fulfillment codes
          are issued only against payments verified on Paddle's side
          (webhook / transactions list). See the design note's TODO. */
-      var url = cfg.SUCCESS_URL;
+      var url = location.origin + '/thanks.html';
       /* Session door (Dec 20, 2026): if the completed event carries the
          transaction id, hand it to the thank-you page as ?txn= so the
          page can present it to the fulfillment receiver, which verifies
@@ -102,8 +170,13 @@
          the redirect just stays the plain success URL and the buyer's
          emailed code remains the path. */
       var txnId = data.data && data.data.transaction_id;
-      var ed = document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0];
+      var ed = lastCheckout.edition || document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0];
       url += (url.indexOf('?') === -1 ? '?' : '&') + 'edition=' + encodeURIComponent(ed);
+      if (lastCheckout.tier) url += '&tier=' + encodeURIComponent(lastCheckout.tier);
+      if (lastCheckout.tier === 'gift-5') url += '&gift=1';
+      var senderLang = lastCheckout.buyer_language || lastCheckout.sender_lang ||
+        document.documentElement.lang || effectiveLocale().split('-')[0];
+      if (senderLang) url += '&lang=' + encodeURIComponent(String(senderLang).split('-')[0]);
       if (txnId) {
         url += '&txn=' + encodeURIComponent(txnId);
       }
@@ -114,6 +187,7 @@
   }
 
   function openCheckout(tier, extra) {
+    if (checkoutOpen) return Promise.resolve(true);
     tier = tier || tierFromUrl();
     if (!priceIdFor(tier)) return Promise.resolve(false); // tier not wired yet (e.g. add-on before its Paddle price exists)
     if (TOKEN_PENDING) {
@@ -129,16 +203,41 @@
         initialized = true;
       }
       var ed2 = document.documentElement.getAttribute('data-edition') || effectiveLocale().split('-')[0];
+      var utm = {};
+      try {
+        new URLSearchParams(location.search).forEach(function (v, k) {
+          if (/^utm_/.test(k) || k === 'ref') utm[k] = v;
+        });
+      } catch (e) {}
+      lastCheckout = Object.assign({ tier: tier, edition: ed2 }, extra || {});
       var opts = {
         items: [{ priceId: priceIdFor(tier), quantity: 1 }],
         settings: { displayMode: 'overlay', locale: ed2 },
-        customData: Object.assign({ tier: tier, source: 'bookofmuse-homepage', edition: ed2 }, extra || {})
+        customData: Object.assign({ tier: tier, source: location.hostname, edition: ed2 }, utm, extra || {})
       };
-      /* Japanese pages price in yen (gift ¥800): prefill JP so Paddle
-         shows yen, not USD, even for an en-US browser. Buyer can still
-         change country at checkout. */
+      /* Japanese pages price in yen (¥1,000 / gift ¥800): prefill JP so
+         Paddle shows yen, not USD, even for an en-US browser. Buyer can
+         still change country at checkout. */
       if (ed2 === 'ja') opts.customer = { address: { countryCode: 'JP' } };
-      window.Paddle.Checkout.open(opts);
+      dispatchStatus('opening');
+      checkoutOpen = true;
+      try { window.Paddle.Checkout.open(opts); }
+      catch (e) { checkoutOpen = false; throw e; }
+      /* Open watchdog: Checkout.open() returning is not proof the
+         overlay appeared. If no loaded/closed/error/completed
+         event arrives, unstick checkoutOpen and tell the page, so
+         the buyer gets a retry instead of a permanently busy
+         button. A late overlay is not harmed: a retry re-opens. */
+      clearWatchdog();
+      openWatchdog = setTimeout(function () {
+        openWatchdog = null;
+        if (!checkoutOpen) return;
+        checkoutOpen = false;
+        try { window.dispatchEvent(new Event('bom-paddle-error')); } catch (e) {}
+        var el = document.getElementById('gift-note') ||
+          document.querySelector('[data-paddle-status]');
+        if (el) el.textContent = 'Checkout is taking a long time to open — please try again.';
+      }, 20000);
       return true;
     });
   }
@@ -152,11 +251,24 @@
     if (region() !== 'NON-US') return;
     var btn = document.querySelector('a[href*="buy.stripe.com"]');
     if (!btn) return;
+    var status = document.createElement('p');
+    status.setAttribute('data-paddle-status', '1');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    if (btn.parentNode) btn.parentNode.insertBefore(status, btn.nextSibling);
+    var wireBusy = false;
+    window.addEventListener('pageshow', function () { wireBusy = false; });
+    window.addEventListener('bom-paddle-closed', function () { wireBusy = false; status.textContent = ''; });
+    window.addEventListener('bom-paddle-error', function () { wireBusy = false; });
     btn.addEventListener('click', function (ev) {
       ev.preventDefault();
+      if (wireBusy) return;
+      wireBusy = true;
+      status.textContent = 'Opening secure checkout…';
       openCheckout(tierFromUrl()).then(function (opened) {
-        if (!opened) window.location.href = btn.href;
+        if (!opened) { wireBusy = false; window.location.href = btn.href; }
       }).catch(function () {
+        wireBusy = false;
         window.location.href = btn.href;
       });
     });

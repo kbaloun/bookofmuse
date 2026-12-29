@@ -30,19 +30,156 @@
   var txn = params.get('txn');
   var rail = cs ? 'stripe' : (txn ? 'paddle' : null);
   var proof = cs || txn;
+  var tierParam = (params.get('tier') || '').toLowerCase();
+  var isGift = params.get('gift') === '1' || tierParam === 'gift-5' || tierParam === 'gift';
 
   var host = document.getElementById('downloads');
   if (!host) return;
 
+  /* Gift sender: their own download/add-on/share/review sections
+     are wrong here. thanks.html pre-hides them before paint when
+     the URL says gift; hide again here so the failure paths below
+     (no proof, receiver down) cannot resurrect them. */
+  function hideGiftSections() {
+    document.documentElement.classList.add('bom-gift');
+    ['your-downloads','addon-offer','share-purchase','review-notice','thanks-form','goodreads-step'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+  if (isGift) hideGiftSections();
+
   // No proof (e.g. Paddle's plain successUrl won the redirect race
   // before Dec 23, 2026): static buttons stay disabled and the
   // buyer is pointed at the emailed prefilled link instead of an
-  // empty redeem form.
-  var FALLBACK = 'Your download code and prefilled download link are on their way by email — please check your inbox (and spam folder) and use the link there.';
-  function fallback() {
+  // empty redeem form. A gift sender gets gift wording instead —
+  // they have no download code of their own to look for, and this
+  // page must not claim the gift was sent before verification.
+  var FALLBACK = isGift
+    ? 'We could not confirm your gift on this page yet, so we cannot say it was sent. Please check your inbox (and spam folder) for your receipt, and ask your recipient whether Muse It! arrived. If nothing arrives, reply to that email or write to karel@safertogether.us and we will sort it out. Please do not buy the gift again.'
+    : 'Your download code and prefilled download link are on their way by email — please check your inbox (and spam folder) and use the link there.';
+  function fallback(text) {
+    if (isGift) {
+      hideGiftSections();
+      var main = document.querySelector('main');
+      var note = document.getElementById('gift-fallback-note');
+      if (!note && main) {
+        note = document.createElement('p');
+        note.id = 'gift-fallback-note';
+        note.setAttribute('role', 'status');
+        var h1 = main.querySelector('h1');
+        if (h1 && h1.parentNode) h1.parentNode.insertBefore(note, h1.nextSibling);
+        else main.insertBefore(note, main.firstChild);
+      }
+      if (note) note.textContent = text || FALLBACK;
+      return;
+    }
     var loading = document.getElementById('downloads-loading');
-    if (loading) loading.textContent = FALLBACK;
+    if (loading) loading.textContent = text || FALLBACK;
   }
+
+  /* Page language for the strings below: receiver's buyerLang first,
+     then ?lang=, saved locale, then the page itself. */
+  function pickLang(preferred) {
+    var langs = [preferred, params.get('lang')];
+    try { langs.push(localStorage.getItem('bom_locale')); } catch (e) {}
+    langs.push(document.documentElement.lang, navigator.language, 'en');
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i] || '').split('-')[0].toLowerCase();
+      if (l === 'jp') l = 'ja';
+      if (['en','ja','ko','es','pt','cs','fr','de','hi'].indexOf(l) !== -1) return l;
+    }
+    return 'en';
+  }
+  /* Gift email failed (QA pass 22-24): payment verified, recipient
+     got NOTHING. Never the yellow "Sent!" banner here. */
+  var GIFT_EMAIL_FAILED = {
+    en: 'Your payment is confirmed, but the gift email to {email} could not be sent \u2014 your recipient has not received Muse It! yet. Please email karel@safertogether.us and we will resend it. Please do not buy the gift again.',
+    ja: '\u304a\u652f\u6255\u3044\u306f\u78ba\u8a8d\u3067\u304d\u307e\u3057\u305f\u304c\u3001{email} \u3078\u306e\u30ae\u30d5\u30c8\u30e1\u30fc\u30eb\u3092\u9001\u4fe1\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u53d7\u53d6\u4eba\u306f\u307e\u3060\u300eMuse It!\u300f\u3092\u53d7\u3051\u53d6\u3063\u3066\u3044\u307e\u305b\u3093\u3002karel@safertogether.us \u307e\u3067\u30e1\u30fc\u30eb\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u518d\u9001\u3057\u307e\u3059\u3002\u3082\u3046\u4e00\u5ea6\u8cfc\u5165\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002',
+    ko: '\uacb0\uc81c\ub294 \ud655\uc778\ub410\uc9c0\ub9cc {email}\ub85c \ubcf4\ub0b4\ub294 \uc120\ubb3c \uc774\uba54\uc77c\uc744 \ubc1c\uc1a1\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \ubc1b\ub294 \ubd84\uc740 \uc544\uc9c1 Muse It!\uc744 \ubc1b\uc9c0 \ubabb\ud588\uc5b4\uc694. karel@safertogether.us\ub85c \uc774\uba54\uc77c \uc8fc\uc2dc\uba74 \ub2e4\uc2dc \ubcf4\ub0b4\ub4dc\ub9b4\uac8c\uc694. \ub2e4\uc2dc \uad6c\ub9e4\ud558\uc9c0 \ub9c8\uc138\uc694.',
+    es: 'Tu pago est\u00e1 confirmado, pero no se pudo enviar el correo del regalo a {email}: tu destinatario a\u00fan no ha recibido Muse It!. Escribe a karel@safertogether.us y lo reenviaremos. No vuelvas a comprar el regalo.',
+    pt: 'Seu pagamento est\u00e1 confirmado, mas n\u00e3o foi poss\u00edvel enviar o e-mail do presente para {email} \u2014 seu destinat\u00e1rio ainda n\u00e3o recebeu o Muse It!. Envie um e-mail para karel@safertogether.us e reenviaremos. N\u00e3o compre o presente de novo.',
+    cs: 'Platba je potvrzen\u00e1, ale e-mail s d\u00e1rkem na adresu {email} se nepoda\u0159ilo odeslat \u2014 v\u00e1\u0161 p\u0159\u00edjemce Muse It! zat\u00edm nedostal. Napi\u0161te na karel@safertogether.us a po\u0161leme ho znovu. D\u00e1rek pros\u00edm nekupujte znovu.',
+    fr: "Votre paiement est confirm\u00e9, mais l'e-mail du cadeau \u00e0 {email} n'a pas pu \u00eatre envoy\u00e9 \u2014 votre destinataire n'a pas encore re\u00e7u Muse It ! \u00c9crivez \u00e0 karel@safertogether.us et nous le renverrons. N'achetez pas le cadeau \u00e0 nouveau.",
+    de: 'Deine Zahlung ist best\u00e4tigt, aber die Geschenk-E-Mail an {email} konnte nicht gesendet werden \u2014 dein Empf\u00e4nger hat Muse It! noch nicht erhalten. Schreib an karel@safertogether.us, dann senden wir sie erneut. Bitte kaufe das Geschenk nicht noch einmal.',
+    hi: '\u0906\u092a\u0915\u093e \u092d\u0941\u0917\u0924\u093e\u0928 \u092a\u0915\u094d\u0915\u093e \u0939\u094b \u0917\u092f\u093e \u0939\u0948, \u0932\u0947\u0915\u093f\u0928 {email} \u092a\u0930 \u0909\u092a\u0939\u093e\u0930 \u0935\u093e\u0932\u093e \u0908\u092e\u0947\u0932 \u0928\u0939\u0940\u0902 \u092d\u0947\u091c\u093e \u091c\u093e \u0938\u0915\u093e \u2014 \u0906\u092a\u0915\u0947 \u092a\u094d\u0930\u093e\u092a\u094d\u0924\u0915\u0930\u094d\u0924\u093e \u0915\u094b Muse It! \u0905\u092d\u0940 \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u093e \u0939\u0948\u0964 \u0915\u0943\u092a\u092f\u093e karel@safertogether.us \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902, \u0939\u092e \u092b\u093f\u0930 \u092d\u0947\u091c \u0926\u0947\u0902\u0917\u0947\u0964 \u0909\u092a\u0939\u093e\u0930 \u0926\u094b\u092c\u093e\u0930\u093e \u0928 \u0916\u0930\u0940\u0926\u0947\u0902\u0964'
+  };
+  /* Gift not confirmed sent (giftConfirmed === false, no definite
+     email failure): say exactly that, no more. */
+  var GIFT_UNCONFIRMED = {
+    en: 'Your payment is confirmed, but we could not confirm that the gift email to {email} was sent. Please ask your recipient whether it arrived; if not, email karel@safertogether.us and we will resend it. Please do not buy the gift again.',
+    ja: '\u304a\u652f\u6255\u3044\u306f\u78ba\u8a8d\u3067\u304d\u307e\u3057\u305f\u304c\u3001{email} \u3078\u306e\u30ae\u30d5\u30c8\u30e1\u30fc\u30eb\u304c\u9001\u4fe1\u3055\u308c\u305f\u304b\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u53d7\u53d6\u4eba\u306b\u5c4a\u3044\u3066\u3044\u308b\u304b\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\u3002\u5c4a\u3044\u3066\u3044\u306a\u3051\u308c\u3070 karel@safertogether.us \u307e\u3067\u30e1\u30fc\u30eb\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u518d\u9001\u3057\u307e\u3059\u3002\u3082\u3046\u4e00\u5ea6\u8cfc\u5165\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002',
+    ko: '\uacb0\uc81c\ub294 \ud655\uc778\ub410\uc9c0\ub9cc {email}\ub85c \uc120\ubb3c \uc774\uba54\uc77c\uc774 \ubc1c\uc1a1\ub410\ub294\uc9c0 \ud655\uc778\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \ubc1b\ub294 \ubd84\uaed8 \ub3c4\ucc29\ud588\ub294\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694. \ub3c4\ucc29\ud558\uc9c0 \uc54a\uc558\ub2e4\uba74 karel@safertogether.us\ub85c \uc774\uba54\uc77c \uc8fc\uc2dc\uba74 \ub2e4\uc2dc \ubcf4\ub0b4\ub4dc\ub9b4\uac8c\uc694. \ub2e4\uc2dc \uad6c\ub9e4\ud558\uc9c0 \ub9c8\uc138\uc694.',
+    es: 'Tu pago est\u00e1 confirmado, pero no pudimos confirmar que el correo del regalo a {email} se haya enviado. Pregunta a tu destinatario si lleg\u00f3; si no, escribe a karel@safertogether.us y lo reenviaremos. No vuelvas a comprar el regalo.',
+    pt: 'Seu pagamento est\u00e1 confirmado, mas n\u00e3o conseguimos confirmar que o e-mail do presente para {email} foi enviado. Pergunte ao seu destinat\u00e1rio se chegou; se n\u00e3o, envie um e-mail para karel@safertogether.us e reenviaremos. N\u00e3o compre o presente de novo.',
+    cs: 'Platba je potvrzen\u00e1, ale nepoda\u0159ilo se potvrdit, \u017ee e-mail s d\u00e1rkem na adresu {email} byl odesl\u00e1n. Zeptejte se pros\u00edm p\u0159\u00edjemce, zda dorazil; pokud ne, napi\u0161te na karel@safertogether.us a po\u0161leme ho znovu. D\u00e1rek pros\u00edm nekupujte znovu.',
+    fr: "Votre paiement est confirm\u00e9, mais nous n'avons pas pu confirmer que l'e-mail du cadeau \u00e0 {email} a \u00e9t\u00e9 envoy\u00e9. Demandez \u00e0 votre destinataire s'il est arriv\u00e9 ; sinon, \u00e9crivez \u00e0 karel@safertogether.us et nous le renverrons. N'achetez pas le cadeau \u00e0 nouveau.",
+    de: 'Deine Zahlung ist best\u00e4tigt, aber wir konnten nicht best\u00e4tigen, dass die Geschenk-E-Mail an {email} gesendet wurde. Frag bitte deinen Empf\u00e4nger, ob sie angekommen ist; wenn nicht, schreib an karel@safertogether.us, dann senden wir sie erneut. Bitte kaufe das Geschenk nicht noch einmal.',
+    hi: '\u0906\u092a\u0915\u093e \u092d\u0941\u0917\u0924\u093e\u0928 \u092a\u0915\u094d\u0915\u093e \u0939\u094b \u0917\u092f\u093e \u0939\u0948, \u0932\u0947\u0915\u093f\u0928 \u0939\u092e \u092a\u0915\u094d\u0915\u093e \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0947 \u0915\u093f {email} \u092a\u0930 \u0909\u092a\u0939\u093e\u0930 \u0935\u093e\u0932\u093e \u0908\u092e\u0947\u0932 \u092d\u0947\u091c\u093e \u0917\u092f\u093e\u0964 \u0915\u0943\u092a\u092f\u093e \u0905\u092a\u0928\u0947 \u092a\u094d\u0930\u093e\u092a\u094d\u0924\u0915\u0930\u094d\u0924\u093e \u0938\u0947 \u092a\u0942\u091b\u0947\u0902 \u0915\u093f \u0935\u0939 \u092a\u0939\u0941\u0901\u091a\u093e \u092f\u093e \u0928\u0939\u0940\u0902; \u0905\u0917\u0930 \u0928\u0939\u0940\u0902, \u0924\u094b karel@safertogether.us \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902, \u0939\u092e \u092b\u093f\u0930 \u092d\u0947\u091c \u0926\u0947\u0902\u0917\u0947\u0964 \u0909\u092a\u0939\u093e\u0930 \u0926\u094b\u092c\u093e\u0930\u093e \u0928 \u0916\u0930\u0940\u0926\u0947\u0902\u0964'
+  };
+  /* Buyer's own backup-code email failed: downloads/code above are
+     real, the email is not \u2014 never "was sent to". */
+  var EMAIL_FAILED = {
+    en: 'Your purchase is confirmed, but we could not send the download-code email to {email}. Please email karel@safertogether.us and we will resend it. Please do not buy again.',
+    ja: '\u3054\u8cfc\u5165\u306f\u78ba\u8a8d\u3067\u304d\u307e\u3057\u305f\u304c\u3001{email} \u3078\u306e\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30b3\u30fc\u30c9\u306e\u30e1\u30fc\u30eb\u3092\u9001\u4fe1\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002karel@safertogether.us \u307e\u3067\u30e1\u30fc\u30eb\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u518d\u9001\u3057\u307e\u3059\u3002\u3082\u3046\u4e00\u5ea6\u8cfc\u5165\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002',
+    ko: '\uad6c\ub9e4\ub294 \ud655\uc778\ub410\uc9c0\ub9cc {email}\ub85c \ub2e4\uc6b4\ub85c\ub4dc \ucf54\ub4dc \uc774\uba54\uc77c\uc744 \ubc1c\uc1a1\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. karel@safertogether.us\ub85c \uc774\uba54\uc77c \uc8fc\uc2dc\uba74 \ub2e4\uc2dc \ubcf4\ub0b4\ub4dc\ub9b4\uac8c\uc694. \ub2e4\uc2dc \uad6c\ub9e4\ud558\uc9c0 \ub9c8\uc138\uc694.',
+    es: 'Tu compra est\u00e1 confirmada, pero no pudimos enviar el correo con el c\u00f3digo de descarga a {email}. Escribe a karel@safertogether.us y lo reenviaremos. No vuelvas a comprar.',
+    pt: 'Sua compra est\u00e1 confirmada, mas n\u00e3o conseguimos enviar o e-mail com o c\u00f3digo de download para {email}. Envie um e-mail para karel@safertogether.us e reenviaremos. N\u00e3o compre de novo.',
+    cs: 'N\u00e1kup je potvrzen\u00fd, ale e-mail s k\u00f3dem ke sta\u017een\u00ed na adresu {email} se nepoda\u0159ilo odeslat. Napi\u0161te na karel@safertogether.us a po\u0161leme ho znovu. Pros\u00edm nekupujte znovu.',
+    fr: "Votre achat est confirm\u00e9, mais nous n'avons pas pu envoyer l'e-mail avec le code de t\u00e9l\u00e9chargement \u00e0 {email}. \u00c9crivez \u00e0 karel@safertogether.us et nous le renverrons. N'achetez pas \u00e0 nouveau.",
+    de: 'Dein Kauf ist best\u00e4tigt, aber die E-Mail mit dem Downloadcode an {email} konnte nicht gesendet werden. Schreib an karel@safertogether.us, dann senden wir sie erneut. Bitte kaufe nicht noch einmal.',
+    hi: '\u0906\u092a\u0915\u0940 \u0916\u0930\u0940\u0926 \u092a\u0915\u094d\u0915\u0940 \u0939\u094b \u0917\u0908 \u0939\u0948, \u0932\u0947\u0915\u093f\u0928 {email} \u092a\u0930 \u0921\u093e\u0909\u0928\u0932\u094b\u0921-\u0915\u094b\u0921 \u0935\u093e\u0932\u093e \u0908\u092e\u0947\u0932 \u0928\u0939\u0940\u0902 \u092d\u0947\u091c\u093e \u091c\u093e \u0938\u0915\u093e\u0964 \u0915\u0943\u092a\u092f\u093e karel@safertogether.us \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902, \u0939\u092e \u092b\u093f\u0930 \u092d\u0947\u091c \u0926\u0947\u0902\u0917\u0947\u0964 \u0926\u094b\u092c\u093e\u0930\u093e \u0928 \u0916\u0930\u0940\u0926\u0947\u0902\u0964'
+  };
+  /* Signed (GCS) download buttons expire in 1 hour; say so at the
+     buttons, with the cure. Reload re-verifies the session and
+     mints fresh buttons; the email link does the same. When the
+     email itself failed, reload is the only honest cure. */
+  var EXPIRY = {
+    en: 'These download buttons expire in 1 hour. If a button stops working, reload this page or tap the link in your email again to make fresh buttons.',
+    ja: '\u3053\u306e\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30dc\u30bf\u30f3\u306f1\u6642\u9593\u3067\u671f\u9650\u5207\u308c\u306b\u306a\u308a\u307e\u3059\u3002\u4f7f\u3048\u306a\u304f\u306a\u3063\u305f\u3089\u3001\u3053\u306e\u30da\u30fc\u30b8\u3092\u518d\u8aad\u307f\u8fbc\u307f\u3059\u308b\u304b\u3001\u30e1\u30fc\u30eb\u306b\u3042\u308b\u30ea\u30f3\u30af\u3092\u3082\u3046\u4e00\u5ea6\u30bf\u30c3\u30d7\u3057\u3066\u65b0\u3057\u3044\u30dc\u30bf\u30f3\u3092\u4f5c\u3063\u3066\u304f\u3060\u3055\u3044\u3002',
+    ko: '\uc774 \ub2e4\uc6b4\ub85c\ub4dc \ubc84\ud2bc\uc740 1\uc2dc\uac04 \ub4a4 \ub9cc\ub8cc\ub3fc\uc694. \uc791\ub3d9\ud558\uc9c0 \uc54a\uc73c\uba74 \uc774 \ud398\uc774\uc9c0\ub97c \uc0c8\ub85c\uace0\uce68\ud558\uac70\ub098 \uc774\uba54\uc77c\uc758 \ub9c1\ud06c\ub97c \ub2e4\uc2dc \ub20c\ub7ec \uc0c8 \ubc84\ud2bc\uc744 \ub9cc\ub4dc\uc138\uc694.',
+    es: 'Estos botones de descarga caducan en 1 hora. Si un bot\u00f3n deja de funcionar, recarga esta p\u00e1gina o toca de nuevo el enlace de tu correo para crear botones nuevos.',
+    pt: 'Estes bot\u00f5es de download expiram em 1 hora. Se um bot\u00e3o parar de funcionar, recarregue esta p\u00e1gina ou toque de novo no link do seu e-mail para criar bot\u00f5es novos.',
+    cs: 'Tato stahovac\u00ed tla\u010d\u00edtka vypr\u0161\u00ed za 1 hodinu. Kdy\u017e tla\u010d\u00edtko p\u0159estane fungovat, obnov tuto str\u00e1nku nebo klepni znovu na odkaz ve sv\u00e9m e-mailu a vytvo\u0159\u00ed se nov\u00e1 tla\u010d\u00edtka.',
+    fr: "Ces boutons de t\u00e9l\u00e9chargement expirent dans 1 heure. Si un bouton ne fonctionne plus, rechargez cette page ou touchez de nouveau le lien de votre e-mail pour cr\u00e9er de nouveaux boutons.",
+    de: 'Diese Download-Buttons laufen in 1 Stunde ab. Wenn ein Button nicht mehr funktioniert, lade diese Seite neu oder tippe den Link in deiner E-Mail erneut an, um frische Buttons zu erstellen.',
+    hi: '\u092f\u0947 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092c\u091f\u0928 1 \u0918\u0902\u091f\u0947 \u092e\u0947\u0902 \u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u091c\u093e\u0924\u0947 \u0939\u0948\u0902\u0964 \u0905\u0917\u0930 \u0915\u094b\u0908 \u092c\u091f\u0928 \u0915\u093e\u092e \u0915\u0930\u0928\u093e \u092c\u0902\u0926 \u0915\u0930 \u0926\u0947, \u0924\u094b \u0907\u0938 \u092a\u0947\u091c \u0915\u094b \u092b\u093f\u0930 \u0938\u0947 \u0932\u094b\u0921 \u0915\u0930\u0947\u0902 \u092f\u093e \u0905\u092a\u0928\u0947 \u0908\u092e\u0947\u0932 \u0915\u0947 \u0932\u093f\u0902\u0915 \u0915\u094b \u092b\u093f\u0930 \u0938\u0947 \u091f\u0948\u092a \u0915\u0930\u0915\u0947 \u0928\u090f \u092c\u091f\u0928 \u092c\u0928\u093e\u090f\u0902\u0964'
+  };
+  var EXPIRY_RELOAD_ONLY = {
+    en: 'These download buttons expire in 1 hour. If a button stops working, reload this page to make fresh buttons.',
+    ja: '\u3053\u306e\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30dc\u30bf\u30f3\u306f1\u6642\u9593\u3067\u671f\u9650\u5207\u308c\u306b\u306a\u308a\u307e\u3059\u3002\u4f7f\u3048\u306a\u304f\u306a\u3063\u305f\u3089\u3001\u3053\u306e\u30da\u30fc\u30b8\u3092\u518d\u8aad\u307f\u8fbc\u307f\u3057\u3066\u65b0\u3057\u3044\u30dc\u30bf\u30f3\u3092\u4f5c\u3063\u3066\u304f\u3060\u3055\u3044\u3002',
+    ko: '\uc774 \ub2e4\uc6b4\ub85c\ub4dc \ubc84\ud2bc\uc740 1\uc2dc\uac04 \ub4a4 \ub9cc\ub8cc\ub3fc\uc694. \uc791\ub3d9\ud558\uc9c0 \uc54a\uc73c\uba74 \uc774 \ud398\uc774\uc9c0\ub97c \uc0c8\ub85c\uace0\uce68\ud574 \uc0c8 \ubc84\ud2bc\uc744 \ub9cc\ub4dc\uc138\uc694.',
+    es: 'Estos botones de descarga caducan en 1 hora. Si un bot\u00f3n deja de funcionar, recarga esta p\u00e1gina para crear botones nuevos.',
+    pt: 'Estes bot\u00f5es de download expiram em 1 hora. Se um bot\u00e3o parar de funcionar, recarregue esta p\u00e1gina para criar bot\u00f5es novos.',
+    cs: 'Tato stahovac\u00ed tla\u010d\u00edtka vypr\u0161\u00ed za 1 hodinu. Kdy\u017e tla\u010d\u00edtko p\u0159estane fungovat, obnov tuto str\u00e1nku a vytvo\u0159\u00ed se nov\u00e1 tla\u010d\u00edtka.',
+    fr: "Ces boutons de t\u00e9l\u00e9chargement expirent dans 1 heure. Si un bouton ne fonctionne plus, rechargez cette page pour cr\u00e9er de nouveaux boutons.",
+    de: 'Diese Download-Buttons laufen in 1 Stunde ab. Wenn ein Button nicht mehr funktioniert, lade diese Seite neu, um frische Buttons zu erstellen.',
+    hi: '\u092f\u0947 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092c\u091f\u0928 1 \u0918\u0902\u091f\u0947 \u092e\u0947\u0902 \u0938\u092e\u093e\u092a\u094d\u0924 \u0939\u094b \u091c\u093e\u0924\u0947 \u0939\u0948\u0902\u0964 \u0905\u0917\u0930 \u0915\u094b\u0908 \u092c\u091f\u0928 \u0915\u093e\u092e \u0915\u0930\u0928\u093e \u092c\u0902\u0926 \u0915\u0930 \u0926\u0947, \u0924\u094b \u0907\u0938 \u092a\u0947\u091c \u0915\u094b \u092b\u093f\u0930 \u0938\u0947 \u0932\u094b\u0921 \u0915\u0930\u0915\u0947 \u0928\u090f \u092c\u091f\u0928 \u092c\u0928\u093e\u090f\u0902\u0964'
+  };
+  function isSignedUrl(url) {
+    return typeof url === 'string' &&
+      url.indexOf('storage.googleapis.com') !== -1 &&
+      /X-Goog-(Expires|Signature)=/.test(url);
+  }
+  /* Gift not-sent banner: warning styling, recipient address from
+     the verified receiver response only. Draft stays saved. */
+  function showGiftNotSent(out) {
+    hideGiftSections();
+    var table = out.emailFailed ? GIFT_EMAIL_FAILED : GIFT_UNCONFIRMED;
+    var text = (table[pickLang(out.buyerLang)] || table.en)
+      .replace('{email}', out.recipientEmail || out.email || '');
+    var banner = document.createElement('p');
+    banner.id = 'gift-not-sent-banner';
+    banner.setAttribute('role', 'alert');
+    banner.textContent = text;
+    banner.style.cssText = 'background:#fde8e8;color:#7a1f1f;font-weight:700;font-size:1.1em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;';
+    var main = document.querySelector('main');
+    var h1 = main ? main.querySelector('h1') : null;
+    if (h1 && h1.parentNode) h1.parentNode.insertBefore(banner, h1.nextSibling);
+    else if (main) main.insertBefore(banner, main.firstChild);
+    alertWhenReady(false);
+  }
+
   if (!rail || !proof) { fallback(); return; }
 
   var endpoint = cfg.FULFILLMENT_ENDPOINT;
@@ -54,8 +191,19 @@
 
   var note = document.createElement('p');
   note.className = 'session-note';
-  note.textContent = 'Confirming your payment…';
-  box.appendChild(note);
+  note.setAttribute('role', 'status');
+  note.setAttribute('aria-live', 'polite');
+  note.textContent = isGift ? 'Confirming your gift…' : 'Confirming your payment…';
+  if (isGift) {
+    /* #downloads sits inside the pre-hidden #your-downloads, so a
+       gift sender would otherwise stare at a blank confirmation. */
+    var mainEl = document.querySelector('main');
+    var h1El = mainEl ? mainEl.querySelector('h1') : null;
+    if (h1El && h1El.parentNode) h1El.parentNode.insertBefore(note, h1El.nextSibling);
+    else box.appendChild(note);
+  } else {
+    box.appendChild(note);
+  }
 
 
   /* Saurabh's notification idea (Dec 23, 2026), thanks-page half:
@@ -107,11 +255,13 @@
   function wrapDownloadUrl(url) {
     try {
       var u = new URL(url);
-      if (u.protocol !== 'https:') return url;
+      /* Fail closed: a non-HTTPS receiver URL (http:, javascript:,
+         data:) is never handed to window.open as-is. */
+      if (u.protocol !== 'https:') return '#';
       var b64 = btoa(unescape(encodeURIComponent(url)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       return 'dl.html?t=' + b64;
-    } catch (e) { return url; }
+    } catch (e) { return '#'; }
   }
 
   // Download-click beacon (Dec 24, 2026): fire-and-forget tap log
@@ -128,6 +278,7 @@
 
   function fail() {
     alertWhenReady(false);
+    if (isGift) { note.remove(); fallback(); return; }
     note.textContent = FALLBACK;
     fallback();
   }
@@ -146,13 +297,45 @@
 
   // Same fetch shape as redeem.js: a simple text/plain POST (no
   // preflight) whose JSON response this page MUST read.
-  fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'verifySession', rail: rail, proof: proof , edition: (params.get('edition') || (function () { try { return localStorage.getItem(cfg.EDITION_KEY) || ''; } catch (e) { return ''; } })()) })
-  })
-    .then(function (res) { return res.json(); })
+  function verifyOnce() {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      signal: ctrl ? ctrl.signal : undefined,
+      body: JSON.stringify({ action: 'verifySession', rail: rail, proof: proof,
+        edition: (params.get('edition') || (function () { try { return localStorage.getItem(cfg.EDITION_KEY) || ''; } catch (e) { return ''; } })()),
+        lang: params.get('lang') || '', gift: params.get('gift') === '1' })
+    }).then(function (res) { return res.json(); })
+      .then(function (out) { if (timer) clearTimeout(timer); return out; },
+            function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+  function verifyWithRetry(attempt) {
+    return verifyOnce().then(function (out) {
+      if (out && out.ok) return out;
+      if (out && out.emailFailed) return out;
+      if (attempt >= 4) return out;
+      return new Promise(function (resolve) {
+        setTimeout(function () { resolve(verifyWithRetry(attempt + 1)); },
+          1500 * Math.pow(2, attempt));
+      });
+    }, function (err) {
+      if (attempt >= 4) throw err;
+      return new Promise(function (resolve) {
+        setTimeout(function () { resolve(verifyWithRetry(attempt + 1)); },
+          1500 * Math.pow(2, attempt));
+      });
+    });
+  }
+  verifyWithRetry(0)
     .then(function (out) {
+      if (out && (out.gift || isGift) &&
+          (out.emailFailed || out.giftConfirmed === false)) {
+        note.remove();
+        showGiftNotSent(out);
+        return;
+      }
       if (!out || !out.ok) { fail(); return; }
 
       /* Meta Pixel Purchase (Dec 24, 2026): fires ONLY on a verified
@@ -191,7 +374,7 @@
           localStorage.setItem(_pk, '1');
         }
       } catch (e) {}
-      if (out.gift) {
+      if (out.gift && !out.emailFailed && out.giftConfirmed !== false) {
         // Gift confirmation (Karel, Dec 23, 2026): bright banner high
         // on the page, above the steps/code, in the buyer's language.
         var GIFT_STRINGS = {
@@ -205,7 +388,7 @@
           de: ['Gesendet! {email} hat Muse It! im Posteingang, zusammen mit deiner Nachricht.', 'Dein Empf\u00e4nger'],
           hi: ['\u092d\u0947\u091c \u0926\u093f\u092f\u093e! {email} \u0915\u0947 \u0907\u0928\u092c\u0949\u0915\u094d\u0938 \u092e\u0947\u0902 \u0906\u092a\u0915\u0947 \u0938\u0902\u0926\u0947\u0936 \u0938\u0939\u093f\u0924 Muse It! \u092a\u0939\u0941\u0901\u091a \u0917\u092f\u093e \u0939\u0948\u0964', '\u0906\u092a\u0915\u0947 \u092a\u094d\u0930\u093e\u092a\u094d\u0924\u0915\u0930\u094d\u0924\u093e']
         };
-        var glang = (out.lang || params.get('lang') || params.get('edition') || '').split('-')[0];
+        var glang = (out.buyerLang || params.get('lang') || '').split('-')[0];
         if (!GIFT_STRINGS[glang]) { try { glang = (localStorage.getItem('bom_locale') || '').split('-')[0]; } catch (e) {} }
         if (!GIFT_STRINGS[glang]) glang = (document.documentElement.lang || navigator.language || 'en').split('-')[0];
         var gs = GIFT_STRINGS[glang] || GIFT_STRINGS.en;
@@ -213,14 +396,18 @@
         banner.id = 'gift-sent-banner';
         banner.setAttribute('role', 'status');
         banner.textContent = gs[0].replace('{email}', out.recipientEmail || gs[1]);
+        if (out.hasMessage === false) banner.textContent = banner.textContent.replace(/, with your message|、あなたのメッセージと一緒に|와 함께|con tu mensaje|com a sua mensagem|i s vaší zprávou|avec votre message|zusammen mit deiner Nachricht|संदेश सहित/, '');
         banner.style.cssText = 'background:#ffcf3f;color:#1a1a1a;font-weight:700;font-size:1.15em;line-height:1.4;padding:0.8em 1em;border-radius:10px;margin:1em 0;';
         var main = document.querySelector('main');
         var h1 = main ? main.querySelector('h1') : null;
         if (h1 && h1.parentNode) h1.parentNode.insertBefore(banner, h1.nextSibling);
         else if (main) main.insertBefore(banner, main.firstChild);
         note.remove();
-        var dlSection = document.getElementById('your-downloads');
-        if (dlSection) dlSection.style.display = 'none';
+        /* Gift confirmed: the saved draft has done its job — clear
+           it so the next gift does not start prefilled with this
+           recipient (Stripe path; Paddle clears on completion). */
+        try { localStorage.removeItem('bom-gift'); } catch (e) {}
+        hideGiftSections();
         alertWhenReady(true);
         return;
       }
@@ -229,6 +416,12 @@
         // 2026 — downloads are available right at purchase). A code
         // created before that ruling can still surface here until
         // releaseHeldCodes() frees it.
+        if (out.emailFailed) {
+          var heldTable = EMAIL_FAILED;
+          note.textContent = (heldTable[pickLang(out.buyerLang)] || heldTable.en)
+            .replace('{email}', out.email || '');
+          return;
+        }
         note.textContent =
           'Your purchase is confirmed — thank you. Your download code ' +
           'arrives by email shortly.';
@@ -265,8 +458,9 @@
         var codeEl = document.createElement('strong');
         codeEl.textContent = out.code;
         codeNote.appendChild(codeEl);
-        codeNote.appendChild(document.createTextNode(
-          ' — it is also in your email, already filled in at the link there.'));
+        codeNote.appendChild(document.createTextNode(out.emailFailed
+          ? ' — please keep it safe.'
+          : ' — it is also in your email, already filled in at the link there.'));
         box.appendChild(codeNote);
       }
       ordered.forEach(function (ed, i) {
@@ -276,7 +470,7 @@
         b.style.display = 'block';
         b.style.margin = '0.5em 0';
         b.textContent = (window.BuyDownloads ? BuyDownloads.stepLabel(ed, i) : 'Download — ' + (cfg.EDITIONS[ed] || ed));
-        b.addEventListener('click', function () { clickBeacon(ed, out.code, out.email); if (files[ed].driveUrl) { window.open(wrapDownloadUrl(files[ed].driveUrl),'_blank','noopener'); } else { download(files[ed]); } });
+        b.addEventListener('click', function () { clickBeacon(ed, out.code, out.email); var safe = files[ed].driveUrl ? wrapDownloadUrl(files[ed].driveUrl) : '#'; if (safe !== '#') { window.open(safe,'_blank','noopener'); } else if (files[ed].base64) { download(files[ed]); } });
         box.appendChild(b);
         if (ed === 'muse') {
           var hint = document.createElement('p');
@@ -285,6 +479,19 @@
           box.appendChild(hint);
         }
       });
+      var anySigned = ordered.some(function (ed) {
+        return isSignedUrl(files[ed].driveUrl) ||
+          !!files[ed].downloadUrlExpiresInSeconds;
+      }) || !!out.downloadUrlExpiresInSeconds;
+      if (anySigned) {
+        var expiryTable = out.emailFailed ? EXPIRY_RELOAD_ONLY : EXPIRY;
+        var expiryNote = document.createElement('p');
+        expiryNote.className = 'session-note';
+        expiryNote.setAttribute('data-expiry-note', '1');
+        expiryNote.textContent =
+          expiryTable[pickLang(out.buyerLang)] || expiryTable.en;
+        box.appendChild(expiryNote);
+      }
       // Show the buyer the address their backup code went to, while
       // they are still standing here to spot a typo (Karel, Dec 20,
       // 2026). The address comes from the verified receiver
@@ -296,7 +503,14 @@
       // duplicate Step buttons (Karel, Dec 23, 2026).
       var statics = host.querySelectorAll('a[data-static-download], :scope > .muse-hint');
       for (var li = 0; li < statics.length; li++) statics[li].remove();
-      if (out.email) {
+      if (out.email && out.emailFailed) {
+        var failedNote = document.createElement('p');
+        failedNote.className = 'session-note';
+        failedNote.setAttribute('role', 'alert');
+        failedNote.textContent = (EMAIL_FAILED[pickLang(out.buyerLang)] || EMAIL_FAILED.en)
+          .replace('{email}', out.email);
+        box.appendChild(failedNote);
+      } else if (out.email) {
         var mailNote = document.createElement('p');
         mailNote.className = 'session-note';
         // Same node split as the held note above: sentence fragment,

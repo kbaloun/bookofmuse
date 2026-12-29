@@ -1,43 +1,214 @@
-/* Checkout-email clarification (Karel, Dec 23, 2026): Paddle asks
- * for an email at checkout and gift buyers may think it should be
- * the recipient's. It is the sender's; the recipient is the address
- * entered in this form. Localized by page language. */
+/* Gift checkout (Dec 29, 2026 QA): one rail decision, double-submit
+ * guard, inline errors, sender/recipient languages kept separate.
+ * Paddle carries recipient fields in customData. Stripe Payment Links
+ * cannot prefill custom fields from the URL, so Stripe buyers are told
+ * plainly to re-enter recipient/language/message at checkout; the
+ * site form values are kept only as a local reminder, never trusted
+ * for fulfillment (receiver reads Stripe custom_fields). */
 (function () {
   var form = document.getElementById('gift-form');
-  if (!form || document.getElementById('gift-checkout-email-note')) return;
+  if (!form) return;
+  var pageLang = (document.documentElement.lang || 'en').split('-')[0].toLowerCase();
   var STRINGS = {
-    en: 'At checkout, the email Paddle asks for is yours \u2014 the sender. The recipient is the address you entered above; the book goes to them.',
-    ja: '\u6c7a\u6e08\u6642\u306bPaddle\u304c\u805e\u3044\u3066\u304f\u308b\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u306f\u3001\u9001\u308a\u4e3b\u3067\u3042\u308b\u3042\u306a\u305f\u306e\u3082\u306e\u3067\u3059\u3002\u53d7\u53d6\u4eba\u306f\u4e0a\u306b\u5165\u529b\u3057\u305f\u30a2\u30c9\u30ec\u30b9\u3067\u3001\u672c\u306f\u305d\u306e\u4eba\u306b\u5c4a\u304d\u307e\u3059\u3002',
-    ko: '\uacb0\uc81c \uc2dc Paddle\uc774 \ubb3b\ub294 \uc774\uba54\uc77c\uc740 \ubcf4\ub0b4\ub294 \ubd84\uc778 \ub2f9\uc2e0\uc758 \uc774\uba54\uc77c\uc785\ub2c8\ub2e4. \ubc1b\ub294 \ubd84\uc740 \uc704\uc5d0 \uc785\ub825\ud558\uc2e0 \uc8fc\uc18c\uc774\uba70, \ucc45\uc740 \uadf8\ubd84\uaed8 \uac11\ub2c8\ub2e4.',
-    es: 'Al pagar, el correo que pide Paddle es el tuyo \u2014 el del remitente. El destinatario es la direcci\u00f3n que escribiste arriba; el libro va a esa persona.',
-    pt: 'No checkout, o e-mail que o Paddle pede \u00e9 o seu \u2014 o do remetente. O destinat\u00e1rio \u00e9 o endere\u00e7o que voc\u00ea digitou acima; o livro vai para essa pessoa.',
-    cs: 'P\u0159i placen\u00ed se Paddle pt\u00e1 na v\u00e1\u0161 e-mail \u2014 e-mail odes\u00edlatele. P\u0159\u00edjemce je adresa, kterou jste zadali v\u00fd\u0161e; kniha jde jemu.',
-    fr: 'Au paiement, l\u2019e-mail demand\u00e9 par Paddle est le v\u00f4tre \u2014 celui de l\u2019exp\u00e9diteur. Le destinataire est l\u2019adresse saisie ci-dessus ; le livre va \u00e0 cette personne.',
-    de: 'An der Kasse fragt Paddle nach deiner E-Mail \u2014 der des Absenders. Der Empf\u00e4nger ist die Adresse, die du oben eingegeben hast; das Buch geht an diese Person.',
-    hi: '\u091a\u0947\u0915\u0906\u0909\u091f \u092a\u0930 Paddle \u091c\u094b \u0908\u092e\u0947\u0932 \u092e\u093e\u0901\u0917\u0924\u093e \u0939\u0948 \u0935\u0939 \u0906\u092a\u0915\u093e \u0939\u0948 \u2014 \u092d\u0947\u091c\u0928\u0947 \u0935\u093e\u0932\u0947 \u0915\u093e\u0964 \u092a\u094d\u0930\u093e\u092a\u094d\u0924\u0915\u0930\u094d\u0924\u093e \u0935\u0939\u0940 \u092a\u0924\u093e \u0939\u0948 \u091c\u094b \u0906\u092a\u0928\u0947 \u090a\u092a\u0930 \u0926\u0930\u094d\u091c \u0915\u093f\u092f\u093e; \u0915\u093f\u0924\u093e\u092c \u0909\u0928\u094d\u0939\u0940\u0902 \u0915\u094b \u091c\u093e\u090f\u0917\u0940\u0964'
+    en: { note: 'At checkout, the email asked for is yours — the sender. The recipient is the address entered above; the book goes to them.', stripe: 'Stripe will ask again for the recipient email, their language, and your message — please enter the same details there. That checkout entry is what sends the gift.', bad: 'Please enter a valid recipient email.', soon: 'Gift checkout could not open — please try again in a moment.', long: 'For Stripe checkout, please shorten the gift message to 255 characters or less.', confirm: 'Please check before paying: the book will be sent to {email}.', typo: 'Did you mean {suggestion}? Fix it above, or press the gift button again to send to {email} exactly as typed.', opening: 'Opening secure checkout…' },
+    ja: { note: '決済時に聞かれるメールアドレスは、送り主であるあなたのものです。受取人は上に入力したアドレスで、本はその人に届きます。', stripe: 'Stripeでも受取人のメールアドレス、言語、メッセージを聞かれます。同じ内容を入力してください。ギフトはその入力で送られます。', bad: '受取人の有効なメールアドレスを入力してください。', soon: 'ギフトの決済を開けませんでした。しばらくしてからもう一度お試しください。', long: 'Stripe決済では、ギフトメッセージを255文字以内に短くしてください。', confirm: 'お支払いの前にご確認ください。本は {email} に送られます。', typo: '{suggestion} の間違いではありませんか？上で直すか、もう一度ボタンを押すと {email} にそのまま送られます。', opening: '安全な決済を開いています…' },
+    ko: { note: '결제 시 묻는 이메일은 보내는 분인 당신의 이메일입니다. 받는 분은 위에 입력하신 주소이며, 책은 그분께 갑니다.', stripe: 'Stripe에서도 받는 분의 이메일, 언어, 메시지를 묻습니다. 같은 내용을 입력해 주세요. 선물은 그 입력으로 보내집니다.', bad: '받는 분의 유효한 이메일을 입력해 주세요.', soon: '선물 결제를 열 수 없었습니다. 잠시 후 다시 확인해 주세요.', long: 'Stripe 결제에서는 선물 메시지를 255자 이하로 줄여 주세요.', confirm: '결제 전에 확인해 주세요: 책은 {email}로 보내집니다.', typo: '{suggestion}를 뜻하신 건가요? 위에서 고치거나, 선물 버튼을 다시 누르면 {email}로 그대로 보내집니다.', opening: '안전한 결제를 여는 중…' },
+    es: { note: 'Al pagar, el correo que se pide es el tuyo — el del remitente. El destinatario es la dirección que escribiste arriba; el libro va a esa persona.', stripe: 'Stripe volverá a pedir el correo del destinatario, su idioma y tu mensaje: escribe los mismos datos allí. Esa entrada es la que envía el regalo.', bad: 'Escribe un correo válido del destinatario.', soon: 'No se pudo abrir el pago del regalo; vuelve a intentarlo en un momento.', long: 'Para pagar con Stripe, acorta el mensaje de regalo a 255 caracteres o menos.', confirm: 'Comprueba antes de pagar: el libro se enviará a {email}.', typo: '¿Querías decir {suggestion}? Corrígelo arriba o pulsa de nuevo el botón para enviarlo a {email} tal como está escrito.', opening: 'Abriendo el pago seguro…' },
+    pt: { note: 'No checkout, o e-mail pedido é o seu — o do remetente. O destinatário é o endereço que você digitou acima; o livro vai para essa pessoa.', stripe: 'O Stripe pedirá de novo o e-mail do destinatário, o idioma e sua mensagem: digite os mesmos dados lá. É essa entrada que envia o presente.', bad: 'Digite um e-mail válido do destinatário.', soon: 'Não foi possível abrir o pagamento do presente; tente de novo daqui a pouco.', long: 'Para o checkout do Stripe, encurte a mensagem do presente para 255 caracteres ou menos.', confirm: 'Confira antes de pagar: o livro será enviado para {email}.', typo: 'Você quis dizer {suggestion}? Corrija acima ou toque de novo no botão para enviar para {email} exatamente como digitado.', opening: 'Abrindo o pagamento seguro…' },
+    cs: { note: 'Při placení se ptáme na váš e-mail — e-mail odesílatele. Příjemce je adresa, kterou jste zadali výše; kniha jde jemu.', stripe: 'Stripe se znovu zeptá na e-mail příjemce, jeho jazyk a váš vzkaz — zadejte tam stejné údaje. Dárek odešle právě tento záznam.', bad: 'Zadejte platný e-mail příjemce.', soon: 'Platbu za dárek se nepodařilo otevřít — zkuste to prosím za chvíli znovu.', long: 'Pro platbu přes Stripe prosím zkraťte vzkaz na 255 znaků nebo méně.', confirm: 'Před platbou prosím zkontrolujte: kniha bude odeslána na {email}.', typo: 'Mysleli jste {suggestion}? Opravte to výše, nebo stiskněte tlačítko znovu a odešle se na {email} přesně tak, jak je napsáno.', opening: 'Otevírám bezpečnou platbu…' },
+    fr: { note: 'Au paiement, l’e-mail demandé est le vôtre — celui de l’expéditeur. Le destinataire est l’adresse saisie ci-dessus ; le livre va à cette personne.', stripe: 'Stripe demandera à nouveau l’e-mail du destinataire, sa langue et votre message : saisissez les mêmes informations. C’est cette saisie qui envoie le cadeau.', bad: 'Saisissez un e-mail de destinataire valide.', soon: 'Le paiement du cadeau n’a pas pu s’ouvrir — réessayez dans un instant.', long: 'Pour le paiement Stripe, raccourcissez le message à 255 caractères ou moins.', confirm: 'Vérifiez avant de payer : le livre sera envoyé à {email}.', typo: 'Vouliez-vous dire {suggestion} ? Corrigez ci-dessus, ou appuyez à nouveau sur le bouton pour envoyer à {email} tel quel.', opening: 'Ouverture du paiement sécurisé…' },
+    de: { note: 'An der Kasse wird nach deiner E-Mail gefragt — der des Absenders. Der Empfänger ist die Adresse, die du oben eingegeben hast; das Buch geht an diese Person.', stripe: 'Stripe fragt noch einmal nach E-Mail, Sprache und Nachricht für die beschenkte Person — gib dort dieselben Angaben ein. Dieser Eintrag sendet das Geschenk.', bad: 'Bitte gib eine gültige E-Mail der beschenkten Person ein.', soon: 'Die Geschenk-Kasse konnte nicht geöffnet werden — bitte versuch es gleich noch einmal.', long: 'Bitte kürze die Geschenknachricht für Stripe auf höchstens 255 Zeichen.', confirm: 'Bitte vor dem Bezahlen prüfen: Das Buch wird an {email} gesendet.', typo: 'Meintest du {suggestion}? Korrigiere es oben, oder drücke die Schaltfläche erneut, um genau an {email} zu senden.', opening: 'Sichere Kasse wird geöffnet…' },
+    hi: { note: 'चेकआउट पर जो ईमेल माँगा जाता है वह आपका है — भेजने वाले का। प्राप्तकर्ता वही पता है जो आपने ऊपर दर्ज किया; किताब उन्हीं को जाएगी।', stripe: 'Stripe फिर से प्राप्तकर्ता का ईमेल, उनकी भाषा और आपका संदेश पूछेगा — वही जानकारी वहाँ दर्ज करें। उपहार उसी प्रविष्टि से भेजा जाता है।', bad: 'कृपया प्राप्तकर्ता का सही ईमेल दर्ज करें।', soon: 'उपहार चेकआउट नहीं खुल सका — कृपया थोड़ी देर बाद फिर कोशिश करें।', long: 'Stripe चेकआउट के लिए कृपया उपहार संदेश 255 अक्षरों या उससे कम करें।', confirm: 'भुगतान से पहले जाँच लें: किताब {email} पर भेजी जाएगी।', typo: 'क्या आपका मतलब {suggestion} था? ऊपर ठीक करें, या उपहार बटन फिर दबाएँ तो {email} पर ठीक वैसा ही भेजा जाएगा।', opening: 'सुरक्षित चेकआउट खुल रहा है…' }
   };
-  var lang = (document.documentElement.lang || navigator.language || 'en').split('-')[0];
-  var note = document.createElement('p');
-  note.id = 'gift-checkout-email-note';
-  note.textContent = STRINGS[lang] || STRINGS.en;
-  note.style.cssText = 'background:#fff3c4;color:#2e2620;border-left:4px solid #ffcf3f;padding:0.6em 0.8em;margin:1em 0;';
-  var btn = form.querySelector('button[type="submit"]');
-  if (btn) form.insertBefore(note, btn); else form.appendChild(note);
+  var t = STRINGS[pageLang] || STRINGS.en;
+  function storageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function storageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function decideRail() {
+    var rail = document.documentElement.getAttribute('data-rail');
+    if (rail === 'stripe' || rail === 'paddle') return rail;
+    if (document.documentElement.getAttribute('data-edition') === 'ja') return 'paddle';
+    var pin = null;
+    try { pin = new URLSearchParams(location.search).get('rail'); } catch (e) {}
+    if (pin === 'stripe' || pin === 'paddle') { storageSet('bom-rail', pin); return pin; }
+    pin = storageGet('bom-rail');
+    if (pin === 'stripe' || pin === 'paddle') return pin;
+    var loc = (storageGet('bom_locale') || navigator.language || '').toLowerCase();
+    if (loc === 'en-us') return 'stripe';
+    if (/^(ja|ko|es|pt|cs|fr|de|hi)(-|$)/.test(loc)) return 'paddle';
+    if (/^en-(gb|ca|au|sg|ie|nz|in)(-|$)/.test(loc)) return 'paddle';
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (/^(America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage)|Pacific\/Honolulu)/.test(tz)) return 'stripe';
+    if (tz && !/^America\//.test(tz)) return 'paddle';
+    return loc ? 'paddle' : 'stripe';
+  }
+  var rail = decideRail();
+  var note = document.getElementById('gift-checkout-email-note');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'gift-checkout-email-note';
+    note.style.cssText = 'background:#fff3c4;color:#2e2620;border-left:4px solid #ffcf3f;padding:0.6em 0.8em;margin:1em 0;';
+    var btn0 = form.querySelector('button[type="submit"]');
+    if (btn0) form.insertBefore(note, btn0); else form.appendChild(note);
+  }
+  note.textContent = t.note + (rail === 'stripe' ? ' ' + t.stripe : '');
+  var emailInput = document.getElementById('gift-email');
+  var langInput = document.getElementById('gift-lang');
+  var msgInput = document.getElementById('gift-msg');
+  /* Recipient is someone else: never autofill the sender's own
+     address into it (QA 16-21). HTML carries this too; set it here
+     so a stale cached page variant cannot reintroduce it. */
+  if (emailInput) {
+    emailInput.setAttribute('autocomplete', 'off');
+    emailInput.setAttribute('autocorrect', 'off');
+    emailInput.setAttribute('autocapitalize', 'off');
+    emailInput.setAttribute('spellcheck', 'false');
+  }
+  /* Pre-pay confirmation line: the one irreversible fact on this
+     page is where the book goes, so say it back before payment,
+     and nudge on common domain typos (gmial.com, .con, ...). */
+  var confirmLine = document.getElementById('gift-confirm');
+  if (!confirmLine) {
+    confirmLine = document.createElement('p');
+    confirmLine.id = 'gift-confirm';
+    confirmLine.setAttribute('aria-live', 'polite');
+    confirmLine.style.cssText = 'font-weight:700;margin:0.8em 0;';
+    var btn1 = form.querySelector('button[type="submit"]');
+    if (btn1) form.insertBefore(confirmLine, btn1); else form.appendChild(confirmLine);
+  }
+  var typoConfirmedFor = '';
+  function typoSuggestion(em) {
+    var parts = String(em || '').split('@');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return '';
+    var fixes = {
+      'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmali.com': 'gmail.com',
+      'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com',
+      'gmail.cm': 'gmail.com', 'googlemail.con': 'googlemail.com',
+      'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.co': 'hotmail.com',
+      'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.co': 'yahoo.com',
+      'icloud.co': 'icloud.com', 'outlook.co': 'outlook.com', 'live.co': 'live.com',
+      'aol.co': 'aol.com', 'protonmail.co': 'protonmail.com'
+    };
+    if (fixes[parts[1]]) return parts[0] + '@' + fixes[parts[1]];
+    var m = parts[1].match(/^(.+)\.(con|cmo|ocm|comm|nett|ogr)$/);
+    if (m) return parts[0] + '@' + m[1] + '.' + (m[2] === 'nett' ? 'net' : m[2] === 'ogr' ? 'org' : 'com');
+    return '';
+  }
+  function updateConfirm() {
+    var em = emailInput ? emailInput.value.trim().toLowerCase() : '';
+    if (!em) { confirmLine.textContent = ''; return; }
+    var sug = typoSuggestion(em);
+    confirmLine.textContent = t.confirm.replace('{email}', em) +
+      (sug ? ' ' + t.typo.replace('{suggestion}', sug).replace('{email}', em) : '');
+  }
+  [emailInput, langInput, msgInput].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', function () { typoConfirmedFor = ''; updateConfirm(); });
+    el.addEventListener('change', updateConfirm);
+  });
+  /* Draft restore: a buyer bounced back from Stripe/Paddle (or a
+     reload mid-checkout) should not retype the recipient. Only
+     into an untouched form, only for a day — a stale draft naming
+     last week's recipient is worse than an empty form. Cleared
+     on completion (paddle event here; thanks-session.js clears
+     the Stripe path when the gift is confirmed). */
+  function clearDraft() { try { localStorage.removeItem('bom-gift'); } catch (e) {} }
+  function restoreDraft() {
+    var d = null;
+    try { d = JSON.parse(storageGet('bom-gift') || 'null'); } catch (e) {}
+    if (!d || !d.recipient_email) return;
+    if (d.ts && Date.now() - d.ts > 24 * 60 * 60 * 1000) { clearDraft(); return; }
+    if (emailInput && !emailInput.value) {
+      emailInput.value = d.recipient_email;
+      if (langInput && d.recipient_edition) langInput.value = d.recipient_edition;
+      if (msgInput && !msgInput.value && d.message) msgInput.value = d.message;
+    }
+    updateConfirm();
+  }
+  restoreDraft();
+  var inFlight = false;
+  function setBusy(busy) {
+    inFlight = busy;
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = busy;
+    form.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+  window.addEventListener('bom-paddle-closed', function () { setBusy(false); });
+  window.addEventListener('bom-paddle-error', function () { setBusy(false); });
+  window.addEventListener('bom-paddle-completed', function () { clearDraft(); setBusy(false); });
+  window.addEventListener('bom-paddle-status', function () {
+    var st = document.getElementById('gift-note');
+    if (st && inFlight) st.textContent = t.opening;
+  });
+  /* bfcache: Back from checkout restores this page with the submit
+     button still disabled and inFlight still true — a dead form.
+     pageshow fires on that restore (and on first load, harmlessly). */
+  window.addEventListener('pageshow', function () {
+    setBusy(false);
+    restoreDraft();
+    updateConfirm();
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (inFlight) return;
+    var em = document.getElementById('gift-email').value.trim().toLowerCase();
+    var lang = document.getElementById('gift-lang').value;
+    var msg = document.getElementById('gift-msg').value.trim();
+    var status = document.getElementById('gift-note');
+    if (status) { status.setAttribute('role', 'alert'); status.textContent = ''; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) {
+      if (status) status.textContent = t.bad;
+      document.getElementById('gift-email').focus();
+      return;
+    }
+    if (rail === 'stripe' && msg.length > 255) {
+      if (status) status.textContent = t.long;
+      document.getElementById('gift-msg').focus();
+      return;
+    }
+    /* Typo gate: a suspected domain typo needs one deliberate
+       second press — the gift goes to whatever address is typed,
+       and there is no undo after payment. */
+    var sug = typoSuggestion(em);
+    if (sug && typoConfirmedFor !== em) {
+      typoConfirmedFor = em;
+      updateConfirm();
+      if (status) status.textContent = t.typo.replace('{suggestion}', sug).replace('{email}', em);
+      document.getElementById('gift-email').focus();
+      return;
+    }
+    updateConfirm();
+    setBusy(true);
+    if (status) status.textContent = t.opening;
+    storageSet('bom-gift', JSON.stringify({ recipient_email: em, recipient_edition: lang, message: msg, ts: Date.now() }));
+    storageSet('bom-edition', lang);
+    if (rail === 'paddle') {
+      if (window.BomPaddle && window.BomPaddle.openCheckout) {
+        window.BomPaddle.openCheckout('gift-5', {
+          gift: true, gift_recipient_email: em, gift_language: lang,
+          gift_message: msg, recipient_email: em, recipient_edition: lang,
+          edition: lang, buyer_language: pageLang, sender_lang: pageLang
+        }).then(function (ok) {
+          if (!ok) { setBusy(false); if (status) status.textContent = t.soon; }
+        }).catch(function () {
+          setBusy(false); if (status) status.textContent = t.soon;
+        });
+      } else {
+        setBusy(false); if (status) status.textContent = t.soon;
+      }
+      return;
+    }
+    var url = (window.BOM_BUY && BOM_BUY.STRIPE_GIFT_5) || '';
+    if (!url || url.indexOf('PENDING') >= 0) {
+      setBusy(false); if (status) status.textContent = t.soon; return;
+    }
+    try {
+      var u = new URL(url);
+      u.searchParams.set('locale', pageLang);
+      var q = new URLSearchParams(location.search);
+      q.forEach(function (v, k) { if (/^utm_/.test(k) || k === 'ref') u.searchParams.set(k, v); });
+      url = u.toString();
+    } catch (err) {}
+    window.location.href = url;
+  });
 })();
-(function(){var f=document.getElementById('gift-form');if(!f)return;
-/* Localized form feedback (Dec 24, 2026): page language decides,
- * English fallback. Fields, rails, and endpoints unchanged. */
-var GS={
-en:['Please enter a valid recipient email.','Gift checkout opening soon \u2014 please check back shortly.'],
-ja:['\u53d7\u53d6\u4eba\u306e\u6709\u52b9\u306a\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002','\u30ae\u30d5\u30c8\u306e\u6c7a\u6e08\u306f\u307e\u3082\u306a\u304f\u958b\u59cb\u3057\u307e\u3059\u3002\u3057\u3070\u3089\u304f\u3057\u3066\u304b\u3089\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002'],
-ko:['\ubc1b\ub294 \ubd84\uc758 \uc720\ud6a8\ud55c \uc774\uba54\uc77c\uc744 \uc785\ub825\ud574 \uc8fc\uc138\uc694.','\uc120\ubb3c \uacb0\uc81c\uac00 \uace7 \uc2dc\uc791\ub429\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.'],
-es:['Escribe un correo v\u00e1lido del destinatario.','El pago del regalo abrir\u00e1 pronto \u2014 vuelve a intentarlo en un momento.'],
-pt:['Digite um e-mail v\u00e1lido do destinat\u00e1rio.','O pagamento do presente abre em breve \u2014 tente de novo daqui a pouco.'],
-cs:['Zadejte platn\u00fd e-mail p\u0159\u00edjemce.','Platba za d\u00e1rek se brzy otev\u0159e \u2014 zkuste to pros\u00edm za chv\u00edli znovu.'],
-fr:['Saisissez un e-mail de destinataire valide.','Le paiement du cadeau ouvre bient\u00f4t \u2014 r\u00e9essayez dans un instant.'],
-de:['Bitte gib eine g\u00fcltige E-Mail der beschenkten Person ein.','Die Geschenk-Kasse \u00f6ffnet bald \u2014 bitte versuch es gleich noch einmal.'],
-hi:['\u0915\u0943\u092a\u092f\u093e \u092a\u094d\u0930\u093e\u092a\u094d\u0924\u0915\u0930\u094d\u0924\u093e \u0915\u093e \u0938\u0939\u0940 \u0908\u092e\u0947\u0932 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902\u0964','\u0909\u092a\u0939\u093e\u0930 \u091a\u0947\u0915\u0906\u0909\u091f \u091c\u0932\u094d\u0926 \u0936\u0941\u0930\u0942 \u0939\u094b\u0917\u093e \u2014 \u0915\u0943\u092a\u092f\u093e \u0925\u094b\u0921\u093c\u0940 \u0926\u0947\u0930 \u092c\u093e\u0926 \u092b\u093f\u0930 \u0926\u0947\u0916\u0947\u0902\u0964']};
-var gs=GS[(document.documentElement.lang||'en').split('-')[0]]||GS.en;
-f.addEventListener('submit',function(e){e.preventDefault();var em=document.getElementById('gift-email').value.trim(),lang=document.getElementById('gift-lang').value,msg=document.getElementById('gift-msg').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert(gs[0]);return;}try{localStorage.setItem('bom-gift',JSON.stringify({recipient_email:em,recipient_edition:lang,message:msg,ts:Date.now()}));}catch(x){}var rail=document.documentElement.getAttribute('data-rail');if(rail==='smart'&&document.documentElement.getAttribute('data-edition')==='ja'){rail='paddle';}else if(rail==='smart'){var loc=(localStorage.getItem('bom_locale')||navigator.language||'en-US');rail=(loc.toLowerCase()==='en-us')?'stripe':'paddle';}if(rail==='paddle'){var note=document.getElementById('gift-note');if(window.BomPaddle&&window.BomPaddle.openCheckout){var opened=window.BomPaddle.openCheckout('gift-5',{gift:true,gift_recipient_email:em,gift_language:lang,gift_message:msg,recipient_email:em,recipient_edition:lang,edition:lang});if(opened&&opened.then){opened.then(function(ok){if(!ok)note.textContent=gs[1];}).catch(function(){note.textContent=gs[1];});}}else{note.textContent=gs[1];}return;}var url=(window.BOM_BUY&&BOM_BUY.STRIPE_GIFT_5)||'';if(!url||url.indexOf('PENDING')>=0){document.getElementById('gift-note').textContent=gs[1];return;}window.location.href=url;});})();
-
-/* QA gift localize Dec 27 */(function(){try{var loc=(document.documentElement.lang||localStorage.getItem('bom_locale')||'en').split('-')[0];var L={hi:['उपहार दें','प्राप्तकर्ता का ईमेल','उनकी भाषा','उपहार संदेश (वैकल्पिक)','$5 में उपहार दें'],ja:['ギフトする','受取人のメール','言語','ギフトメッセージ（任意）','¥800でギフト'],de:['Verschenken','E-Mail der beschenkten Person','Sprache','Geschenknachricht (optional)','Für 5 € verschenken']};var s=L[loc];if(!s)return;document.documentElement.lang=loc;var h=document.querySelector('h1');if(h)h.textContent=s[0]+' Muse It!';var labels=document.querySelectorAll('#gift-form label');if(labels[0])labels[0].firstChild.textContent=s[1]+' ';if(labels[1])labels[1].firstChild.textContent=s[2]+' ';if(labels[2])labels[2].firstChild.textContent=s[3]+' ';var b=document.querySelector('#gift-form button');if(b)b.textContent=s[4];var sel=document.getElementById('gift-lang');if(sel)sel.value=loc;}catch(e){}})();

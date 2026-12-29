@@ -30,12 +30,13 @@
       var lang = nav.split('-')[0];
       var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
       if (byLang[lang]) return byLang[lang];
-      if (lang !== 'en') return 'en-US'; /* unknown language: stay on the default rail */
+      if (lang !== 'en') return 'en-GB'; /* unknown non-English locale: Paddle MoR, not Stripe */
       var region = nav.split('-')[1];
       if (region === 'gb') return 'en-GB';
       if (region === 'ca') return 'en-CA';
       if (region === 'au') return 'en-AU';
       if (region === 'sg') return 'en-SG';
+      if (region && region !== 'us') return 'en-GB';
       return 'en-US';
     }
     var tz = '';
@@ -61,11 +62,24 @@
       try { localStorage.setItem('bom-rail', fromUrl); } catch (e) {}
       return fromUrl;
     }
+    if (edition === 'ja') return 'paddle'; /* ¥1,000 promise; explicit ?rail= above still wins */
     var pin = null;
     try { pin = localStorage.getItem('bom-rail'); } catch (e) {}
     if (pin === 'stripe' || pin === 'paddle') return pin;
     return region() === 'US' ? 'stripe' : 'paddle';
   }
+
+  var destination = null;
+  /* bfcache: Back from checkout restores this stub without
+     re-running the script. Do NOT re-redirect (that traps the
+     Back button); instead point the stub's "Continue" link at
+     the destination this visit computed — the hardcoded href in
+     the stub HTML is the $8 link even on /buy5 and /add. */
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted || !destination) return;
+    var a = document.querySelector('a[href]');
+    if (a) a.href = destination;
+  });
 
   if (decideRail() === 'paddle') {
     var path = window.location.pathname;
@@ -98,17 +112,21 @@
         path = '/' + want + path;
       }
     }
-    window.location.replace('/p' + path + window.location.search);
+    destination = '/p' + path + window.location.search;
+    window.location.replace(destination);
     return;
   }
   var tier = null;
   try { tier = new URLSearchParams(window.location.search).get('tier'); } catch (e) {}
-  if (!tier) tier = document.documentElement.getAttribute('data-tier');
+  if (['public-8','waitlist-5','addon-3'].indexOf(tier) === -1) {
+    tier = document.documentElement.getAttribute('data-tier');
+  }
   var url = tier === 'waitlist-5' ? cfg.STRIPE_WAITLIST_5 : tier === 'addon-3' ? cfg.STRIPE_ADDON_3 : cfg.STRIPE_PUBLIC_8;
   try {
     var q = new URLSearchParams(window.location.search), u = new URL(url);
     q.forEach(function (v, k) { if (/^utm_/.test(k) || k === 'ref') u.searchParams.set(k, v); });
     url = u.toString();
   } catch (e) {}
+  destination = url;
   window.location.replace(url);
 })();

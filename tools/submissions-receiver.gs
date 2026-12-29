@@ -57,6 +57,20 @@ var SHEET_NAME = 'Sheet1';
 var NOTIFY_EMAIL = 'kbaloun@gmail.com';
 var TYPES = ['correction', 'story', 'achievement', 'idea', 'template', 'recipe', 'review', 'waitlist'];
 
+// Formula-injection guard for every string written to a sheet
+// (appendRow/setValue): Sheets/Excel (and CSV exports opened in
+// them) parse a cell starting with =, +, - or @ as a formula, and
+// a leading tab/CR can smuggle one past naive checks, so prefix
+// such values with an apostrophe. Sheets treats that apostrophe
+// as a text marker: it is not displayed and getValues() returns
+// the original text, so stored fields read back unchanged.
+// Leading whitespace before a trigger is guarded too. Non-strings
+// (dates, numbers) pass through unchanged.
+function sheetCell_(v) {
+  return (typeof v === 'string' &&
+    (/^[=+\-@\t\r]/.test(v) || /^\s+[=+\-@]/.test(v))) ? "'" + v : v;
+}
+
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
@@ -72,15 +86,15 @@ function doPost(e) {
     var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
     sheet.appendRow([
       new Date(),
-      clean.type,
-      clean.name,
-      clean.email,
-      clean.title,
-      clean.description,
-      clean.proof,
-      clean.permission ? 'yes' : 'no',
-      clean.source,
-      'new'
+      sheetCell_(clean.type),
+      sheetCell_(clean.name),
+      sheetCell_(clean.email),
+      sheetCell_(clean.title),
+      sheetCell_(clean.description),
+      sheetCell_(clean.proof),
+      sheetCell_(clean.permission ? 'yes' : 'no'),
+      sheetCell_(clean.source),
+      sheetCell_('new')
     ]);
 
     // Reviews publish immediately (Karel, Dec 3, 2026): mirror the
@@ -88,7 +102,7 @@ function doPost(e) {
     // No email, no queue fields — date, name, rating, text only.
     if (clean.type === 'review' && REVIEWS_PUBLIC_ID) {
       var pub = SpreadsheetApp.openById(REVIEWS_PUBLIC_ID).getSheetByName(REVIEWS_SHEET_NAME);
-      pub.appendRow([new Date(), clean.name, clean.rating, clean.description]);
+      pub.appendRow([new Date(), sheetCell_(clean.name), sheetCell_(clean.rating), sheetCell_(clean.description)]);
     }
 
     MailApp.sendEmail(
