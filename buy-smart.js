@@ -11,13 +11,9 @@
    always Stripe, /p/... is always Paddle. */
 (function () {
   var cfg = window.BOM_BUY;
+  var commerce = window.BOM_COMMERCE;
   var edition = document.documentElement.getAttribute('data-edition') || 'en';
-  var VALID_LANGS = ['en','ja','ko','es','pt','cs','de','fr','hi'];
-  function validLang(x) {
-    var l = String(x || '').toLowerCase().split('-')[0];
-    if (l === 'jp') l = 'ja';
-    return VALID_LANGS.indexOf(l) !== -1 ? l : null;
-  }
+  var validLang = commerce.validLang;
   /* Bare /buy, /buy5, /add follow the buyer's language, decided
      BEFORE the rail: a valid ?lang= wins, then saved locale, then
      navigator.language, then timezone. An invalid ?lang= is
@@ -45,66 +41,36 @@
          (e.g. en-US iPhone in Japan): timezone picks the edition. */
       var tz2 = '';
       try { tz2 = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      var TZLANG = { 'Asia/Tokyo':'ja','Asia/Seoul':'ko','Europe/Prague':'cs','Europe/Berlin':'de','Europe/Vienna':'de','Europe/Zurich':'de','Europe/Paris':'fr','Europe/Madrid':'es','America/Mexico_City':'es','America/Sao_Paulo':'pt','Asia/Kolkata':'hi','Asia/Calcutta':'hi' };
+      var TZLANG = commerce.TZ_LANG;
       bareWant = TZLANG[tz2] || null;
     }
     if (bareWant) edition = bareWant;
   }
   try { localStorage.setItem(cfg.EDITION_KEY, edition); } catch (e) {}
 
-  /* Region, decided the same way i18n.js picks a first-visit language —
-     the reader's saved locale choice first (that choice is the buyer's
-     override), then browser language, then timezone. A static site has
-     no server to read an IP, and we run no trackers. Only 'en-US'
-     counts as US; every other locale routes to Paddle. The country the
-     buyer pays from is collected by Paddle itself at checkout. */
-  function effectiveLocale() {
-    var saved = null;
+  /* Rail decision: single implementation in buy-config.js
+     (BOM_COMMERCE.decideRail) — ?rail= pin, Japanese edition,
+     remembered pin, then region. Display code uses the same
+     function, so price shown = price charged. */
+  function browserEnv() {
+    var saved = null, tz = '';
     try { saved = localStorage.getItem('bom_locale'); } catch (e) {}
-    if (saved) return saved;
-    var nav = (navigator.language || '').toLowerCase();
-    if (nav) {
-      if (nav === 'en-us') return 'en-US';
-      var lang = nav.split('-')[0];
-      var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
-      if (byLang[lang]) return byLang[lang];
-      if (lang !== 'en') return 'en-GB'; /* unknown non-English locale: Paddle MoR, not Stripe */
-      var region = nav.split('-')[1];
-      if (region === 'gb') return 'en-GB';
-      if (region === 'ca') return 'en-CA';
-      if (region === 'au') return 'en-AU';
-      if (region === 'sg') return 'en-SG';
-      if (region && region !== 'us') return 'en-GB';
-      return 'en-US';
-    }
-    var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    var TZ = {
-      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
-      'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
-      'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
-      'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
-      'Europe/London': 'en-GB'
-    };
-    if (TZ[tz]) return TZ[tz];
-    if (/^Australia\//.test(tz)) return 'en-AU';
-    if (/^America\/(Toronto|Vancouver|Winnipeg|Halifax|St_Johns|Edmonton|Regina|Whitehorse|Yellowknife)$/.test(tz)) return 'en-CA';
-    return 'en-US';
+    return { saved: saved, nav: navigator.language || '', tz: tz };
   }
-  function region() { return effectiveLocale() === 'en-US' ? 'US' : 'NON-US'; }
-
   function decideRail() {
-    var fromUrl = null;
-    try { fromUrl = new URLSearchParams(window.location.search).get('rail'); } catch (e) {}
-    if (fromUrl === 'stripe' || fromUrl === 'paddle') {
-      try { localStorage.setItem('bom-rail', fromUrl); } catch (e) {}
-      return fromUrl;
-    }
-    if (edition === 'ja') return 'paddle'; /* ¥1,000 promise; explicit ?rail= above still wins */
     var pin = null;
     try { pin = localStorage.getItem('bom-rail'); } catch (e) {}
-    if (pin === 'stripe' || pin === 'paddle') return pin;
-    return region() === 'US' ? 'stripe' : 'paddle';
+    var env = browserEnv();
+    return commerce.decideRail({
+      pathname: window.location.pathname,
+      search: window.location.search,
+      edition: edition, pin: pin,
+      saved: env.saved, nav: env.nav, tz: env.tz,
+      onPin: function (r) {
+        try { localStorage.setItem('bom-rail', r); } catch (e) {}
+      }
+    });
   }
 
   var destination = null;
@@ -128,12 +94,10 @@
     window.location.replace(destination);
     return;
   }
-  var tier = null;
-  try { tier = new URLSearchParams(window.location.search).get('tier'); } catch (e) {}
-  if (['public-8','waitlist-5','addon-3'].indexOf(tier) === -1) {
-    tier = document.documentElement.getAttribute('data-tier');
-  }
-  var url = tier === 'waitlist-5' ? cfg.STRIPE_WAITLIST_5 : tier === 'addon-3' ? cfg.STRIPE_ADDON_3 : cfg.STRIPE_PUBLIC_8;
+  var tier = commerce.tierFromSearch(window.location.search,
+    document.documentElement.getAttribute('data-tier'),
+    ['public-8', 'waitlist-5', 'addon-3']) || 'public-8';
+  var url = commerce.stripeUrlFor(tier);
   try {
     var q = new URLSearchParams(window.location.search), u = new URL(url);
     q.forEach(function (v, k) { if (/^utm_/.test(k) || k === 'ref') u.searchParams.set(k, v); });

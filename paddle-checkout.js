@@ -8,95 +8,46 @@
    Design note: files/paddle-checkout-design-2026-12-16.md */
 (function () {
   var cfg = window.BOM_PADDLE_CONFIG;
-  if (!cfg || !cfg.ENABLED) return;
+  var commerce = window.BOM_COMMERCE;
+  if (!cfg || !cfg.ENABLED || !commerce) return;
 
   var TOKEN_PENDING = !cfg.CLIENT_TOKEN || cfg.CLIENT_TOKEN.indexOf('PENDING') === 0;
 
-  /* Region, decided the same way i18n.js picks a first-visit language —
-     the reader's saved locale choice first (that choice is the buyer's
-     override), then browser language, then timezone. A static site has
-     no server to read an IP, and we run no trackers. Only 'en-US'
-     counts as US; every other locale routes to Paddle. The country the
-     buyer pays from is collected by Paddle itself at checkout. */
-  function effectiveLocale() {
-    var saved = null;
+  /* Region/rail/price: single implementation in buy-config.js
+     (BOM_COMMERCE). Display (localizeBuyPrice), homepage wiring,
+     buy stubs, and gift all decide the rail identically, so the
+     price shown is the price the rail that opens will charge. */
+  function browserEnv() {
+    var saved = null, tz = '';
     try { saved = localStorage.getItem('bom_locale'); } catch (e) {}
-    if (saved) return saved;
-    var nav = (navigator.language || '').toLowerCase();
-    if (nav) {
-      if (nav === 'en-us') return 'en-US';
-      var lang = nav.split('-')[0];
-      var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
-      if (byLang[lang]) return byLang[lang];
-      if (lang !== 'en') return 'en-GB'; /* unknown non-English locale: Paddle MoR, not Stripe (same as buy-smart.js) */
-      var region = nav.split('-')[1];
-      if (region === 'gb') return 'en-GB';
-      if (region === 'ca') return 'en-CA';
-      if (region === 'au') return 'en-AU';
-      if (region === 'sg') return 'en-SG';
-      if (region && region !== 'us') return 'en-GB';
-      return 'en-US';
-    }
-    var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    var TZ = {
-      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
-      'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
-      'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
-      'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
-      'Europe/London': 'en-GB'
-    };
-    if (TZ[tz]) return TZ[tz];
-    if (/^Australia\//.test(tz)) return 'en-AU';
-    if (/^America\/(Toronto|Vancouver|Winnipeg|Halifax|St_Johns|Edmonton|Regina|Whitehorse|Yellowknife)$/.test(tz)) return 'en-CA';
-    return 'en-US';
+    return { saved: saved, nav: navigator.language || '', tz: tz };
   }
-  function region() { return effectiveLocale() === 'en-US' ? 'US' : 'NON-US'; }
-
-  /* One rail decision, identical to buy-smart.js / gift.js:
-     forced family first (data-rail, /p/... , /s/...), then
-     ?rail= pin, Japanese edition, remembered pin, then region.
-     Price display (localizeBuyPrice) and the homepage button
-     (wire) both use this, so the price shown is the price the
-     rail that actually opens will charge. */
+  function effectiveLocale() { return commerce.effectiveLocale(browserEnv()); }
+  function region() { return commerce.region(browserEnv()); }
   function decideRail() {
-    var forced = document.documentElement.getAttribute('data-rail');
-    if (forced === 'stripe' || forced === 'paddle') return forced;
-    if (/^\/p\//.test(location.pathname)) return 'paddle';
-    if (/^\/s\//.test(location.pathname)) return 'stripe';
-    var fromUrl = null;
-    try { fromUrl = new URLSearchParams(location.search).get('rail'); } catch (e) {}
-    if (fromUrl === 'stripe' || fromUrl === 'paddle') {
-      try { localStorage.setItem('bom-rail', fromUrl); } catch (e) {}
-      return fromUrl;
-    }
-    var ed = (document.documentElement.getAttribute('data-edition') ||
-      document.documentElement.lang || 'en').split('-')[0].toLowerCase();
-    if (ed === 'ja') return 'paddle';
     var pin = null;
     try { pin = localStorage.getItem('bom-rail'); } catch (e) {}
-    if (pin === 'stripe' || pin === 'paddle') return pin;
-    return region() === 'US' ? 'stripe' : 'paddle';
+    var env = browserEnv();
+    return commerce.decideRail({
+      forced: document.documentElement.getAttribute('data-rail'),
+      pathname: location.pathname, search: location.search,
+      edition: document.documentElement.getAttribute('data-edition') ||
+        document.documentElement.lang || 'en',
+      pin: pin, saved: env.saved, nav: env.nav, tz: env.tz,
+      onPin: function (r) {
+        try { localStorage.setItem('bom-rail', r); } catch (e) {}
+      }
+    });
   }
-
   function tierFromUrl() {
+    /* Explicit tier passes through; priceIdFor fails closed on
+       unknown tiers instead of silently charging $8. */
     try {
-      var tier = new URLSearchParams(window.location.search).get('tier');
-      if (!tier) return 'public-8';
-      /* Explicit tier passes through verbatim (waitlist-5, addon-3,
-         gift-5, public-8 are the wired ones); priceIdFor fails
-         closed on anything else instead of silently charging the
-         $8 public price for a mistyped/unknown tier. */
-      return tier;
+      return new URLSearchParams(window.location.search).get('tier') || 'public-8';
     } catch (e) { return 'public-8'; }
   }
-  function priceIdFor(tier) {
-    if (tier === 'public-8') return cfg.PRICE_ID_PUBLIC_8;
-    if (tier === 'waitlist-5') return cfg.PRICE_ID_WAITLIST_5;
-    if (tier === 'addon-3') return cfg.PRICE_ID_ADDON_3;
-    if (tier === 'gift-5') return cfg.PRICE_ID_GIFT_5;
-    return null; /* fail closed: unknown tier never falls back to $8 */
-  }
+  function priceIdFor(tier) { return commerce.priceIdFor(tier); }
 
   function openingText() {
     var ed = (document.documentElement.getAttribute('data-edition') ||
@@ -233,11 +184,7 @@
      and passing one can make Checkout.open fail with checkout.error.
      Map unsupported editions to English checkout copy; the edition in
      customData still drives fulfillment language. */
-  function paddleLocale(ed) {
-    var supported = { en: 'en', ja: 'ja', ko: 'ko', es: 'es', pt: 'pt-BR',
-                      de: 'de', fr: 'fr' };
-    return supported[ed] || 'en';
-  }
+  function paddleLocale(ed) { return commerce.paddleLocale(ed); }
 
   function ensurePaddle() {
     return loadPaddle().then(function () {

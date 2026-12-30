@@ -8,13 +8,9 @@
 (function () {
   var form = document.getElementById('gift-form');
   if (!form) return;
+  var commerce = window.BOM_COMMERCE;
   var pageLang = (document.documentElement.lang || 'en').split('-')[0].toLowerCase();
-  var VALID_LANGS = ['en','ja','ko','es','pt','cs','de','fr','hi'];
-  function validLang(x) {
-    var l = String(x || '').toLowerCase().split('-')[0];
-    if (l === 'jp') l = 'ja';
-    return VALID_LANGS.indexOf(l) !== -1 ? l : null;
-  }
+  var validLang = commerce.validLang;
   /* Root /gift/?lang=ja: the recipient-language default (the
      sender page itself stays in its own language). Invalid
      values are ignored. */
@@ -37,53 +33,19 @@
   var t = STRINGS[pageLang] || STRINGS.en;
   function storageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function storageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* One rail decision, identical to buy-smart.js /
-     paddle-checkout.js: forced family (data-rail) first, then
-     ?rail= pin, Japanese edition, remembered pin, then region
-     from the same effectiveLocale() logic. */
-  function effectiveLocale() {
-    var saved = null;
-    try { saved = localStorage.getItem('bom_locale'); } catch (e) {}
-    if (saved) return saved;
-    var nav = (navigator.language || '').toLowerCase();
-    if (nav) {
-      if (nav === 'en-us') return 'en-US';
-      var lang = nav.split('-')[0];
-      var byLang = { ja: 'ja-JP', ko: 'ko-KR', es: 'es-MX', pt: 'pt-BR', cs: 'cs-CZ', fr: 'fr-FR', de: 'de-DE', hi: 'hi-IN' };
-      if (byLang[lang]) return byLang[lang];
-      if (lang !== 'en') return 'en-GB'; /* unknown non-English locale: Paddle MoR, not Stripe */
-      var region = nav.split('-')[1];
-      if (region === 'gb') return 'en-GB';
-      if (region === 'ca') return 'en-CA';
-      if (region === 'au') return 'en-AU';
-      if (region === 'sg') return 'en-SG';
-      if (region && region !== 'us') return 'en-GB';
-      return 'en-US';
-    }
-    var tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    var TZ = {
-      'Asia/Tokyo': 'ja-JP', 'Asia/Seoul': 'ko-KR', 'Europe/Berlin': 'de-DE', 'Europe/Vienna': 'de-DE',
-      'Europe/Zurich': 'de-DE', 'Europe/Paris': 'fr-FR', 'Europe/Prague': 'cs-CZ',
-      'Europe/Madrid': 'es-MX', 'America/Mexico_City': 'es-MX', 'America/Sao_Paulo': 'pt-BR',
-      'Asia/Singapore': 'en-SG', 'Asia/Kolkata': 'hi-IN', 'Asia/Calcutta': 'hi-IN',
-      'Europe/London': 'en-GB'
-    };
-    if (TZ[tz]) return TZ[tz];
-    if (/^Australia\//.test(tz)) return 'en-AU';
-    if (/^America\/(Toronto|Vancouver|Winnipeg|Halifax|St_Johns|Edmonton|Regina|Whitehorse|Yellowknife)$/.test(tz)) return 'en-CA';
-    return 'en-US';
-  }
+  /* Rail decision: single implementation in buy-config.js
+     (BOM_COMMERCE.decideRail), identical to buy/display. */
   function decideRail() {
-    var forced = document.documentElement.getAttribute('data-rail');
-    if (forced === 'stripe' || forced === 'paddle') return forced;
-    var pin = null;
-    try { pin = new URLSearchParams(location.search).get('rail'); } catch (e) {}
-    if (pin === 'stripe' || pin === 'paddle') { storageSet('bom-rail', pin); return pin; }
-    if (document.documentElement.getAttribute('data-edition') === 'ja') return 'paddle';
-    pin = storageGet('bom-rail');
-    if (pin === 'stripe' || pin === 'paddle') return pin;
-    return effectiveLocale() === 'en-US' ? 'stripe' : 'paddle';
+    var saved = storageGet('bom_locale'), tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return commerce.decideRail({
+      forced: document.documentElement.getAttribute('data-rail'),
+      pathname: location.pathname, search: location.search,
+      edition: document.documentElement.getAttribute('data-edition') || 'en',
+      pin: storageGet('bom-rail'),
+      saved: saved, nav: navigator.language || '', tz: tz,
+      onPin: function (r) { storageSet('bom-rail', r); }
+    });
   }
   var rail = decideRail();
   var note = document.getElementById('gift-checkout-email-note');
@@ -365,7 +327,7 @@
       }
       return;
     }
-    var url = (window.BOM_BUY && BOM_BUY.STRIPE_GIFT_5) || '';
+    var url = commerce.stripeUrlFor('gift-5') || '';
     if (!url || url.indexOf('PENDING') >= 0) {
       setBusy(false); if (status) status.textContent = t.soon; return;
     }
