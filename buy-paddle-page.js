@@ -97,6 +97,17 @@
 
   function go() {
     if (busy) return;
+    /* Japan pause (Dec 31, 2026): show the pause, never open,
+       never offer a retry that would re-block. */
+    var pauseEnv = { saved: (function(){try{return localStorage.getItem('bom_locale');}catch(e){return null;}})(),
+      nav: navigator.language || '',
+      tz: (function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){return '';}})() };
+    if (commerce.japanPaymentPaused({ edition: edition,
+          pathname: window.location.pathname,
+          saved: pauseEnv.saved, nav: pauseEnv.nav, tz: pauseEnv.tz })) {
+      commerce.showJapanPaused(edition);
+      return;
+    }
     /* Unknown ?tier= fails closed to the stub's own data-tier
        (mirrors buy-smart.js) — never silently the $8 public tier. */
     var tier = commerce.tierFromSearch(window.location.search,

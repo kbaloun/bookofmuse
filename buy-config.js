@@ -101,6 +101,48 @@
   function region(env) {
     return effectiveLocale(env) === 'en-US' ? 'US' : 'NON-US';
   }
+  /* Japan payments paused (Karel, Dec 31, 2026; Yuko's Dec 30
+     legal check): no Japanese-edition checkout and no checkout
+     from a Japan locale/timezone until Japanese terms and the
+     tokushoho (specified commercial transactions) page are ready.
+     The Japanese edition is translation beta only meanwhile.
+     Single switch: set false to reopen. Static site has no IP,
+     so locale/timezone/edition are the proxies; direct processor
+     links shared outside the site are out of this switch's reach. */
+  var JAPAN_PAYMENTS_PAUSED = true;
+  var JAPAN_PAUSED_MESSAGE = {
+    ja: '日本語版の販売は現在一時停止しています。日本語の利用規約と特定商取引法に基づく表示の準備が整い次第、再開します。ご理解ありがとうございます。',
+    en: 'Sales of the Japanese edition, and checkout from Japan, are temporarily paused while Japanese terms and the required commercial-transactions disclosure are prepared. Thank you for your patience.'
+  };
+  function japanPaymentPaused(opts) {
+    if (!JAPAN_PAYMENTS_PAUSED) return false;
+    opts = opts || {};
+    var ed = String(opts.edition || '').split('-')[0].toLowerCase();
+    if (ed === 'ja' || ed === 'jp') return true;
+    if (/^\/(p\/|s\/)?(ja|ja2|jp)(\/|$)/.test(opts.pathname || '')) return true;
+    if (opts.tz === 'Asia/Tokyo') return true;
+    return effectiveLocale(opts) === 'ja-JP';
+  }
+  function japanPausedMessage(lang) {
+    return JAPAN_PAUSED_MESSAGE[lang === 'ja' || lang === 'jp' ? 'ja' : 'en'];
+  }
+  /* Stub pages run commerce scripts in <head>, before <body>
+     exists: paint the pause notice once the DOM is ready and
+     strip every checkout link so no Continue path survives. */
+  function showJapanPaused(lang) {
+    var paint = function () {
+      if (!document.body) return;
+      document.body.innerHTML = '';
+      var p = document.createElement('p');
+      p.setAttribute('role', 'status');
+      p.style.cssText = 'max-width:34em;margin:3em auto;padding:0 1em;line-height:1.6;font-family:system-ui,sans-serif;';
+      p.textContent = japanPausedMessage(lang);
+      document.body.appendChild(p);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', paint);
+    } else { paint(); }
+  }
   /* One rail decision for every commerce surface (buy-smart,
      gift, paddle-checkout display/wiring): forced family first
      (data-rail, /p/... , /s/...), then ?rail= pin (remembered via
@@ -165,7 +207,11 @@
     paddleLocale: paddleLocale,
     effectiveLocale: effectiveLocale,
     region: region,
-    decideRail: decideRail
+    decideRail: decideRail,
+    JAPAN_PAYMENTS_PAUSED: JAPAN_PAYMENTS_PAUSED,
+    japanPaymentPaused: japanPaymentPaused,
+    japanPausedMessage: japanPausedMessage,
+    showJapanPaused: showJapanPaused
   };
   window.BOM_COMMERCE = commerce;
   /* Legacy globals, derived — existing consumers keep working and
