@@ -57,11 +57,6 @@
     if (btn0) form.insertBefore(note, btn0); else form.appendChild(note);
   }
   note.textContent = t.note + (rail === 'stripe' ? ' ' + t.stripe : '');
-  /* Japan pause (Dec 31, 2026): say so up front on the Japanese
-     gift page; submit guard below enforces it for every page. */
-  if (pageLang === 'ja' && commerce.JAPAN_PAYMENTS_PAUSED) {
-    note.textContent = commerce.japanPausedMessage('ja');
-  }
   var emailInput = document.getElementById('gift-email');
   var langInput = document.getElementById('gift-lang');
   var msgInput = document.getElementById('gift-msg');
@@ -290,18 +285,6 @@
     var msg = document.getElementById('gift-msg').value.trim();
     var status = document.getElementById('gift-note');
     if (status) { status.setAttribute('role', 'alert'); status.textContent = ''; }
-    /* Japan pause (Dec 31, 2026): no Japanese-edition gift and
-       no gift checkout from a Japan locale/timezone, either rail. */
-    var pauseEnv = { saved: (function(){try{return localStorage.getItem('bom_locale');}catch(e){return null;}})(),
-      nav: navigator.language || '',
-      tz: (function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){return '';}})() };
-    if (commerce.japanPaymentPaused({ edition: lang,
-          pathname: location.pathname,
-          saved: pauseEnv.saved, nav: pauseEnv.nav, tz: pauseEnv.tz })) {
-      if (status) status.textContent =
-        commerce.japanPausedMessage(lang === 'ja' ? 'ja' : pageLang);
-      return;
-    }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) {
       if (status) status.textContent = t.bad;
       document.getElementById('gift-email').focus();

@@ -47,17 +47,6 @@
     if (bareWant) edition = bareWant;
   }
   try { localStorage.setItem(cfg.EDITION_KEY, edition); } catch (e) {}
-  /* Japan pause (Dec 31, 2026): Japanese edition or Japan
-     locale/timezone never reaches either rail. */
-  var pauseEnv = { saved: (function(){try{return localStorage.getItem('bom_locale');}catch(e){return null;}})(),
-      nav: navigator.language || '',
-      tz: (function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){return '';}})() };
-  if (commerce.japanPaymentPaused({ edition: edition,
-        pathname: window.location.pathname,
-        saved: pauseEnv.saved, nav: pauseEnv.nav, tz: pauseEnv.tz })) {
-    commerce.showJapanPaused(edition);
-    return;
-  }
 
   /* Rail decision: single implementation in buy-config.js
      (BOM_COMMERCE.decideRail) — ?rail= pin, Japanese edition,

@@ -227,18 +227,6 @@
   }
 
   function openCheckout(tier, extra) {
-    /* Japan pause (Dec 31, 2026): last line of defense for every
-       Paddle surface, gift included (extra.edition = recipient). */
-    var pauseEnv0 = browserEnv();
-    if (commerce.japanPaymentPaused({
-          edition: (extra && extra.edition) ||
-            document.documentElement.getAttribute('data-edition') ||
-            document.documentElement.lang || 'en',
-          pathname: location.pathname,
-          saved: pauseEnv0.saved, nav: pauseEnv0.nav, tz: pauseEnv0.tz })) {
-      dispatchStatus('error');
-      return Promise.resolve(false);
-    }
     if (checkoutOpen) return Promise.resolve(true);
     tier = tier || tierFromUrl();
     if (!priceIdFor(tier)) return Promise.resolve(false); // tier not wired yet (e.g. add-on before its Paddle price exists)
@@ -377,29 +365,9 @@
      Paddle.js cannot load, the click falls back to the Stripe link so
      no buyer is ever stranded. */
   function wire() {
+    if (decideRail() !== 'paddle') return;
     var btn = document.querySelector('a[href*="buy.stripe.com"]');
     if (!btn) return;
-    /* Japan pause (Dec 31, 2026): intercept the homepage buy
-       button even on the Stripe rail, with no Stripe fallback. */
-    var pauseEnv = browserEnv();
-    var pageEdition = document.documentElement.getAttribute('data-edition') ||
-      document.documentElement.lang || 'en';
-    if (commerce.japanPaymentPaused({ edition: pageEdition,
-          pathname: location.pathname,
-          saved: pauseEnv.saved, nav: pauseEnv.nav, tz: pauseEnv.tz })) {
-      var pstatus = document.createElement('p');
-      pstatus.setAttribute('data-paddle-status', '1');
-      pstatus.setAttribute('role', 'status');
-      pstatus.setAttribute('aria-live', 'polite');
-      if (btn.parentNode) btn.parentNode.insertBefore(pstatus, btn.nextSibling);
-      btn.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        pstatus.textContent = commerce.japanPausedMessage(
-          String(pageEdition).split('-')[0].toLowerCase());
-      });
-      return;
-    }
-    if (decideRail() !== 'paddle') return;
     var status = document.createElement('p');
     status.setAttribute('data-paddle-status', '1');
     status.setAttribute('role', 'status');
